@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import { DEFAULT_PROFILES } from '../data/profiles.js';
+import { loadProfiles, saveProfiles, loadProgress, saveProgress } from '../services/storage.js';
 
 const firebase = window.firebase;
 
@@ -2141,23 +2143,8 @@ const mostrarToastNivel = (n) => {
 /* ═══════════════════════════════════════════════════════════════
    HELPERS DE PERFIS — localStorage + Firebase
 ═══════════════════════════════════════════════════════════════ */
-const PERFIS_KEY = 'lerbem_perfis_v2';
-const carregarPerfisLocal = () => {
-    const iniciais = [
-        { id: 'kenny_4_6', nome: 'Kenny', idade: 5, avatar: '🐣', faixa: 'young', pinHash: '' },
-        { id: 'wyston_7_8', nome: 'Wyston', idade: 7, avatar: '🦅', faixa: 'older', pinHash: '' },
-    ];
-    try {
-        const guardados = JSON.parse(localStorage.getItem(PERFIS_KEY) || '[]');
-        const lista = Array.isArray(guardados) ? guardados : [];
-        iniciais.forEach(base => { if (!lista.some(p => p.id === base.id)) lista.unshift(base); });
-        localStorage.setItem(PERFIS_KEY, JSON.stringify(lista));
-        return lista;
-    } catch(_) { return iniciais; }
-};
-const guardarPerfisLocal = (lista) => {
-    try { localStorage.setItem(PERFIS_KEY, JSON.stringify(lista)); } catch(_){}
-};
+const carregarPerfisLocal = () => loadProfiles(DEFAULT_PROFILES);
+const guardarPerfisLocal = (lista) => saveProfiles(lista);
 /* hash PIN simples (não criptográfico, apenas ofuscação) */
 const hashPin = (pin) => {
     let h = 0;
@@ -2438,16 +2425,10 @@ function PainelParental({ perfil, faixa, xp, streak, mundosData, daily, onVoltar
 function AppJogo({ perfilSelecionado, onLogout }) {
     const storageKey = `lerbem_v1_${perfilSelecionado.id}`;
     const faixaInicial = perfilSelecionado.faixa || 'young';
-    const [dadosInicio] = useState(() => {
-        try {
-            const raw = localStorage.getItem(storageKey);
-            const def = { xp: 0, streak: 0, lastDay: null, mundos: {}, perfil: perfilSelecionado.nome, avatar: perfilSelecionado.avatar, faixa: faixaInicial };
-            return raw ? Object.assign(Object.assign({}, def), JSON.parse(raw)) : def;
-        }
-        catch (_a) {
-            return { xp: 0, streak: 0, lastDay: null, mundos: {}, perfil: perfilSelecionado.nome, avatar: perfilSelecionado.avatar, faixa: faixaInicial };
-        }
-    });
+    const [dadosInicio] = useState(() => loadProgress(perfilSelecionado.id, {
+        xp: 0, streak: 0, lastDay: null, mundos: {},
+        perfil: perfilSelecionado.nome, avatar: perfilSelecionado.avatar, faixa: faixaInicial
+    }));
     // eslint-disable-next-line react-hooks/rules-of-hooks
     const [tela, setTela] = useState('hub');
     const [perfil, setPerfil] = useState(dadosInicio.perfil || '');
@@ -2488,7 +2469,7 @@ function AppJogo({ perfilSelecionado, onLogout }) {
     // Guardar por perfil individual
     const saveData = (overrides = {}) => {
         const dados = Object.assign({ xp, streak, lastDay, daily, mundos: mundosData, perfil, avatar, faixa, lastModified: Date.now() }, overrides);
-        try { localStorage.setItem(storageKey, JSON.stringify(dados)); } catch (_a) { }
+        saveProgress(perfilSelecionado.id, dados);
         // 🔥 Firebase sync automático (silencioso)
         if (typeof FB !== 'undefined') FB.salvar(perfilSelecionado.id, dados).catch(() => {});
     };
@@ -2511,7 +2492,7 @@ function AppJogo({ perfilSelecionado, onLogout }) {
                     setXp(fbDados.xp || 0);
                     setStreak(fbDados.streak || 0);
                     setMundosData(fbDados.mundos || {});
-                    localStorage.setItem(storageKey, JSON.stringify(fbDados));
+                    saveProgress(perfilSelecionado.id, fbDados);
                 }
             }
             setSyncStatus('ok');
@@ -2533,7 +2514,7 @@ function AppJogo({ perfilSelecionado, onLogout }) {
                     setXp(fbDados.xp || 0);
                     setStreak(fbDados.streak || 0);
                     setMundosData(fbDados.mundos || {});
-                    localStorage.setItem(storageKey, JSON.stringify(fbDados));
+                    saveProgress(perfilSelecionado.id, fbDados);
                 }
             }).catch(() => {});
         }

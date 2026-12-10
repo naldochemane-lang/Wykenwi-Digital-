@@ -8,12 +8,15 @@ O ponto de entrada é o `src/main.jsx`. A aplicação está dividida em:
 
 - `src/App.jsx`: composição da aplicação e ciclo de vida;
 - `src/components/`: interface transversal, incluindo o aviso de instalação;
-- `src/services/`: Firebase e comportamento PWA;
+- `src/services/`: Firebase, armazenamento local e comportamento PWA;
+- `src/data/`: perfis e dados estáticos reutilizáveis;
 - `src/legacy/lerbem-app.js`: jogos e fluxos existentes, isolados durante a migração gradual;
 - `src/styles/`: estilos da interface;
 - `index.html`: apenas metadados, dependências externas e o elemento `root`.
 
 A lógica legada foi isolada num módulo próprio para preservar os jogos enquanto os componentes são migrados individualmente. Os novos componentes devem comunicar através de propriedades e não através de variáveis globais.
+
+O armazenamento de perfis e progresso já está centralizado em `src/services/storage.js`. Os jogos continuam a ser migrados por grupos, começando pela separação dos dados e dos serviços para reduzir o risco de regressões.
 
 ## Desenvolvimento
 
