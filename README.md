@@ -1,39 +1,29 @@
 # LerBem
 
-Aplicação educativa em React para crianças dos 4 aos 8 anos, com actividades de leitura, soletração, matemática, calendário, atenção e memória.
+Aplicação educativa em português europeu para crianças dos 4 aos 8 anos. Funciona como PWA, guarda progresso localmente e pode sincronizar dados com Firebase.
 
-## Arquitectura
+## Estrutura
 
-O ponto de entrada é o `src/main.jsx`. A aplicação está dividida em:
+- `src/main.jsx` é a entrada React e carrega os estilos da aplicação.
+- `src/App.jsx` coordena a seleção de perfil, os ecrãs e o ciclo de vida PWA.
+- `src/screens/` contém os ecrãs de perfis, Hub, jogo e área parental.
+- `src/components/` reúne componentes de perfil, PWA, cabeçalho e elementos visuais reutilizáveis.
+- `src/games/young/` e `src/games/older/` contêm os jogos separados por faixa etária.
+- `src/games/shared.js` concentra interações e componentes comuns aos jogos.
+- `src/data/` contém perfis, mundos e dados dos jogos.
+- `src/hooks/` gere perfis, progresso e instalação da PWA.
+- `src/services/` trata armazenamento local, Firebase, PWA e PINs.
+- `src/styles/` contém estilos globais e de componentes.
 
-- `src/App.jsx`: composição da aplicação e ciclo de vida;
-- `src/components/`: interface transversal, incluindo o aviso de instalação, o ecrã de perfis e o Hub;
-- `src/services/`: Firebase, armazenamento local e comportamento PWA;
-- `src/data/`: perfis e dados estáticos reutilizáveis;
-- `src/legacy/lerbem-app.js`: jogos e fluxos existentes, isolados durante a migração gradual;
-- `src/styles/`: estilos da interface;
-- `index.html`: apenas metadados, dependências externas e o elemento `root`.
+Os componentes comunicam por propriedades e os dados persistentes passam pelos serviços. A configuração pública do Firebase não substitui regras de segurança: as regras do Firestore devem limitar leitura e escrita aos dados autorizados.
 
-A lógica legada foi isolada num módulo próprio para preservar os jogos enquanto os componentes são migrados individualmente. Os novos componentes devem comunicar através de propriedades e não através de variáveis globais.
-
-O ecrã de perfis está em `src/components/ProfileScreen.jsx` e o Hub de escolha de mundos está em `src/components/Hub.jsx`. O catálogo de mundos foi separado para `src/data/worlds.js`. Estes componentes recebem o estado e os callbacks por propriedades, enquanto `src/legacy/lerbem-app.js` mantém a coordenação dos jogos durante a migração gradual.
-
-O armazenamento de perfis e progresso está centralizado em `src/services/storage.js`. Os jogos continuam a ser migrados por grupos, começando pela separação dos dados e dos serviços para reduzir o risco de regressões.
-
-## Desenvolvimento
+## Desenvolvimento e validação
 
 ```bash
-npm install
+npm ci
 npm run dev
-```
-
-Para validar uma versão de produção:
-
-```bash
 npm run build
 npm run preview
 ```
 
-## Dados e privacidade
-
-O progresso é guardado localmente e pode ser sincronizado com o Firebase. A configuração pública do Firebase não substitui regras de segurança: as regras do Firestore devem limitar leitura e escrita aos dados autorizados.
+O GitHub Actions executa o build e publica a pasta `dist` no GitHub Pages quando há alterações em `main`.

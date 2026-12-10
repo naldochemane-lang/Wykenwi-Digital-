@@ -1,0 +1,23 @@
+/* ── Banner PWA instalar ── */
+    #pwa-banner{
+      position:fixed;bottom:0;left:0;right:0;z-index:9700;
+      background:linear-gradient(135deg,#F97316,#EA580C);
+      color:#fff;padding:14px 18px;
+      display:flex;align-items:center;gap:12px;
+      box-shadow:0 -4px 20px rgba(0,0,0,.2);
+      transform:translateY(100%);
+      transition:transform .4s cubic-bezier(.22,1,.36,1);
+      border-radius:20px 20px 0 0;
+    }
+    #pwa-banner.show{transform:translateY(0);}
+    #pwa-banner .pwa-icon{font-size:2rem;flex-shrink:0;}
+    #pwa-banner .pwa-text{flex:1;}
+    #pwa-banner .pwa-title{font-size:.95rem;font-weight:900;font-family:'Baloo 2',cursive;}
+    #pwa-banner .pwa-sub{font-size:.75rem;font-weight:600;opacity:.88;}
+    #pwa-banner .pwa-btn{background:#fff;color:#C2410C;border:none;border-radius:12px;
+      padding:9px 16px;font-size:.9rem;font-weight:900;font-family:'Nunito',sans-serif;
+      cursor:pointer;white-space:nowrap;flex-shrink:0;}
+    #pwa-banner .pwa-close{background:none;border:none;color:#fff;font-size:1.3rem;
+      cursor:pointer;flex-shrink:0;opacity:.8;padding:4px 6px;pointer-events:all;}
+.profile-card{touch-action:manipulation;}
+.profile-card:focus-visible{outline:3px solid var(--lerbem-yellow);outline-offset:4px;}

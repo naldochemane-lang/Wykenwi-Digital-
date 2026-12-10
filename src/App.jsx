@@ -1,26 +1,21 @@
-import { useEffect, useRef } from 'react';
+import { useState } from 'react';
+import { useInstallPrompt } from './hooks/useInstallPrompt.js';
 import PwaChrome from './components/PwaChrome.jsx';
+import ProfilesScreen from './screens/ProfilesScreen.jsx';
+import GameScreen from './screens/GameScreen.jsx';
 import { initPwa } from './services/pwa.js';
-import { FB } from './services/firebase.js';
-import { mountLegacyApp } from './legacy/lerbem-app.js';
+import { useEffect } from 'react';
 
 export default function App() {
-  const mounted = useRef(false);
-
-  useEffect(() => {
-    if (mounted.current) return undefined;
-    mounted.current = true;
-    window.FB = FB;
-    const target = document.getElementById('legacy-mount');
-    if (target) mountLegacyApp(target);
-    initPwa();
-    return undefined;
-  }, []);
-
+  const [activeProfile, setActiveProfile] = useState(null);
+  useInstallPrompt();
+  useEffect(() => { initPwa(); }, []);
   return (
     <>
       <PwaChrome />
-      <main id="legacy-mount" aria-label="Aplicação LerBem" />
+      {activeProfile
+        ? <GameScreen perfilSelecionado={activeProfile} onLogout={() => setActiveProfile(null)} />
+        : <ProfilesScreen onSelect={setActiveProfile} />}
     </>
   );
 }

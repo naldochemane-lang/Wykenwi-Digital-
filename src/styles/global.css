@@ -1,5 +1,6 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800;900&family=Nunito:wght@600;700;800;900&display=swap');
 
-    #error-screen{
+#error-screen{
       position:fixed;inset:0;background:#030712;
       display:none;flex-direction:column;align-items:center;justify-content:center;
       z-index:99998;color:#fff;font-family:sans-serif;text-align:center;padding:24px;
@@ -38,28 +39,6 @@
       min-height:40px;display:flex;align-items:center;
     }
 
-    /* ── Banner PWA instalar ── */
-    #pwa-banner{
-      position:fixed;bottom:0;left:0;right:0;z-index:9700;
-      background:linear-gradient(135deg,#F97316,#EA580C);
-      color:#fff;padding:14px 18px;
-      display:flex;align-items:center;gap:12px;
-      box-shadow:0 -4px 20px rgba(0,0,0,.2);
-      transform:translateY(100%);
-      transition:transform .4s cubic-bezier(.22,1,.36,1);
-      border-radius:20px 20px 0 0;
-    }
-    #pwa-banner.show{transform:translateY(0);}
-    #pwa-banner .pwa-icon{font-size:2rem;flex-shrink:0;}
-    #pwa-banner .pwa-text{flex:1;}
-    #pwa-banner .pwa-title{font-size:.95rem;font-weight:900;font-family:'Baloo 2',cursive;}
-    #pwa-banner .pwa-sub{font-size:.75rem;font-weight:600;opacity:.88;}
-    #pwa-banner .pwa-btn{background:#fff;color:#C2410C;border:none;border-radius:12px;
-      padding:9px 16px;font-size:.9rem;font-weight:900;font-family:'Nunito',sans-serif;
-      cursor:pointer;white-space:nowrap;flex-shrink:0;}
-    #pwa-banner .pwa-close{background:none;border:none;color:#fff;font-size:1.3rem;
-      cursor:pointer;flex-shrink:0;opacity:.8;padding:4px 6px;pointer-events:all;}
-
   /* ── Banner Offline ─────────────────────────────────── */
   #offline-banner{display:none;position:fixed;top:0;left:0;right:0;z-index:9999;
     background:#B45309;color:#fff;text-align:center;padding:8px 16px;
@@ -67,3 +46,8 @@
     box-shadow:0 2px 8px rgba(0,0,0,.3);}
   #offline-banner.show{display:block;}
   
+
+*,*::before,*::after{box-sizing:border-box;}
+@keyframes mascotBreathe{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.04) translateY(-6px)}}
+@keyframes twinkle{0%{opacity:.12}100%{opacity:.8}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}

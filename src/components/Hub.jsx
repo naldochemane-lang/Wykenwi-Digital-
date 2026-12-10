@@ -1,4 +1,5 @@
 import React from 'react';
+import CategoryCard from './CategoryCard.jsx';
 
 export default function Hub({ xp, streak, onMundo, perfil, avatar, faixa, mundosData, daily, onLogout, onSync, onParent, syncStatus, faixas, mundosYoung, mundosOlder, ProgressBarComponent }) {
     const FAIXAS = faixas;
@@ -91,51 +92,8 @@ export default function Hub({ xp, streak, onMundo, perfil, avatar, faixa, mundos
                     fontWeight: 700, margin: 0 } }, isKids
                 ? 'Escolhe um mundo colorido para jogar:'
                 : 'Escolhe uma categoria para treinar:')),
-        React.createElement("div", { style: {
-                flex: 1, display: 'flex', flexDirection: 'column',
-                gap: 10,
-                overflowY: 'auto', padding: '4px 2px 14px',
-            } }, mundos.map((m, i) => (React.createElement("button", { key: m.id, onClick: () => onMundo(m), style: {
-                background: isKids ? '#FFFFFF' : `linear-gradient(135deg,${m.cor}22,${m.cor}0d)`,
-                border: `3px solid ${m.cor}`,
-                borderRadius: 24, padding: '14px 16px',
-                display: 'flex', alignItems: 'center', gap: 14,
-                textAlign: 'left', cursor: 'pointer',
-                boxShadow: `0 6px 0 ${m.sombra}`,
-                transition: 'transform .1s',
-                width: '100%',
-                animation: `slideIn .32s ease ${i * 60}ms both`,
-                WebkitTapHighlightColor: 'transparent',
-            }, onPointerDown: e => e.currentTarget.style.transform = 'translateY(4px)', onPointerUp: e => e.currentTarget.style.transform = '', onPointerLeave: e => e.currentTarget.style.transform = '' },
-            React.createElement("div", { style: {
-                    fontSize: '2.2rem',
-                    background: isKids ? `${m.cor}22` : `linear-gradient(135deg,${m.cor},${m.sombra})`,
-                    padding: '10px', borderRadius: 18, lineHeight: 1, flexShrink: 0,
-                    boxShadow: isKids ? 'none' : `0 4px 0 ${m.sombra}`,
-                } }, m.emoji),
-            React.createElement("div", { style: { flex: 1, minWidth: 0 } },
-                React.createElement("div", { style: {
-                        color: isKids ? m.sombra : '#FFFFFF',
-                        fontSize: '1.15rem', fontWeight: 900, lineHeight: 1.1,
-                    } }, m.nome),
-                React.createElement("div", { style: {
-                        color: isKids ? '#64748B' : 'rgba(255,255,255,.55)',
-                        fontSize: '.78rem', fontWeight: 700, marginTop: 3,
-                    } }, m.desc),
-                React.createElement("div", { style: { marginTop: 6, height: 5, borderRadius: 4,
-                        background: isKids ? '#E2E8F0' : 'rgba(255,255,255,.12)' } },
-                    React.createElement("div", { style: {
-                            height: '100%', borderRadius: 4, background: m.cor,
-                            width: `${Math.min(((mundosData[m.id] || 0) / m.max) * 100, 100)}%`,
-                            transition: 'width .4s ease',
-                        } }))),
-            React.createElement("div", { style: {
-                    background: `${m.cor}22`, color: m.cor,
-                    borderRadius: 10, padding: '5px 12px',
-                    fontFamily: "'Baloo 2',cursive", fontWeight: 900,
-                    fontSize: '.82rem', flexShrink: 0,
-                    boxShadow: `0 3px 0 ${m.cor}33`,
-                } }, "\u2192"))))),
+        React.createElement("div", { style: { flex: 1, display: 'flex', flexDirection: 'column', gap: 10, overflowY: 'auto', padding: '4px 2px 14px' } },
+            mundos.map((m, i) => React.createElement(CategoryCard, { key: m.id, world: m, index: i, isKids, progress: mundosData[m.id] || 0, onSelect: onMundo }))),
         React.createElement("div", { style: {
                 background: isKids ? '#FFF7ED' : 'rgba(249,115,22,.12)',
                 borderRadius: 20, padding: '12px 14px', marginTop: 6, flexShrink: 0,
