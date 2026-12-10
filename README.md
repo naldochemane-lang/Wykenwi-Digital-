@@ -7,7 +7,7 @@ Aplicação educativa em React para crianças dos 4 aos 8 anos, com actividades 
 O ponto de entrada é o `src/main.jsx`. A aplicação está dividida em:
 
 - `src/App.jsx`: composição da aplicação e ciclo de vida;
-- `src/components/`: interface transversal, incluindo o aviso de instalação;
+- `src/components/`: interface transversal, incluindo o aviso de instalação e o ecrã de perfis;
 - `src/services/`: Firebase, armazenamento local e comportamento PWA;
 - `src/data/`: perfis e dados estáticos reutilizáveis;
 - `src/legacy/lerbem-app.js`: jogos e fluxos existentes, isolados durante a migração gradual;
@@ -16,7 +16,7 @@ O ponto de entrada é o `src/main.jsx`. A aplicação está dividida em:
 
 A lógica legada foi isolada num módulo próprio para preservar os jogos enquanto os componentes são migrados individualmente. Os novos componentes devem comunicar através de propriedades e não através de variáveis globais.
 
-O armazenamento de perfis e progresso já está centralizado em `src/services/storage.js`. Os jogos continuam a ser migrados por grupos, começando pela separação dos dados e dos serviços para reduzir o risco de regressões.
+O ecrã de perfis já está em `src/components/ProfileScreen.jsx`. O armazenamento de perfis e progresso está centralizado em `src/services/storage.js`. Os jogos continuam a ser migrados por grupos, começando pela separação dos dados e dos serviços para reduzir o risco de regressões.
 
 ## Desenvolvimento
 
