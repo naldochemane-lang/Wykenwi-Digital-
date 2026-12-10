@@ -1,5 +1,5 @@
-const CACHE = 'lerbem-v3';
-const CORE = ['./', './index.html', './manifest.json', './icon-192.svg', './icon-512.svg'];
+const CACHE = 'lerbem-v4';
+const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
