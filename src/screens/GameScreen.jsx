@@ -20,6 +20,7 @@ import JogoMat_Older from '../games/older/MathsGame.jsx';
 import JogoCalendario_Older from '../games/older/CalendarGame.jsx';
 import JogoDiferente_Older from '../games/older/OddOneOutGame.jsx';
 import JogoMemoria_Older from '../games/older/MemoryGame.jsx';
+import { SettingsDialog } from '../components/PrototypeDialogs.jsx';
 
 export default function GameScreen({ perfilSelecionado, onLogout }) {
     const storageKey = `lerbem_v1_${perfilSelecionado.id}`;
@@ -30,6 +31,10 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
     });
     // eslint-disable-next-line react-hooks/rules-of-hooks
     const [tela, setTela] = useState('hub');
+    const [settingsOpen, setSettingsOpen] = useState(false);
+    const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const [soundEnabled, setSoundEnabled] = useState(true);
+    const [animationsEnabled, setAnimationsEnabled] = useState(!prefersReducedMotion);
     const [perfil, setPerfil] = useState(dadosInicio.perfil || '');
     const [avatar, setAvatar] = useState(dadosInicio.avatar || '🦉');
     const [faixa, setFaixa] = useState(dadosInicio.faixa || 'young');
@@ -58,6 +63,16 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
     }, []);
     const [mundoAtual, setMundoAtual] = useState(null);
     const [jogoAtual, setJogoAtual] = useState(null);
+    useEffect(() => {
+        const syncHash = () => {
+            if (faixa !== 'young') return;
+            setTela(window.location.hash === '#jogo' ? 'jogo' : 'hub');
+            if (window.location.hash === '#jogo') { setMundoAtual(MUNDOS_YOUNG[0]); setJogoAtual('abc'); }
+        };
+        syncHash();
+        window.addEventListener('hashchange', syncHash);
+        return () => window.removeEventListener('hashchange', syncHash);
+    }, [faixa]);
     const [showXp, setShowXp] = useState(false);
     const [xpVal, setXpVal] = useState(0);
     const [combo, setCombo] = useState(0);
@@ -184,9 +199,18 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
     }, [mundoAtual, streak, perfil, avatar, faixa]);
     const terminarJogo = () => {
         setDaily(d => ({ ...d, activities: Math.min((d.activities || 0) + 1, 3), lastPlayed: Date.now() }));
-        setTela('mundo');
+        if (faixa === 'young') {
+            window.location.hash = 'inicio';
+            setTela('hub');
+        } else setTela('mundo');
     };
-    const props = { onFim: terminarJogo, onXp: ganharXp, faixa };
+    const iniciarABC = () => {
+        setMundoAtual(MUNDOS_YOUNG[0]);
+        setJogoAtual('abc');
+        setTela('jogo');
+        window.location.hash = 'jogo';
+    };
+    const props = { onFim: terminarJogo, onXp: ganharXp, faixa, soundEnabled, animationsEnabled };
     const JOGOS_YOUNG = {
         abc: () => React.createElement(JogoABC_Young, Object.assign({}, props)),
         vogais: () => React.createElement(JogoVogais_Young, Object.assign({}, props)),
@@ -243,12 +267,13 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
                 React.createElement("div", { key: tela + jogoAtual, style: { flex: 1, display: 'flex', flexDirection: 'column',
                         overflow: 'hidden', animation: 'slideIn .22s ease both' } },
                     parental && (React.createElement(ParentsScreen, { perfil: perfilSelecionado, faixa: faixa, xp: xp, streak: streak, mundosData: mundosData, daily: daily, onVoltar: () => setParental(false) })),
-                    !parental && tela === 'hub' && (React.createElement(HubScreen, { xp: xp, streak: streak, perfil: perfil, avatar: avatar, faixa: faixa, mundosData: mundosData, daily: daily, onMundo: (m) => { setMundoAtual(m); setTela('mundo'); }, onLogout: onLogout, onParent: () => setParental(true), onSync: sincronizar, syncStatus: syncStatus, faixas: FAIXAS, mundosYoung: MUNDOS_YOUNG, mundosOlder: MUNDOS_OLDER, ProgressBarComponent: ProgressBar })),
+                    !parental && tela === 'hub' && (React.createElement(HubScreen, { xp: xp, streak: streak, perfil: perfil, avatar: avatar, faixa: faixa, mundosData: mundosData, daily: daily, onStartAbc: iniciarABC, onOpenSettings: () => setSettingsOpen(true), onMundo: (m) => { setMundoAtual(m); setTela('mundo'); }, onLogout: onLogout, onParent: () => setParental(true), onSync: sincronizar, syncStatus: syncStatus, faixas: FAIXAS, mundosYoung: MUNDOS_YOUNG, mundosOlder: MUNDOS_OLDER, ProgressBarComponent: ProgressBar })),
                     tela === 'mundo' && mundoAtual && (React.createElement(MenuMundo, { mundo: mundoAtual, faixa: faixa, estrelas: mundosData[mundoAtual.id] || 0, onJogo: (id) => { setJogoAtual(id); setCombo(0); setTela('jogo'); }, onVoltar: () => setTela('hub') })),
                     tela === 'jogo' && jogoRender)),
             React.createElement("div", { style: { background: '#111', borderRadius: '0 0 36px 36px', height: 22, display: 'flex',
                     alignItems: 'center', justifyContent: 'center' } },
                 React.createElement("div", { style: { width: 82, height: 4, background: '#1A1A2E', borderRadius: 4 } }))),
+        React.createElement(SettingsDialog, { open: settingsOpen, onClose: () => setSettingsOpen(false), soundEnabled: soundEnabled, animationsEnabled: animationsEnabled, onSoundChange: () => setSoundEnabled(value => !value), onAnimationsChange: () => setAnimationsEnabled(value => !value) }),
         React.createElement("p", { style: { marginTop: 12, color: 'rgba(100,80,60,.45)', fontFamily: 'Nunito,sans-serif',
                 fontWeight: 700, fontSize: '.68rem', textAlign: 'center' } }, "LerBem \u00B7 v1.0 \u00B7 XP persistente \u00B7 Sons \u00B7 Mascote \uD83E\uDD89")));
 }

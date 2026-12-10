@@ -10,6 +10,13 @@ export const D_YOUNG = {
         { letra: 'S', emoji: '☀️', palavra: 'Sol' }, { letra: 'T', emoji: '🐢', palavra: 'Tartaruga' },
         { letra: 'V', emoji: '🐄', palavra: 'Vaca' },
     ],
+    abcPrototype: [
+        { letra: 'N', palavra: 'nuvem', alt: 'uma nuvem', emoji: '☁️', opcoes: ['N', 'P', 'T'] },
+        { letra: 'S', palavra: 'sapo', alt: 'um sapo', emoji: '🐸', opcoes: ['S', 'M', 'T'] },
+        { letra: 'B', palavra: 'bola', alt: 'uma bola', emoji: '⚽', opcoes: ['B', 'G', 'T'] },
+        { letra: 'L', palavra: 'lua', alt: 'a lua', emoji: '🌙', opcoes: ['L', 'F', 'S'] },
+        { letra: 'C', palavra: 'casa', alt: 'uma casa', emoji: '🏠', opcoes: ['C', 'M', 'P'] },
+    ],
     vogais: [
         { letra: 'A', emoji: '🍍', dica: 'A de Abacaxi' },
         { letra: 'E', emoji: '🐘', dica: 'E de Elefante' },
