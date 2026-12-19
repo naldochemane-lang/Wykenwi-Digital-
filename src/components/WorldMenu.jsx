@@ -10,6 +10,7 @@ export function MenuMundo({ mundo, onJogo, onVoltar, estrelas, faixa }) {
         abc: { nome: 'Aprende o ABC', emoji: '🔤', desc: 'Aprende as letras e os seus sons', dica: 'Toca na letra correcta!' },
         vogais: { nome: 'As Vogais', emoji: '🔵', desc: 'Treina as 5 vogais: A · E · I · O · U', dica: 'Ouve e escolhe a vogal certa!' },
         numeros: { nome: 'Números 1–10', emoji: '🔢', desc: 'Conta os objectos e escolhe o número', dica: 'Conta com cuidado!' },
+        contar: { nome: 'Conta comigo', emoji: '🐣', desc: 'Conta objectos até 20 e os números até 100', dica: 'Toca em cada um para contar!' },
         cores: { nome: 'Cores', emoji: '🎨', desc: 'Aprende os nomes das cores', dica: 'Que cor é esta?' },
         formas: { nome: 'Formas', emoji: '🔺', desc: 'Identifica as formas geométricas', dica: 'Círculo, quadrado ou triângulo?' },
         memoria: { nome: 'Jogo da Memória', emoji: '🧠', desc: 'Encontra os pares de emojis iguais', dica: 'Treina a tua memória!' },
@@ -20,6 +21,7 @@ export function MenuMundo({ mundo, onJogo, onVoltar, estrelas, faixa }) {
         calendario: { nome: 'Calendário', emoji: '📅', desc: 'Aprende os dias da semana e os meses', dica: 'Qual é o dia ou mês correcto?' },
         diferente: { nome: 'O Intruso', emoji: '🔍', desc: 'Encontra o elemento que não pertence ao grupo', dica: 'Um destes não é como os outros!' },
         memoria2: { nome: 'Memória Avançada', emoji: '🧠', desc: '8 pares para encontrar — mais difícil!', dica: 'Concentra-te e memoriza!' },
+        tabuada: { nome: 'Números e Tabuada', emoji: '✖️', desc: 'Completa sequências e treina a tabuada', dica: 'Conta de 2 em 2, de 5 em 5…' },
     };
     const d = detalhes[mundo.id] || { nome: mundo.nome, emoji: mundo.emoji, desc: mundo.desc, dica: 'Boa sorte!' };
     const pct = Math.min(Math.round((estrelas / mundo.max) * 100), 100);
