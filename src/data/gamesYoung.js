@@ -51,6 +51,33 @@ export const D_YOUNG = {
         { nome: 'Coração', emoji: '❤️', svg: 'heart' },
         { nome: 'Estrela', emoji: '⭐', svg: 'star' },
     ],
+    // Vogais por níveis: várias palavras para cada vogal (a 1.ª de cada lista é a que já existia)
+    vogaisPalavras: {
+        A: [{ emoji: '🍍', palavra: 'Abacaxi' }, { emoji: '🐝', palavra: 'Abelha' }, { emoji: '✈️', palavra: 'Avião' }],
+        E: [{ emoji: '🐘', palavra: 'Elefante' }, { emoji: '⭐', palavra: 'Estrela' }, { emoji: '🏫', palavra: 'Escola' }],
+        I: [{ emoji: '🏝️', palavra: 'Ilha' }, { emoji: '⛪', palavra: 'Igreja' }],
+        O: [{ emoji: '🐑', palavra: 'Ovelha' }, { emoji: '🥚', palavra: 'Ovo' }, { emoji: '👁️', palavra: 'Olho' }],
+        U: [{ emoji: '🍇', palavra: 'Uva' }, { emoji: '🐻', palavra: 'Urso' }],
+    },
+    // Cores, nível 3: "De que cor é ...?" (a cor tem de ser um dos nomes de "cores")
+    coresObjectos: [
+        { texto: 'a banana', emoji: '🍌', cor: 'Amarelo' }, { texto: 'o sol', emoji: '☀️', cor: 'Amarelo' },
+        { texto: 'o morango', emoji: '🍓', cor: 'Vermelho' }, { texto: 'a maçã', emoji: '🍎', cor: 'Vermelho' },
+        { texto: 'a folha', emoji: '🍃', cor: 'Verde' }, { texto: 'a rã', emoji: '🐸', cor: 'Verde' },
+        { texto: 'o mar', emoji: '🌊', cor: 'Azul' }, { texto: 'a baleia', emoji: '🐳', cor: 'Azul' },
+        { texto: 'a laranja', emoji: '🍊', cor: 'Laranja' }, { texto: 'a cenoura', emoji: '🥕', cor: 'Laranja' },
+        { texto: 'a flor', emoji: '🌸', cor: 'Rosa' }, { texto: 'o porquinho', emoji: '🐷', cor: 'Rosa' },
+    ],
+    // Formas, nível 3: perguntas sobre lados e pontas (a resposta é o nome de uma forma)
+    formasPerguntas: [
+        { perg: 'Qual forma tem 3 lados?', certa: 'Triângulo' },
+        { perg: 'Qual forma tem 4 lados iguais?', certa: 'Quadrado' },
+        { perg: 'Qual forma é redonda como uma bola?', certa: 'Círculo' },
+        { perg: 'Qual forma tem 5 pontas?', certa: 'Estrela' },
+        { perg: 'Qual forma usamos para mostrar amor?', certa: 'Coração' },
+        { perg: 'Qual forma parece uma fatia de pizza?', certa: 'Triângulo' },
+        { perg: 'Qual forma parece uma janela?', certa: 'Quadrado' },
+    ],
     memoria: [
         { id: 1, emoji: '🐱' }, { id: 2, emoji: '🐶' }, { id: 3, emoji: '🐸' }, { id: 4, emoji: '🦄' },
         { id: 5, emoji: '🐨' }, { id: 6, emoji: '🐮' },
