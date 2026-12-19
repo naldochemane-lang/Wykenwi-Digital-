@@ -1,9 +1,13 @@
-const CACHE = 'lerbem-v5';
+const CACHE = 'lerbem-v6';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png'];
 
+// Guarda cada ficheiro à parte: se um (por exemplo um ícone) faltar,
+// o service worker instala-se na mesma em vez de falhar por completo.
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then(cache => Promise.allSettled(CORE.map(url => cache.add(url))))
+      .then(() => self.skipWaiting())
   );
 });
 
