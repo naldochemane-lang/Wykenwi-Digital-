@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AdultGateDialog } from './PrototypeDialogs.jsx';
+import BotaoInstalar from './BotaoInstalar.jsx';
 import './mapa-magico.css';
 
 // Menu inicial das duas faixas: ilhas (4–6 anos) e planetas (7–9 anos).
 // Os mundos vêm de worlds.js (props mundosYoung / mundosOlder).
 // Faixa 4–6: só os ids em DISPONIVEIS_YOUNG abrem; os outros mostram "Em breve".
 // Faixa 7–9: todos os mundos estão activos.
-const DISPONIVEIS_YOUNG = ['abc', 'contar'];
+const DISPONIVEIS_YOUNG = ['abc', 'vogais', 'numeros', 'contar', 'cores', 'formas', 'memoria'];
 
 const PASSO = 170;
 const TOPO = 150;
@@ -58,6 +59,7 @@ export default function MapaMagico({
   const [abanar, setAbanar] = useState(-1);
   const [conf, setConf] = useState([]);
   const [pulo, setPulo] = useState(0);
+  const [menu, setMenu] = useState(false);
   const mundoRef = useRef(null);
   const raizRef = useRef(null);
   const timers = useRef([]);
@@ -97,6 +99,7 @@ export default function MapaMagico({
   const escolher = i => {
     const n = nos[i];
     setSel(i);
+    setMenu(false);
     setPulo(p => p + 1);
     setFala(n.on ? (FALA[n.id] || n.desc || n.nome) : 'Em breve! 🔒');
     if (soundEnabled) beep(380 + i * 90);
@@ -162,10 +165,16 @@ export default function MapaMagico({
         <div className="mp-who">
           <span className="mp-pill" aria-label={`${total} estrelas`}>⭐ {total}</span>
           <button type="button" className="mp-ib" aria-label="Abrir definições de som e animação" onClick={onOpenSettings}>⚙️</button>
-          <button type="button" className="mp-ib" aria-label="Área dos pais" onClick={() => setGate('Área dos pais')}>🔐</button>
-          <button type="button" className="mp-ib" aria-label="Trocar criança" onClick={() => setGate('Trocar criança')}>↩</button>
+          <button type="button" className="mp-ib" aria-label="Menu dos pais" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(m => !m)}>👪</button>
         </div>
       </header>
+
+      {menu && (
+        <div className="mp-menu" role="menu">
+          <button type="button" role="menuitem" onClick={() => { setMenu(false); setGate('Área dos pais'); }}>🔐 Área dos pais</button>
+          <button type="button" role="menuitem" onClick={() => { setMenu(false); setGate('Trocar criança'); }}>↩ Trocar criança</button>
+        </div>
+      )}
 
       <div className="mp-world" ref={mundoRef}>
         <div className="mp-map" style={{ height: altura }}>
@@ -223,6 +232,8 @@ export default function MapaMagico({
         <span key={c.id} className="mp-cf" aria-hidden="true"
           style={{ left: c.x, top: c.y, '--dx': `${c.dx}px`, '--dy': `${c.dy}px`, '--r': `${c.r}deg` }}>{c.e}</span>
       ))}
+
+      <BotaoInstalar posicao="absolute" zIndex={11} />
 
       <AdultGateDialog open={Boolean(gate)} label={gate} onClose={() => setGate(null)} onSuccess={confirmar} />
     </main>
