@@ -14,6 +14,7 @@ import JogoNumeros_Young from '../games/young/NumbersGame.jsx';
 import JogoCores_Young from '../games/young/ColorsGame.jsx';
 import JogoFormas_Young from '../games/young/ShapesGame.jsx';
 import JogoMemoria_Young from '../games/young/MemoryGame.jsx';
+import ContaComigo from '../ContaComigo.jsx';
 import JogoLacuna_Older from '../games/older/ReadingGame.jsx';
 import JogoSoletrar_Older from '../games/older/SpellingGame.jsx';
 import JogoMat_Older from '../games/older/MathsGame.jsx';
@@ -218,6 +219,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         cores: () => React.createElement(JogoCores_Young, Object.assign({}, props)),
         formas: () => React.createElement(JogoFormas_Young, Object.assign({}, props)),
         memoria: () => React.createElement(JogoMemoria_Young, Object.assign({}, props)),
+        contar: () => React.createElement(ContaComigo, Object.assign({}, props)),
     };
     const JOGOS_OLDER = {
         leitura: () => React.createElement(JogoLacuna_Older, Object.assign({}, props)),
@@ -226,6 +228,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         calendario: () => React.createElement(JogoCalendario_Older, Object.assign({}, props)),
         diferente: () => React.createElement(JogoDiferente_Older, Object.assign({}, props)),
         memoria2: () => React.createElement(JogoMemoria_Older, Object.assign({}, props)),
+        tabuada: () => React.createElement(ContaComigo, Object.assign({}, props, { ficheiro: 'numeros-tabuada.html' })),
     };
     const jogoFn = faixa === 'young' ? (JOGOS_YOUNG[jogoAtual] || null) : (JOGOS_OLDER[jogoAtual] || null);
     const jogoRender = jogoFn ? jogoFn() : null;
@@ -267,7 +270,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
                 React.createElement("div", { key: tela + jogoAtual, style: { flex: 1, display: 'flex', flexDirection: 'column',
                         overflow: 'hidden', animation: 'slideIn .22s ease both' } },
                     parental && (React.createElement(ParentsScreen, { perfil: perfilSelecionado, faixa: faixa, xp: xp, streak: streak, mundosData: mundosData, daily: daily, onVoltar: () => setParental(false) })),
-                    !parental && tela === 'hub' && (React.createElement(HubScreen, { xp: xp, streak: streak, perfil: perfil, avatar: avatar, faixa: faixa, mundosData: mundosData, daily: daily, onStartAbc: iniciarABC, onOpenSettings: () => setSettingsOpen(true), onMundo: (m) => { setMundoAtual(m); setTela('mundo'); }, onLogout: onLogout, onParent: () => setParental(true), onSync: sincronizar, syncStatus: syncStatus, faixas: FAIXAS, mundosYoung: MUNDOS_YOUNG, mundosOlder: MUNDOS_OLDER, ProgressBarComponent: ProgressBar })),
+                    !parental && tela === 'hub' && (React.createElement(HubScreen, { xp: xp, streak: streak, perfil: perfil, avatar: avatar, faixa: faixa, mundosData: mundosData, daily: daily, onStartAbc: iniciarABC, onOpenSettings: () => setSettingsOpen(true), soundEnabled: soundEnabled, animationsEnabled: animationsEnabled, onMundo: (m) => { setMundoAtual(m); setTela('mundo'); }, onLogout: onLogout, onParent: () => setParental(true), onSync: sincronizar, syncStatus: syncStatus, faixas: FAIXAS, mundosYoung: MUNDOS_YOUNG, mundosOlder: MUNDOS_OLDER, ProgressBarComponent: ProgressBar })),
                     tela === 'mundo' && mundoAtual && (React.createElement(MenuMundo, { mundo: mundoAtual, faixa: faixa, estrelas: mundosData[mundoAtual.id] || 0, onJogo: (id) => { setJogoAtual(id); setCombo(0); setTela('jogo'); }, onVoltar: () => setTela('hub') })),
                     tela === 'jogo' && jogoRender)),
             React.createElement("div", { style: { background: '#111', borderRadius: '0 0 36px 36px', height: 22, display: 'flex',
