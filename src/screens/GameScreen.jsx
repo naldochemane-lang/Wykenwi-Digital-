@@ -23,7 +23,21 @@ import JogoDiferente_Older from '../games/older/OddOneOutGame.jsx';
 import JogoMemoria_Older from '../games/older/MemoryGame.jsx';
 import { SettingsDialog } from '../components/PrototypeDialogs.jsx';
 
+// Em telemóveis (ecrã estreito) a app ocupa o ecrã todo; em ecrãs grandes mantém a moldura de telefone.
+function useMovel() {
+    const q = '(max-width: 600px), (hover: none) and (pointer: coarse) and (max-width: 1100px)';
+    const [movel, setMovel] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
+    useEffect(() => {
+        const mq = window.matchMedia(q);
+        const h = e => setMovel(e.matches);
+        if (mq.addEventListener) mq.addEventListener('change', h); else mq.addListener(h);
+        return () => { if (mq.removeEventListener) mq.removeEventListener('change', h); else mq.removeListener(h); };
+    }, []);
+    return movel;
+}
+
 export default function GameScreen({ perfilSelecionado, onLogout }) {
+    const movel = useMovel();
     const storageKey = `lerbem_v1_${perfilSelecionado.id}`;
     const faixaInicial = perfilSelecionado.faixa || 'young';
     const { progress: dadosInicio, save: persistProgress } = useProgress(perfilSelecionado.id, {
@@ -232,7 +246,9 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
     };
     const jogoFn = faixa === 'young' ? (JOGOS_YOUNG[jogoAtual] || null) : (JOGOS_OLDER[jogoAtual] || null);
     const jogoRender = jogoFn ? jogoFn() : null;
-    return (React.createElement("div", { style: { minHeight: '100vh', background: '#030712', display: 'flex', flexDirection: 'column',
+    return (React.createElement("div", { style: movel
+            ? { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, background: '#0F172A', display: 'flex', flexDirection: 'column', overflow: 'hidden' }
+            : { minHeight: '100vh', background: '#030712', display: 'flex', flexDirection: 'column',
             alignItems: 'center', justifyContent: 'center', padding: '16px' } },
         React.createElement("style", null, `
         @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800;900&family=Nunito:wght@600;700;800;900&display=swap');
@@ -260,12 +276,16 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         React.createElement(Particulas, { ativo: parts }),
         React.createElement(XpBurst, { val: xpVal, show: showXp }),
         showCombo && React.createElement(ComboBadge, { count: combo, faixa: faixa }),
-        React.createElement("div", { style: { width: 375, maxWidth: '100%', background: '#1A1A2E', borderRadius: 46, padding: 10,
+        React.createElement("div", { style: movel
+                ? { flex: 1, minHeight: 0, width: '100%', display: 'flex', flexDirection: 'column', background: '#0F172A',
+                    paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }
+                : { width: 375, maxWidth: '100%', background: '#1A1A2E', borderRadius: 46, padding: 10,
                 boxShadow: '0 32px 90px rgba(0,0,0,.95),inset 0 0 0 1px rgba(251,191,36,.1)' } },
-            React.createElement("div", { style: { background: '#111', borderRadius: '14px 14px 0 0', height: 28, display: 'flex',
+            !movel && React.createElement("div", { style: { background: '#111', borderRadius: '14px 14px 0 0', height: 28, display: 'flex',
                     alignItems: 'center', justifyContent: 'center' } },
                 React.createElement("div", { style: { width: 72, height: 6, background: '#1A1A2E', borderRadius: 8 } })),
-            React.createElement("div", { style: { background: '#0F172A', borderRadius: '0 0 8px 8px', height: 665,
+            React.createElement("div", { style: { background: '#0F172A', borderRadius: movel ? 0 : '0 0 8px 8px',
+                    height: movel ? undefined : 665, flex: movel ? 1 : undefined, minHeight: movel ? 0 : undefined,
                     overflow: 'hidden', display: 'flex', flexDirection: 'column', position: 'relative' } },
                 React.createElement("div", { key: tela + jogoAtual, style: { flex: 1, display: 'flex', flexDirection: 'column',
                         overflow: 'hidden', animation: 'slideIn .22s ease both' } },
@@ -273,10 +293,10 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
                     !parental && tela === 'hub' && (React.createElement(HubScreen, { xp: xp, streak: streak, perfil: perfil, avatar: avatar, faixa: faixa, mundosData: mundosData, daily: daily, onStartAbc: iniciarABC, onOpenSettings: () => setSettingsOpen(true), soundEnabled: soundEnabled, animationsEnabled: animationsEnabled, onMundo: (m) => { setMundoAtual(m); setTela('mundo'); }, onLogout: onLogout, onParent: () => setParental(true), onSync: sincronizar, syncStatus: syncStatus, faixas: FAIXAS, mundosYoung: MUNDOS_YOUNG, mundosOlder: MUNDOS_OLDER, ProgressBarComponent: ProgressBar })),
                     tela === 'mundo' && mundoAtual && (React.createElement(MenuMundo, { mundo: mundoAtual, faixa: faixa, estrelas: mundosData[mundoAtual.id] || 0, onJogo: (id) => { setJogoAtual(id); setCombo(0); setTela('jogo'); }, onVoltar: () => setTela('hub') })),
                     tela === 'jogo' && jogoRender)),
-            React.createElement("div", { style: { background: '#111', borderRadius: '0 0 36px 36px', height: 22, display: 'flex',
+            !movel && React.createElement("div", { style: { background: '#111', borderRadius: '0 0 36px 36px', height: 22, display: 'flex',
                     alignItems: 'center', justifyContent: 'center' } },
                 React.createElement("div", { style: { width: 82, height: 4, background: '#1A1A2E', borderRadius: 4 } }))),
         React.createElement(SettingsDialog, { open: settingsOpen, onClose: () => setSettingsOpen(false), soundEnabled: soundEnabled, animationsEnabled: animationsEnabled, onSoundChange: () => setSoundEnabled(value => !value), onAnimationsChange: () => setAnimationsEnabled(value => !value) }),
-        React.createElement("p", { style: { marginTop: 12, color: 'rgba(100,80,60,.45)', fontFamily: 'Nunito,sans-serif',
+        !movel && React.createElement("p", { style: { marginTop: 12, color: 'rgba(100,80,60,.45)', fontFamily: 'Nunito,sans-serif',
                 fontWeight: 700, fontSize: '.68rem', textAlign: 'center' } }, "LerBem \u00B7 v1.0 \u00B7 XP persistente \u00B7 Sons \u00B7 Mascote \uD83E\uDD89")));
 }
