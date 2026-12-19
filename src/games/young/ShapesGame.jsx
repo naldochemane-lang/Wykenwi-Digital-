@@ -1,5 +1,5 @@
 import React from 'react';
-const { useState, useEffect, useCallback, useRef } = React;
+const { useState, useEffect, useCallback, useRef, useMemo } = React;
 import { shuffle, FAIXAS, falar, Resultado, FbBox } from '../shared.js';
 import GameHeader from '../../components/Header.jsx';
 import { D_YOUNG } from '../../data/gamesYoung.js';
@@ -13,11 +13,14 @@ export function JogoFormas_Young({ onFim, onXp, faixa }) {
     const [done, setDone] = useState(false);
     const F = FAIXAS[faixa];
     useEffect(() => { setFb(null); setTimeout(() => falar(`Que forma é esta?`, .75), 200); }, [idx]);
+    const it = pool[idx];
+    // Escolhe e baralha as opções uma vez por pergunta (antes mudavam a cada render)
+    const opts = useMemo(() => {
+        const erradas = shuffle(D_YOUNG.formas.filter(f => f.nome !== pool[idx].nome)).slice(0, 2);
+        return shuffle([pool[idx], ...erradas]);
+    }, [idx]);
     if (done)
         return React.createElement(Resultado, { pontos: pts, total: pool.length, xpGanho: pts * 10 + combo * 4, cor: F.cor, sombra: F.sombra, faixa: faixa, onRepetir: () => { setIdx(0); setPts(0); setCombo(0); setDone(false); }, onMenu: onFim });
-    const it = pool[idx];
-    const erradas = shuffle(D_YOUNG.formas.filter(f => f.nome !== it.nome)).slice(0, 2);
-    const opts = shuffle([it, ...erradas]);
     const svgForma = (svg, cor = '#6366F1') => {
         if (svg === 'circle')
             return React.createElement("svg", { viewBox: "0 0 100 100", style: { width: '100%', height: '100%' } },

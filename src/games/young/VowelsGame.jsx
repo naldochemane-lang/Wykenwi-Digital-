@@ -1,5 +1,5 @@
 import React from 'react';
-const { useState, useEffect, useCallback, useRef } = React;
+const { useState, useEffect, useCallback, useRef, useMemo } = React;
 import { shuffle, FAIXAS, falar, Resultado, FbBox } from '../shared.js';
 import GameHeader from '../../components/Header.jsx';
 import { D_YOUNG } from '../../data/gamesYoung.js';
@@ -13,11 +13,11 @@ export function JogoVogais_Young({ onFim, onXp, faixa }) {
     const [done, setDone] = useState(false);
     const F = FAIXAS[faixa];
     useEffect(() => { setFb(null); setTimeout(() => { var _a; return falar((_a = pool[idx]) === null || _a === void 0 ? void 0 : _a.letra, .65); }, 200); }, [idx]);
+    const it = pool[idx];
+    // Baralha uma vez por pergunta (antes baralhava a cada render e os botões mudavam de sítio ao responder)
+    const opts = useMemo(() => shuffle(['A', 'E', 'I', 'O', 'U']), [idx]);
     if (done)
         return React.createElement(Resultado, { pontos: pts, total: pool.length, xpGanho: pts * 10 + combo * 4, cor: F.cor, sombra: F.sombra, faixa: faixa, onRepetir: () => { setIdx(0); setPts(0); setCombo(0); setDone(false); }, onMenu: onFim });
-    const it = pool[idx];
-    const todasVogais = ['A', 'E', 'I', 'O', 'U'];
-    const opts = shuffle(todasVogais);
     const resp = (op) => {
         if (fb)
             return;

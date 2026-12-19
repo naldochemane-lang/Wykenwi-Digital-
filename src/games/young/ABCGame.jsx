@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { D_YOUNG } from '../../data/gamesYoung.js';
-import { falar } from '../shared.js';
+import { falar, shuffle } from '../shared.js';
 import { ExitDialog } from '../../components/PrototypeDialogs.jsx';
 
 export default function JogoABC_Young({ onFim, onXp, soundEnabled = true, animationsEnabled = true }) {
@@ -11,10 +11,13 @@ export default function JogoABC_Young({ onFim, onXp, soundEnabled = true, animat
   const [locked, setLocked] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
   const lockTimer = useRef(null);
+  const advanceTimer = useRef(null);
   const current = rounds[round];
+  // Baralha as opções uma vez por ronda (a resposta certa já não fica sempre na 1.ª posição)
+  const options = useMemo(() => shuffle(current.opcoes), [round]);
   const speak = text => { if (soundEnabled) falar(text, 0.8); };
 
-  useEffect(() => () => window.clearTimeout(lockTimer.current), []);
+  useEffect(() => () => { window.clearTimeout(lockTimer.current); window.clearTimeout(advanceTimer.current); }, []);
   useEffect(() => {
     setFeedback(null);
     setWrongChoices([]);
@@ -37,8 +40,13 @@ export default function JogoABC_Young({ onFim, onXp, soundEnabled = true, animat
     onXp?.(10);
     setFeedback({ tipo: 'certo', icon: '🌟', titulo: 'Muito bem!', texto: `${current.palavra[0].toUpperCase()}${current.palavra.slice(1)} começa com a letra ${current.letra}.` });
     speak(`Muito bem! ${current.palavra} começa com a letra ${current.letra}.`);
+    // Passa sozinho à pergunta seguinte (ou termina) depois de a criança ver e ouvir a resposta
+    window.clearTimeout(advanceTimer.current);
+    advanceTimer.current = window.setTimeout(() => {
+      if (round >= rounds.length - 1) onFim?.();
+      else setRound(value => value + 1);
+    }, 2400);
   };
-  const next = () => round >= rounds.length - 1 ? onFim?.() : setRound(value => value + 1);
   const done = feedback?.tipo === 'certo';
 
   return <div className={`prototype-view prototype-game${animationsEnabled ? '' : ' reduced-motion'}`} aria-labelledby="abc-game-title">
@@ -56,7 +64,6 @@ export default function JogoABC_Young({ onFim, onXp, soundEnabled = true, animat
         {feedback ? <div className={`prototype-feedback ${feedback.tipo === 'certo' ? 'good' : 'bad'}`} role="status" aria-live="polite">
           <span className="prototype-feedback-icon" aria-hidden="true">{feedback.icon}</span>
           <div><strong>{feedback.titulo}</strong><p>{feedback.texto}</p></div>
-          {done && <button className="prototype-next" type="button" onClick={next}>{round >= rounds.length - 1 ? 'Terminar' : 'Próxima'}</button>}
         </div> : <p className="prototype-instruction">Qual é a primeira letra?</p>}
       </div>
       <button className="prototype-picture-card" type="button" aria-label={`Ouvir a palavra. Imagem de ${current.alt}`} onClick={() => speak(current.palavra)}>
@@ -65,7 +72,7 @@ export default function JogoABC_Young({ onFim, onXp, soundEnabled = true, animat
       </button>
     </div>
     <div className="prototype-answers" role="group" aria-label="Escolhe uma letra">
-      {current.opcoes.map(letter => <button key={letter} className={`prototype-answer${done && letter === current.letra ? ' correct' : wrongChoices.includes(letter) ? ' wrong' : ''}`} type="button" disabled={wrongChoices.includes(letter) || done} aria-label={`Letra ${letter}`} onClick={() => answer(letter)}>{letter} {letter.toLowerCase()}</button>)}
+      {options.map(letter => <button key={letter} className={`prototype-answer${done && letter === current.letra ? ' correct' : wrongChoices.includes(letter) ? ' wrong' : ''}`} type="button" disabled={wrongChoices.includes(letter) || done} aria-label={`Letra ${letter}`} onClick={() => answer(letter)}>{letter} {letter.toLowerCase()}</button>)}
     </div>
     <p className="prototype-sr-only" role="status" aria-live="polite">{feedback ? `${feedback.titulo} ${feedback.texto}` : ''}</p>
     <ExitDialog open={exitOpen} onClose={() => setExitOpen(false)} onConfirm={onFim} />
