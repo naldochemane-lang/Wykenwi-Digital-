@@ -1,13 +1,17 @@
 import React from 'react';
-const { useState, useEffect, useCallback, useRef } = React;
-import { JacareSeletor, JacareJogo } from '../shared.js';
-import { D_OLDER } from '../../data/gamesOlder.js';
+import { JogoPorNiveis, JacareJogo, NIVEIS_JACARE, PERGUNTAS_POR_NIVEL } from '../shared.js';
 
+// O Jacaré já tinha 3 níveis (1–10, 10–100, 100–1000). Agora seguem a ordem,
+// com 5 rodadas cada, e usam o mesmo ecrã de fim de nível dos outros jogos.
 export function JogoMat_Older({ onFim, onXp, faixa }) {
-    const [nivelEscolhido, setNivelEscolhido] = useState(null);
-    if (!nivelEscolhido)
-        return (React.createElement(JacareSeletor, { faixa: faixa, onNivel: setNivelEscolhido, onFim: onFim }));
-    return (React.createElement(JacareJogo, { nivel: nivelEscolhido, faixa: faixa, onFim: onFim, onXp: onXp, onVoltarNiveis: () => setNivelEscolhido(null) }));
+    return (
+        <JogoPorNiveis faixa={faixa} onMenu={onFim}>
+            {({ indice, terminar }) => (
+                <JacareJogo nivel={NIVEIS_JACARE[indice]} faixa={faixa} onFim={onFim} onXp={onXp}
+                    onVoltarNiveis={onFim} totalRodadas={PERGUNTAS_POR_NIVEL} onTerminar={terminar} />
+            )}
+        </JogoPorNiveis>
+    );
 }
 
 export default JogoMat_Older;
