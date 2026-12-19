@@ -79,3 +79,12 @@
 .mp-toast.mp-on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.mp-root *{animation:none!important;transition:none!important}}
 .mp-root .mp-ib{width:36px;height:36px;font-size:17px}
+/* correcções: caminho com o tamanho do mapa, topo compacto, menu dos pais */
+.mp-map svg{width:100%;height:100%}
+.mp-hud{gap:4px;padding:10px}
+.mp-who{min-width:0;gap:6px}
+.mp-who b{width:34px;height:34px;font-size:20px;flex:none}
+.mp-pill{padding:6px 10px;font-size:14px}
+.mp-root .mp-ib{width:34px;height:34px;font-size:16px;flex:none}
+.mp-menu{position:absolute;top:56px;right:10px;z-index:11;display:flex;flex-direction:column;gap:4px;padding:6px;background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.mp-menu button{min-height:44px;padding:10px 14px;border:0;border-radius:12px;background:#F1F5F9;color:#1C1917;font-size:15px;text-align:left;white-space:nowrap}
