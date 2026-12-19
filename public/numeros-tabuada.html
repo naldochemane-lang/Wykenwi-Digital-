@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Números e tabuada</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--ink:#1C1917;--o:#F97316;--b:#6366F1;--g:#22C55E;--r:#EF4444;--card:#fff;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px;
+background:linear-gradient(160deg,#F8FAFC,#EEF2FF);color:var(--ink);
+font-family:"Nunito","Baloo 2","Trebuchet MS",system-ui,sans-serif;font-weight:800;user-select:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0}
+.chip{font:inherit;font-size:1rem;border:3px solid var(--b);background:var(--card);color:var(--ink);border-radius:18px;padding:7px 14px;cursor:pointer}
+.chip.on{background:var(--b);color:#fff}
+#score{font-size:1.2rem;margin:4px 0;min-height:1.6rem}
+#card{background:var(--card);border-radius:28px;border:4px solid var(--o);width:100%;max-width:460px;padding:18px 10px;
+display:flex;flex-direction:column;align-items:center;gap:10px;min-height:170px;justify-content:center}
+#q{font-size:2.6rem;text-align:center;line-height:1.1}
+#seq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.box{min-width:54px;padding:10px 6px;border-radius:14px;background:#EEF2FF;font-size:1.5rem;text-align:center}
+.box.gap{background:var(--o);color:#fff}
+#hint{font-size:1rem;color:#64748B;text-align:center;min-height:1.3rem;padding:0 8px}
+#opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:460px;margin-top:14px}
+.opt{font:inherit;font-size:2.2rem;color:#fff;border:0;border-radius:24px;padding:16px 0;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.opt:nth-child(1){background:var(--o)}.opt:nth-child(2){background:var(--b)}.opt:nth-child(3){background:#0EA5E9}
+.opt:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.opt.ok{background:var(--g)}.opt.bad{background:var(--r);animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#msg{font-size:1.4rem;min-height:2rem;margin-top:10px;text-align:center}
+#next{display:none;font:inherit;font-size:1.5rem;color:#fff;background:var(--g);border:0;border-radius:22px;padding:10px 32px;margin-top:8px;cursor:pointer}
+:focus-visible{outline:4px solid var(--b);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="row" id="modes">
+  <button class="chip on" data-m="seq">Sequências</button>
+  <button class="chip" data-m="tab">Tabuada</button>
+</div>
+<div class="row" id="tabs" style="display:none"></div>
+<div id="score"></div>
+<div id="card">
+  <div id="q"></div>
+  <div id="seq"></div>
+  <div id="hint"></div>
+</div>
+<div id="opts"></div>
+<div id="msg"></div>
+<button id="next">Seguinte ▶</button>
+<script>
+const $=id=>document.getElementById(id);
+const SOM=new URLSearchParams(location.search).get('som')!=='0';
+const U=["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","catorze","quinze","dezasseis","dezassete","dezoito","dezanove"];
+const T=["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"];
+function word(n){if(n===100)return"cem";if(n>100)return String(n);if(n<20)return U[n];const t=Math.floor(n/10),u=n%10;return u?T[t]+" e "+U[u]:T[t]}
+function say(t){
+  if(!SOM)return;
+  try{if(!window.speechSynthesis)return;speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);u.lang="pt-PT";u.rate=.9;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}
+}
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+
+let mode="seq",table=0,stars=0,streak=0,right=0,ans=0,locked=false,lastKey="",timer=0;
+
+function head(){$("score").textContent="⭐ "+stars+(streak>=3?"   🔥 "+streak:"")}
+function acerto(){try{parent.postMessage({tipo:"conta-comigo-acerto"},"*")}catch(e){}}
+
+function options(correct,near,max){
+  const s=new Set([correct]);
+  shuffle(near).forEach(v=>{if(s.size<3&&v>=0&&v<=max)s.add(v)});
+  let g=0;while(s.size<3&&g++<60)s.add(rnd(Math.max(0,correct-10),correct+10));
+  return shuffle([...s]);
+}
+function showOpts(list){
+  $("opts").innerHTML="";
+  list.forEach(v=>{const b=document.createElement("button");b.className="opt";b.textContent=v;b.onclick=()=>choose(v,b);$("opts").appendChild(b)});
+}
+
+function newSeq(){
+  const lvl=Math.min(2,Math.floor(right/5));
+  const steps=lvl===0?[2,5,10]:lvl===1?[2,3,4,5,10]:[5,10,25,50,100];
+  let step,start,len=6,down;
+  do{
+    step=steps[rnd(0,steps.length-1)];
+    const top=lvl===0?30:lvl===1?100:1000;
+    down=lvl>0&&Math.random()<.4;
+    start=down?step*rnd(len,Math.floor(top/step)):step*rnd(0,Math.floor((top-step*len)/step));
+  }while(lastKey===step+"-"+start);
+  lastKey=step+"-"+start;
+  const arr=Array.from({length:len},(_,i)=>down?start-step*i:start+step*i);
+  const gap=rnd(1,len-2);ans=arr[gap];
+  $("q").textContent="Qual número falta?";
+  $("seq").innerHTML=arr.map((v,i)=>'<div class="box'+(i===gap?' gap':'')+'">'+(i===gap?'?':v)+'</div>').join("");
+  $("hint").textContent=(down?"Contar para trás":"Contar")+" de "+step+" em "+step;
+  window._seq={arr,step,down,gap};
+  showOpts(options(ans,[ans+step,ans-step,ans+2*step,ans-2*step],1100));
+  say("Qual número falta? Contamos de "+word(step)+" em "+word(step));
+}
+
+function newTab(){
+  const pool=table?[table]:[2,3,4,5,6,7,8,9,10];
+  let a,b;
+  do{a=pool[rnd(0,pool.length-1)];b=rnd(1,10)}while(lastKey===a+"x"+b);
+  lastKey=a+"x"+b;ans=a*b;
+  $("q").textContent=a+" × "+b+" = ?";
+  $("seq").innerHTML="";$("hint").textContent="";
+  window._tab={a,b};
+  showOpts(options(ans,[ans+a,ans-a,ans+1,ans-1,(a+1)*b,a*(b+1)],100));
+  say(word(a)+" vezes "+word(b));
+}
+
+function newQ(){
+  clearTimeout(timer);locked=false;
+  $("msg").textContent="";$("next").style.display="none";head();
+  mode==="seq"?newSeq():newTab();
+}
+
+function choose(v,btn){
+  if(locked)return;
+  if(v===ans){
+    locked=true;stars++;streak++;right++;head();acerto();
+    btn.classList.add("ok");
+    $("msg").textContent="Muito bem! 🎉";say("Muito bem!");
+    if(mode==="seq"){const g=document.querySelector(".box.gap");g.textContent=ans;g.style.background="var(--g)"}
+    else $("q").textContent=_tab.a+" × "+_tab.b+" = "+ans;
+    timer=setTimeout(newQ,1400);
+  }else{
+    streak=0;head();btn.classList.add("bad");locked=true;
+    document.querySelectorAll(".opt").forEach(o=>{if(+o.textContent===ans)o.classList.add("ok")});
+    if(mode==="tab"){
+      $("hint").textContent=Array(_tab.b).fill(_tab.a).join(" + ")+" = "+ans;
+      $("q").textContent=_tab.a+" × "+_tab.b+" = "+ans;
+    }else{
+      const g=document.querySelector(".box.gap");g.textContent=ans;
+      $("hint").textContent="Somámos "+(_seq.down?"−":"+")+_seq.step+" de cada vez.";
+    }
+    $("msg").textContent="Quase! A resposta era "+ans+".";say("Quase! A resposta era "+word(ans));
+    $("next").style.display="inline-block";
+  }
+}
+
+$("next").onclick=newQ;
+document.querySelectorAll("#modes .chip").forEach(c=>c.onclick=()=>{
+  mode=c.dataset.m;
+  document.querySelectorAll("#modes .chip").forEach(x=>x.classList.toggle("on",x===c));
+  $("tabs").style.display=mode==="tab"?"flex":"none";
+  lastKey="";newQ();
+});
+[[2,"×2"],[3,"×3"],[4,"×4"],[5,"×5"],[10,"×10"],[0,"Todas"]].forEach(([t,l])=>{
+  const b=document.createElement("button");b.className="chip"+(t===table?" on":"");b.textContent=l;
+  b.onclick=()=>{table=t;[...$("tabs").children].forEach(x=>x.classList.toggle("on",x===b));lastKey="";newQ()};
+  $("tabs").appendChild(b);
+});
+newQ();
+</script>
+</body>
+</html>

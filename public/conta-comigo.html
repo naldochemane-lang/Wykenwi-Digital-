@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Conta comigo</title>
+<meta name="claude:search" content="Jogo infantil para aprender a contar de 1 a 5, para crianças de 4 anos. A criança toca nos objetos para os contar em voz alta e depois escolhe o número certo. Cores vivas, botões grandes, estrelas como recompensa. Semelhante a apps de contar para pré-escolar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff6d6;--card:#ffffff;--ink:#2b2a4c;--a:#ff7a59;--b:#2ec4b6;--c:#ffbf3c;--d:#6c63ff;--ok:#2ea64f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1d3a;--card:#2e2b57;--ink:#fff6d6}}
+:root[data-theme="dark"]{--bg:#1f1d3a;--card:#2e2b57;--ink:#fff6d6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Comic Sans MS","Trebuchet MS",sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px;user-select:none}
+h1{font-size:1.6rem;margin:4px 0}
+#stars{font-size:1.5rem;min-height:2rem;letter-spacing:2px}
+#msg{font-size:1.5rem;font-weight:700;min-height:2rem;text-align:center;margin:4px 0}
+#stage{background:var(--card);border-radius:32px;width:100%;max-width:480px;padding:16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center;min-height:240px;border:4px solid var(--c)}
+.item{font-size:4.2rem;background:none;border:0;cursor:pointer;transition:transform .2s;position:relative;line-height:1;display:flex;flex-direction:column;align-items:center}
+.item.done{transform:scale(1.15);filter:drop-shadow(0 0 8px var(--c))}
+.item .n{margin-top:4px;background:var(--d);color:#fff;border-radius:50%;width:1.6em;height:1.6em;font-size:.4em;font-weight:800;display:flex;align-items:center;justify-content:center}
+#opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:480px;margin-top:14px}
+.opt{font:inherit;font-size:3rem;font-weight:800;color:#fff;border:0;border-radius:28px;padding:14px 0;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.opt:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.opt:nth-child(1){background:var(--a)}.opt:nth-child(2){background:var(--b)}.opt:nth-child(3){background:var(--d)}
+.opt.wrong{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#next{display:none;font:inherit;font-size:1.8rem;font-weight:800;background:var(--ok);color:#fff;border:0;border-radius:28px;padding:12px 36px;margin-top:14px;cursor:pointer}
+.tabs{display:flex;gap:8px;margin:6px 0}
+.tab{font:inherit;font-size:1.1rem;font-weight:700;border:3px solid var(--d);background:var(--card);color:var(--ink);border-radius:20px;padding:8px 14px;cursor:pointer}
+.tab.on{background:var(--d);color:#fff}
+#g100{display:none;width:100%;max-width:480px;flex-direction:column;align-items:center}
+#grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;width:100%}
+.cell{font:inherit;font-size:.95rem;font-weight:800;color:#fff;border:0;border-radius:10px;padding:8px 0;cursor:pointer;opacity:.45}
+.cell.seen{opacity:1}
+.cell.on{opacity:1;transform:scale(1.35);outline:3px solid var(--ink);position:relative;z-index:1}
+.c0{background:var(--a)}.c1{background:var(--b)}.c2{background:var(--d)}.c3{background:#e0a100}.c4{background:var(--ok)}
+#big{font-size:5rem;font-weight:800;line-height:1;margin:2px 0}
+.row{display:flex;gap:10px;margin:10px 0;position:sticky;bottom:8px}
+.btn{font:inherit;font-size:1.4rem;font-weight:800;color:#fff;border:0;border-radius:24px;padding:10px 22px;cursor:pointer;background:var(--ok)}
+.btn.alt{background:var(--a)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:focus-visible{outline:4px solid var(--d);outline-offset:3px}
+</style>
+</head>
+<body>
+<h1>Conta comigo 🐣</h1>
+<div class="tabs">
+<button class="tab on" id="t1">Objetos</button>
+<button class="tab" id="t100">Até 100</button>
+</div>
+<div id="g1" style="display:flex;flex-direction:column;align-items:center;width:100%">
+<div class="tabs" id="lv"></div>
+<div id="stars" aria-label="Estrelas ganhas"></div>
+<div id="msg">Toca em cada um para contar!</div>
+<div id="stage"></div>
+<div id="opts"></div>
+<button id="next">Outra vez ▶</button>
+</div>
+<div id="g100">
+<div id="big">0</div>
+<div id="msg2">Toca num número ou carrega em “Contar comigo”.</div>
+<div class="row">
+<button class="btn" id="play">▶ Contar comigo</button>
+<button class="btn alt" id="reset">↺ Recomeçar</button>
+</div>
+<div id="grid"></div>
+</div>
+<script>
+const EMOJIS=["🍎","🐟","🎈","🐥","⭐","🚗","🐸","🌻"];
+const WORDS=["","um","dois","três","quatro","cinco"];
+let target=0,counted=0,stars=0,last=0,MAX=20;
+const $=id=>document.getElementById(id);
+function say(t){
+  if(new URLSearchParams(location.search).get('som')==='0')return;
+  try{
+    if(!window.speechSynthesis)return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang="pt-PT";u.rate=.8;u.pitch=1.2;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function newRound(){
+  do{target=1+Math.floor(Math.random()*MAX)}while(target===last);
+  last=target;counted=0;
+  const em=EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+  $("stage").innerHTML="";$("opts").innerHTML="";$("next").style.display="none";
+  $("msg").textContent="Toca em cada um para contar!";
+  for(let i=0;i<target;i++){
+    const b=document.createElement("button");
+    b.className="item";b.style.fontSize=target>10?"2.5rem":target>5?"3.4rem":"4.2rem";b.textContent=em;b.setAttribute("aria-label","objeto "+(i+1));
+    b.onclick=()=>countItem(b);
+    $("stage").appendChild(b);
+  }
+  say("Vamos contar!");
+}
+function countItem(b){
+  if(b.classList.contains("done"))return;
+  counted++;
+  b.classList.add("done");
+  const n=document.createElement("span");n.className="n";n.textContent=counted;b.appendChild(n);
+  say(word(counted));
+  if(counted===target){
+    $("msg").textContent="Quantos são?";
+    setTimeout(()=>{say("Quantos são?");showOptions()},900);
+  }
+}
+function showOptions(){
+  const set=new Set([target]);
+  let g=0;while(set.size<3){const v=target+Math.floor(Math.random()*7)-3;if(v>=1&&v<=MAX)set.add(v);if(++g>50)set.add(1+Math.floor(Math.random()*MAX))}
+  [...set].sort(()=>Math.random()-.5).forEach(v=>{
+    const b=document.createElement("button");
+    b.className="opt";b.textContent=v;
+    b.onclick=()=>answer(v,b);
+    $("opts").appendChild(b);
+  });
+}
+function answer(v,b){
+  if(v===target){
+    stars++;try{parent.postMessage({tipo:'conta-comigo-acerto'},'*')}catch(e){}
+    $("stars").textContent="⭐".repeat(Math.min(stars,10));
+    $("msg").textContent="Muito bem! São "+word(target)+"! 🎉";
+    say("Muito bem! São "+word(target));
+    $("opts").innerHTML="";
+    $("next").style.display="inline-block";
+  }else{
+    b.classList.remove("wrong");void b.offsetWidth;b.classList.add("wrong");
+    $("msg").textContent="Tenta outra vez! 💪";
+    say("Tenta outra vez");
+  }
+}
+$("next").onclick=newRound;
+const U=["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","catorze","quinze","dezasseis","dezassete","dezoito","dezanove"];
+const T=["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"];
+function word(n){if(n===100)return"cem";if(n<20)return U[n];const t=Math.floor(n/10),u=n%10;return u?T[t]+" e "+U[u]:T[t]}
+let tok=0,run=false,cur=0;
+const cells=[];
+for(let i=1;i<=100;i++){
+  const b=document.createElement("button");
+  b.className="cell c"+(Math.floor((i-1)/10)%5);
+  b.textContent=i;
+  b.onclick=()=>{stopAuto();hit(i,false);say(word(i))};
+  $("grid").appendChild(b);cells[i]=b;
+}
+function hit(i,auto){
+  cur=i;$("big").textContent=i;
+  cells.forEach((c,k)=>{if(!c)return;c.classList.toggle("on",k===i);if(auto&&k<=i)c.classList.add("seen")});
+  if(!auto)cells[i].classList.add("seen");
+}
+function speakThen(t,cb){
+  let done=false;const go=()=>{if(!done){done=true;cb()}};
+  if(new URLSearchParams(location.search).get('som')==='0'){setTimeout(go,700);return}
+  try{
+    if(!window.speechSynthesis){setTimeout(go,900);return}
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang="pt-PT";u.rate=.85;u.pitch=1.2;
+    u.onend=go;u.onerror=go;
+    speechSynthesis.speak(u);
+    setTimeout(go,3500);
+  }catch(e){setTimeout(go,900)}
+}
+function stopAuto(){
+  tok++;run=false;
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  $("play").textContent="▶ Contar comigo";
+}
+function auto(){
+  if(run){stopAuto();return}
+  const my=++tok;run=true;
+  $("play").textContent="⏸ Parar";
+  $("msg2").textContent="A contar…";
+  let i=cur>=100?1:cur+1;
+  if(i===1)cells.forEach(c=>c&&c.classList.remove("seen"));
+  (function step(){
+    if(my!==tok)return;
+    hit(i,true);
+    cells[i].scrollIntoView({block:"nearest"});
+    speakThen(word(i),()=>{
+      if(my!==tok)return;
+      if(i>=100){stopAuto();$("msg2").textContent="Chegámos ao 100! 🎉";say("Muito bem! Chegámos ao cem!");return}
+      i++;setTimeout(step,250);
+    });
+  })();
+}
+$("play").onclick=auto;
+$("reset").onclick=()=>{
+  stopAuto();cur=0;$("big").textContent=0;
+  cells.forEach(c=>c&&c.classList.remove("seen","on"));
+  $("msg2").textContent="Toca num número ou carrega em “Contar comigo”.";
+};
+function setMode(m){
+  stopAuto();
+  try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+  $("g1").style.display=m===1?"flex":"none";
+  $("g100").style.display=m===100?"flex":"none";
+  $("t1").classList.toggle("on",m===1);
+  $("t100").classList.toggle("on",m===100);
+}
+$("t1").onclick=()=>setMode(1);
+$("t100").onclick=()=>setMode(100);
+[5,10,20].forEach(m=>{const b=document.createElement("button");b.className="tab"+(m===MAX?" on":"");b.textContent="até "+m;b.onclick=()=>{MAX=m;last=0;[...$("lv").children].forEach(x=>x.classList.toggle("on",x===b));newRound()};$("lv").appendChild(b)});
+newRound();
+</script>
+</body>
+</html>
