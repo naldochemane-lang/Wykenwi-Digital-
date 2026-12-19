@@ -1,56 +1,75 @@
-import React from 'react';
-const { useState, useEffect, useCallback, useRef, useMemo } = React;
-import { shuffle, FAIXAS, falar, Resultado, FbBox } from '../shared.js';
+import React, { useState, useEffect, useMemo } from 'react';
+import { shuffle, FAIXAS, falar, FbBox, JogoPorNiveis, useSerie } from '../shared.js';
 import GameHeader from '../../components/Header.jsx';
 import { D_YOUNG } from '../../data/gamesYoung.js';
 
-export function JogoVogais_Young({ onFim, onXp, faixa }) {
-    const [pool] = useState(() => shuffle([...D_YOUNG.vogais]).slice(0, 5));
-    const [idx, setIdx] = useState(0);
-    const [fb, setFb] = useState(null);
-    const [pts, setPts] = useState(0);
-    const [combo, setCombo] = useState(0);
-    const [done, setDone] = useState(false);
+const VOGAIS = ['A', 'E', 'I', 'O', 'U'];
+
+// Cada nível pergunta as 5 vogais (uma palavra sorteada para cada).
+// Nível 1: 3 opções e a dica escrita · Nível 2: 5 opções e a dica escrita · Nível 3: 5 opções, só se ouve a palavra.
+const montarPool = () => shuffle(VOGAIS).map(letra => {
+    const lista = D_YOUNG.vogaisPalavras[letra];
+    const p = lista[Math.floor(Math.random() * lista.length)];
+    return { letra, emoji: p.emoji, palavra: p.palavra, dica: `${letra} de ${p.palavra}` };
+});
+
+function SerieVogais({ nivel, faixa, onXp, onTerminar, onFim }) {
     const F = FAIXAS[faixa];
-    useEffect(() => { setFb(null); setTimeout(() => { var _a; return falar((_a = pool[idx]) === null || _a === void 0 ? void 0 : _a.letra, .65); }, 200); }, [idx]);
+    const [pool] = useState(montarPool);
+    const { idx, fb, combo, responder } = useSerie({ xpAcerto: 10, bonusCombo: 4, tempoCerto: 1300, tempoErrado: 2200, onXp, onTerminar });
     const it = pool[idx];
-    // Baralha uma vez por pergunta (antes baralhava a cada render e os botões mudavam de sítio ao responder)
-    const opts = useMemo(() => shuffle(['A', 'E', 'I', 'O', 'U']), [idx]);
-    if (done)
-        return React.createElement(Resultado, { pontos: pts, total: pool.length, xpGanho: pts * 10 + combo * 4, cor: F.cor, sombra: F.sombra, faixa: faixa, onRepetir: () => { setIdx(0); setPts(0); setCombo(0); setDone(false); }, onMenu: onFim });
+    // as opções só mudam quando muda a pergunta (antes baralhavam a cada toque)
+    const opts = useMemo(() => nivel === 1
+        ? shuffle([it.letra, ...shuffle(VOGAIS.filter(v => v !== it.letra)).slice(0, 2)])
+        : shuffle(VOGAIS), [idx]);
+    useEffect(() => {
+        const t = setTimeout(() => falar(nivel === 3 ? it.palavra : it.dica, .65), 200);
+        return () => clearTimeout(t);
+    }, [idx]);
     const resp = (op) => {
-        if (fb)
-            return;
-        const ok = op === it.letra;
-        setFb({ tipo: ok ? 'certo' : 'errado', msg: ok ? `🌟 ${it.dica}!` : `❌ Era a vogal ${it.letra}!` });
-        if (ok) {
-            setPts(p => p + 1);
-            setCombo(c => c + 1);
-            onXp(10);
-        }
-        else
-            setCombo(0);
-        setTimeout(() => { idx + 1 >= pool.length ? setDone(true) : setIdx(prev => prev + 1); }, 1700);
+        if (fb) return;
+        responder(op === it.letra, `🌟 ${it.dica}!`, `❌ Era a vogal ${it.letra}!`);
     };
-    return (React.createElement("div", { style: { flex: 1, display: 'flex', flexDirection: 'column', background: '#EDE9FE', overflow: 'hidden' } },
-        React.createElement(GameHeader, { titulo: "Vogais", emoji: "\uD83D\uDD35", cor: "#8B5CF6", sombra: "#5B21B6", idx: idx, total: pool.length, combo: combo, faixa: faixa, onMenu: onFim }),
-        React.createElement("div", { style: { flex: 1, overflowY: 'auto', padding: '16px 14px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 10 } },
-            React.createElement("div", { style: { textAlign: 'center' } },
-                React.createElement("div", { style: { fontSize: '8rem', lineHeight: 1, marginBottom: 8,
-                        animation: 'mascotBreathe 3s ease-in-out infinite' } }, it.emoji),
-                React.createElement("p", { style: { fontFamily: 'Nunito,sans-serif', fontWeight: 800, fontSize: '1.05rem', color: '#5B21B6' } }, it.dica)),
-            React.createElement("p", { style: { fontFamily: 'Nunito,sans-serif', fontWeight: 800, fontSize: '1rem',
-                    color: '#6B7280', textAlign: 'center' } }, "Qual \u00E9 a vogal? \uD83D\uDC47"),
-            React.createElement("div", { style: { display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 8 } }, opts.map(op => (React.createElement("button", { key: op, disabled: !!fb, onClick: () => resp(op), style: {
-                    padding: '18px 4px', borderRadius: 16, border: 'none', cursor: fb ? 'default' : 'pointer',
-                    fontFamily: "'Baloo 2',cursive", fontWeight: 900, fontSize: '1.9rem',
-                    background: fb && op === it.letra ? '#8B5CF6' : fb && op !== it.letra ? '#F3F4F6' : 'linear-gradient(135deg,#8B5CF6,#6D28D9)',
-                    color: fb && op === it.letra ? '#fff' : fb && op !== it.letra ? '#CBD5E1' : '#fff',
-                    boxShadow: fb ? 'none' : '0 5px 0 #5B21B6',
-                    transition: 'all .2s',
-                    animation: fb && op === it.letra ? 'correctPop .35s ease' : 'none',
-                } }, op)))),
-            React.createElement(FbBox, { fb: fb }))));
+    return (
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: '#EDE9FE', overflow: 'hidden' }}>
+            <GameHeader titulo={`Vogais · Nível ${nivel}`} emoji="🔵" cor="#8B5CF6" sombra="#5B21B6"
+                idx={idx} total={pool.length} combo={combo} faixa={faixa} onMenu={onFim} />
+            <div style={{ flex: 1, overflowY: 'auto', padding: '16px 14px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 10 }}>
+                <div style={{ textAlign: 'center' }}>
+                    <div style={{ fontSize: '8rem', lineHeight: 1, marginBottom: 8, animation: 'mascotBreathe 3s ease-in-out infinite' }}>{it.emoji}</div>
+                    {nivel < 3
+                        ? <p style={{ fontFamily: 'Nunito,sans-serif', fontWeight: 800, fontSize: '1.05rem', color: '#5B21B6' }}>{it.dica}</p>
+                        : <button onClick={() => falar(it.palavra, .65)} style={{ background: '#DDD6FE', border: 'none', borderRadius: 14, padding: '8px 18px', fontFamily: 'Nunito,sans-serif', fontWeight: 800, fontSize: '.95rem', color: '#5B21B6', cursor: 'pointer' }}>🔊 Ouvir a palavra</button>}
+                </div>
+                <p style={{ fontFamily: 'Nunito,sans-serif', fontWeight: 800, fontSize: '1rem', color: '#6B7280', textAlign: 'center' }}>
+                    {nivel < 3 ? 'Qual é a vogal? 👇' : 'Com que vogal começa? 👇'}
+                </p>
+                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${opts.length},1fr)`, gap: 8 }}>
+                    {opts.map(op => (
+                        <button key={op} disabled={!!fb} onClick={() => resp(op)} style={{
+                            padding: nivel === 1 ? '24px 4px' : '18px 4px', borderRadius: 16, border: 'none', cursor: fb ? 'default' : 'pointer',
+                            fontFamily: "'Baloo 2',cursive", fontWeight: 900, fontSize: nivel === 1 ? '2.4rem' : '1.9rem',
+                            background: fb && op === it.letra ? '#8B5CF6' : fb ? '#F3F4F6' : 'linear-gradient(135deg,#8B5CF6,#6D28D9)',
+                            color: fb && op === it.letra ? '#fff' : fb ? '#CBD5E1' : '#fff',
+                            boxShadow: fb ? 'none' : '0 5px 0 #5B21B6', transition: 'all .2s',
+                            animation: fb && op === it.letra ? 'correctPop .35s ease' : 'none',
+                        }}>{op}</button>
+                    ))}
+                </div>
+                <FbBox fb={fb} />
+            </div>
+        </div>
+    );
+}
+
+export function JogoVogais_Young({ onFim, onXp, faixa }) {
+    return (
+        <JogoPorNiveis faixa={faixa} onMenu={onFim}>
+            {({ nivel, terminar }) => (
+                <SerieVogais nivel={nivel} faixa={faixa} onXp={onXp} onTerminar={terminar} onFim={onFim} />
+            )}
+        </JogoPorNiveis>
+    );
 }
 
 export default JogoVogais_Young;
