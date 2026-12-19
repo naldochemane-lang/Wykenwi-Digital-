@@ -1,4 +1,4 @@
-const CACHE = 'lerbem-v6';
+const CACHE = 'wykenwi-digital-v7';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png'];
 
 // Guarda cada ficheiro à parte: se um (por exemplo um ícone) faltar,
