@@ -335,6 +335,142 @@ export function Resultado({ pontos, total, xpGanho, cor, sombra, faixa, onRepeti
                     boxShadow: '0 4px 0 #E2E8F0' } }, "\u2190 Menu"))));
 }
 
+/* ====================================================================
+   NÍVEIS (7–8 anos): 3 níveis × 5 perguntas. Passa com 3 certas.
+   ==================================================================== */
+export const NIVEIS_OLDER = [
+    { id: 1, label: 'Nível 1', nome: 'Fácil', emoji: '🌱' },
+    { id: 2, label: 'Nível 2', nome: 'Médio', emoji: '🔥' },
+    { id: 3, label: 'Nível 3', nome: 'Difícil', emoji: '🏆' },
+];
+export const PERGUNTAS_POR_NIVEL = 5;
+export const MINIMO_CERTAS = 3;
+export const TEMPO_CERTO = 900; // resposta certa: avança sozinha, depressa
+export const TEMPO_ERRADO = 1900; // resposta errada: dá tempo de ler a certa
+
+/* 5/5 → 3 estrelas · 4/5 → 2 · 3/5 → 1 · menos de 3 → não passa */
+export function avaliarSerie(pontos, total = PERGUNTAS_POR_NIVEL) {
+    const passou = pontos >= Math.min(MINIMO_CERTAS, total);
+    const estrelas = pontos >= total ? 3 : pontos >= total - 1 ? 2 : passou ? 1 : 0;
+    return { passou, estrelas };
+}
+
+/* setTimeout que se cancela sozinho quando o jogo é fechado */
+export function useTemporizador() {
+    const ids = useRef([]);
+    useEffect(() => () => { ids.current.forEach(clearTimeout); ids.current = []; }, []);
+    return useCallback((fn, ms) => { const id = setTimeout(fn, ms); ids.current.push(id); return id; }, []);
+}
+
+/* Lógica comum das séries de perguntas: pontos, combo, avanço automático
+   e fim da série. Cada jogo só decide se a resposta está certa. */
+export function useSerie({ total = PERGUNTAS_POR_NIVEL, xpAcerto, bonusCombo = 5, tempoCerto = TEMPO_CERTO, tempoErrado = TEMPO_ERRADO, onXp, onTerminar }) {
+    const agendar = useTemporizador();
+    const [idx, setIdx] = useState(0);
+    const [fb, setFb] = useState(null);
+    const [combo, setCombo] = useState(0);
+    const acertos = useRef(0);
+    const comboRef = useRef(0);
+    const responder = (ok, msgCerto, msgErrado) => {
+        if (fb)
+            return false;
+        setFb({ tipo: ok ? 'certo' : 'errado', msg: ok ? msgCerto : msgErrado });
+        if (ok) {
+            acertos.current += 1;
+            comboRef.current += 1;
+            setCombo(comboRef.current);
+            onXp && onXp(xpAcerto);
+        }
+        else {
+            comboRef.current = 0;
+            setCombo(0);
+        }
+        agendar(() => {
+            if (idx + 1 >= total) {
+                const { passou, estrelas } = avaliarSerie(acertos.current, total);
+                onTerminar({ passou, estrelas, pontos: acertos.current, total,
+                    xp: acertos.current * xpAcerto + comboRef.current * bonusCombo,
+                    detalhe: `${acertos.current}/${total} correctas` });
+            }
+            else {
+                setIdx(idx + 1);
+                setFb(null);
+            }
+        }, ok ? tempoCerto : tempoErrado);
+        return true;
+    };
+    return { idx, fb, combo, responder };
+}
+
+/* Ecrã único de fim de nível (todos os jogos usam este). */
+export function FimNivel({ nivel, passou, estrelas, detalhe, xpGanho, cor, sombra, minimo = MINIMO_CERTAS, onProximo, onRepetir, onMenu }) {
+    useEffect(() => {
+        Som.resultado(estrelas);
+        const t = setTimeout(() => {
+            if (passou) {
+                Mascote.resultado();
+                falar('Muito bem! Passaste de nível!', .9);
+            }
+            else
+                falar('Quase! Tenta outra vez.', .9);
+        }, 400);
+        return () => clearTimeout(t);
+    }, []);
+    const principal = passou ? '🚀 Próximo nível' : '🔁 Repetir nível';
+    return (React.createElement("div", { style: { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center',
+            justifyContent: 'center', padding: '24px 20px', gap: 12,
+            background: passou ? 'linear-gradient(160deg,#FFFBEB,#FEF9C3,#FEF08A)' : 'linear-gradient(160deg,#EEF2FF,#E0E7FF,#C7D2FE)' } },
+        React.createElement("div", { style: { fontSize: '4.6rem', animation: 'popIn .55s cubic-bezier(.34,1.56,.64,1)',
+                filter: 'drop-shadow(0 8px 18px rgba(0,0,0,.18))' } }, passou ? (estrelas === 3 ? '🏆' : '🌟') : '💪'),
+        React.createElement("div", { style: { fontFamily: "'Baloo 2',cursive", fontWeight: 900, fontSize: '1.7rem',
+                color: passou ? '#FF6B2B' : '#4338CA', textAlign: 'center' } }, passou ? `${nivel.label} completo!` : 'Quase lá!'),
+        React.createElement("div", { style: { display: 'flex', gap: 8, justifyContent: 'center', fontSize: '2.8rem' } }, [0, 1, 2].map(i => (React.createElement("span", { key: i, style: {
+                filter: i < estrelas ? 'drop-shadow(0 3px 8px rgba(245,158,11,.6))' : 'grayscale(1) opacity(.22)',
+                animation: i < estrelas ? `starPop .5s cubic-bezier(.34,1.56,.64,1) ${i * .18}s both` : 'none'
+            } }, "\u2B50")))),
+        React.createElement("div", { style: { fontFamily: 'Nunito,sans-serif', fontWeight: 800, color: '#6B5E58', fontSize: '.95rem', textAlign: 'center' } }, detalhe),
+        !passou && (React.createElement("div", { style: { fontFamily: 'Nunito,sans-serif', fontWeight: 800, color: '#4338CA', fontSize: '.9rem',
+                textAlign: 'center', maxWidth: 260 } }, `Precisas de ${minimo} certas em ${PERGUNTAS_POR_NIVEL} para passar. Vais conseguir!`)),
+        passou && xpGanho > 0 && (React.createElement("div", { style: { background: 'linear-gradient(135deg,#FBBF24,#F59E0B)', borderRadius: 16, padding: '8px 22px',
+                fontFamily: "'Baloo 2',cursive", fontWeight: 900, fontSize: '1.05rem', color: '#fff', boxShadow: '0 5px 0 #B45309',
+                animation: 'xpBurst .6s .3s cubic-bezier(.34,1.56,.64,1) both' } }, `+${xpGanho} XP! ⭐`)),
+        React.createElement("button", { onClick: passou ? onProximo : onRepetir, style: { marginTop: 6, background: `linear-gradient(135deg,${cor},${sombra})`,
+                border: 'none', borderRadius: 18, padding: '14px 30px', cursor: 'pointer', color: '#fff',
+                fontFamily: "'Baloo 2',cursive", fontWeight: 900, fontSize: '1.2rem', boxShadow: `0 6px 0 ${sombra}`,
+                WebkitTapHighlightColor: 'transparent' } }, principal),
+        React.createElement("button", { onClick: onMenu, style: { background: '#fff', border: '2.5px solid #E2E8F0', borderRadius: 14, padding: '9px 18px',
+                fontFamily: "'Baloo 2',cursive", fontWeight: 900, color: '#64748B', fontSize: '.9rem', cursor: 'pointer',
+                boxShadow: '0 4px 0 #E2E8F0' } }, "\u2190 Menu")));
+}
+
+/* Gere os 3 níveis de um jogo. O jogo recebe { nivel, indice, terminar }
+   e chama terminar({ passou, estrelas, pontos, total, xp, detalhe }) no fim da série.
+   Só o último nível (superado) mostra o ecrã final de resultados. */
+export function JogoPorNiveis({ faixa, onMenu, niveis = NIVEIS_OLDER, children }) {
+    const F = FAIXAS[faixa] || FAIXAS.older;
+    const [indice, setIndice] = useState(0);
+    const [tentativa, setTentativa] = useState(0);
+    const [fim, setFim] = useState(null);
+    const [superados, setSuperados] = useState([]);
+    const terminar = useCallback((res) => setFim(res), []);
+    const ultimo = indice === niveis.length - 1;
+    if (fim) {
+        if (fim.passou && ultimo) {
+            const todos = [...superados, fim];
+            const soma = (k) => todos.reduce((s, r) => s + (r[k] || 0), 0);
+            return React.createElement(Resultado, { pontos: soma('pontos'), total: soma('total'), xpGanho: soma('xp'),
+                cor: F.cor, sombra: F.sombra, faixa: faixa, onMenu: onMenu,
+                onRepetir: () => { setIndice(0); setSuperados([]); setFim(null); setTentativa(t => t + 1); } });
+        }
+        return React.createElement(FimNivel, { nivel: niveis[indice], passou: fim.passou, estrelas: fim.estrelas,
+            detalhe: fim.detalhe, xpGanho: fim.xp, cor: F.cor, sombra: F.sombra, onMenu: onMenu,
+            onProximo: () => { setSuperados(s => [...s, fim]); setIndice(i => i + 1); setFim(null); setTentativa(t => t + 1); },
+            onRepetir: () => { setFim(null); setTentativa(t => t + 1); } });
+    }
+    return React.createElement(React.Fragment, { key: `${indice}-${tentativa}` },
+        children({ nivel: indice + 1, indice, nivelInfo: niveis[indice], tentativa, terminar }));
+}
+
 export const JACARE_TEMAS = [
     { emoji: '🐱', nome: 'gatinhos' },
     { emoji: '🐶', nome: 'cachorros' },
@@ -353,13 +489,13 @@ export const JACARE_TEMAS = [
     { emoji: '🐠', nome: 'peixinhos' },
 ];
 
-export function gerarPoolJacare(n = 10) {
+export function gerarPoolJacare(n = 10, min = 1, max = 5) {
     const temasShuffle = shuffle([...JACARE_TEMAS]);
     const pool = [];
-    // todos os pares possíveis (a,b) com a≠b, 1≤a,b≤5
+    // todos os pares possíveis (a,b) com a≠b, min≤a,b≤max
     const pares = [];
-    for (let a = 1; a <= 5; a++)
-        for (let b = 1; b <= 5; b++)
+    for (let a = min; a <= max; a++)
+        for (let b = min; b <= max; b++)
             if (a !== b)
                 pares.push([a, b]);
     const paresShuffle = shuffle(pares);
@@ -549,8 +685,11 @@ export function JacareSeletor({ faixa, onNivel, onFim }) {
                         fontSize: '1.1rem', color: n.cor } }, "\u2192")))))));
 }
 
-export function JacareJogo({ nivel, faixa, onFim, onXp, onVoltarNiveis }) {
-    const TOTAL_RODADAS = 10;
+export function JacareJogo({ nivel, faixa, onFim, onXp, onVoltarNiveis, totalRodadas, onTerminar }) {
+    const TOTAL_RODADAS = totalRodadas || 10;
+    const agendar = useTemporizador();
+    const ptsRef = useRef(0);
+    const comboRef = useRef(0);
     const F = FAIXAS[faixa];
     /* Gera 10 pares únicos de uma vez — nenhum par se repete */
     const gerarTodosPares = () => {
@@ -604,6 +743,8 @@ export function JacareJogo({ nivel, faixa, onFim, onXp, onVoltarNiveis }) {
             Mascote.acerto();
             falar(`Muito bem! ${rodada.maior} é o maior!`, 0.88);
             setPts(v => v + 1);
+            ptsRef.current += 1;
+            comboRef.current += 1;
             setCombo(c => {
                 const nc = c + 1;
                 if (nc >= 3) {
@@ -620,14 +761,22 @@ export function JacareJogo({ nivel, faixa, onFim, onXp, onVoltarNiveis }) {
             Som.erro();
             Mascote.erro();
             falar(`Era o ${rodada.maior}! O jacaré come o maior!`, 0.84);
+            comboRef.current = 0;
             setCombo(0);
             if (navigator.vibrate)
                 navigator.vibrate([100, 50, 100]);
         }
-        setTimeout(() => {
+        agendar(() => {
             const prox = idxRef.current + 1;
             if (prox >= TOTAL_RODADAS) {
-                setDone(true);
+                if (onTerminar) {
+                    const { passou, estrelas } = avaliarSerie(ptsRef.current, TOTAL_RODADAS);
+                    onTerminar({ passou, estrelas, pontos: ptsRef.current, total: TOTAL_RODADAS,
+                        xp: ptsRef.current * nivel.xpBase + comboRef.current * 5,
+                        detalhe: `${ptsRef.current}/${TOTAL_RODADAS} correctas` });
+                }
+                else
+                    setDone(true);
             }
             else {
                 idxRef.current = prox;
@@ -636,11 +785,13 @@ export function JacareJogo({ nivel, faixa, onFim, onXp, onVoltarNiveis }) {
                 setFb(null);
                 setEscolha(null);
             }
-        }, 1000);
+        }, valorEscolhido === rodada.maior ? TEMPO_CERTO : TEMPO_ERRADO);
     };
     const reiniciar = () => {
         const novosPares = gerarTodosPares();
         idxRef.current = 0;
+        ptsRef.current = 0;
+        comboRef.current = 0;
         setPares(novosPares);
         setIdx(0);
         setPts(0);
@@ -677,7 +828,7 @@ export function JacareJogo({ nivel, faixa, onFim, onXp, onVoltarNiveis }) {
         };
     };
     return (React.createElement("div", { style: { flex: 1, display: 'flex', flexDirection: 'column', background: '#FFFBEB', overflow: 'hidden' } },
-        React.createElement(GameHeader, { titulo: `Jacaré · ${nivel.intervalo}`, emoji: "\uD83D\uDC0A", cor: nivel.cor, sombra: nivel.sombra, idx: idx, total: TOTAL_RODADAS, combo: combo, faixa: faixa, onMenu: onVoltarNiveis }),
+        React.createElement(GameHeader, { titulo: `Jacaré · ${nivel.intervalo}`, emoji: "\uD83D\uDC0A", cor: nivel.cor, sombra: nivel.sombra, idx: idx, total: TOTAL_RODADAS, combo: combo, faixa: faixa, onMenu: onVoltarNiveis || onFim }),
         React.createElement("div", { style: { flex: 1, display: 'flex', flexDirection: 'column',
                 justifyContent: 'space-between', padding: '16px 16px 24px', overflow: 'hidden' } },
             React.createElement("div", { style: { textAlign: 'center', padding: '4px 0 6px' } },
