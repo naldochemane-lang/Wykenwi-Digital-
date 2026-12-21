@@ -47,9 +47,24 @@ button:focus-visible{outline:4px solid #6366F1;outline-offset:2px}
 .ball.pop{animation:pop .3s forwards}
 @keyframes pop{to{transform:scale(1.6);opacity:0}}
 .tray{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%}
+.big.prods{display:flex;align-items:center;justify-content:center;gap:10px;font-size:3.5rem}
+.pr{margin:0;text-align:center;line-height:1}.pr .im{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;font-size:2.4rem;max-width:200px}.pr img{height:60px;max-width:90px;object-fit:contain;border-radius:10px}.pr img.g{height:112px;max-width:230px}
+.pr figcaption{font-size:1.1rem;font-weight:800;color:#F97316;margin-top:4px}.mais{font-size:2rem;font-style:normal;font-weight:800}
 .fr{border:0;background:none;font-size:2rem;padding:2px;transition:.2s}
-.fr.in{opacity:.2;transform:scale(.7)}
-.cesto{font-size:1.6rem}
+.fr.in{visibility:hidden}
+.voa{position:fixed;z-index:20;font-size:2rem;line-height:1;pointer-events:none}
+.cesto{cursor:pointer;width:76%;margin:0 auto;padding-top:40px}
+.bk{position:relative}
+.cb{display:block;width:100%}
+.cfr{position:absolute;inset:0;width:100%;height:100%;z-index:2;clip-path:polygon(0 22%,5% 24.6%,15% 32.5%,27.5% 37.7%,47.5% 39.7%,67.5% 37.7%,82.5% 32.5%,96% 24.6%,100% 22%,100% 100%,0 100%)}
+.dentro{position:absolute;z-index:1;left:50%;bottom:62%;width:0;height:0}
+.dentro span{position:absolute;font-size:1.8rem;line-height:1;margin:0 0 0 -15px}
+.dentro span.cai{animation:cai .28s ease-out}
+@keyframes cai{0%{scale:1.25}60%{scale:.9}100%{scale:1}}
+.num{position:absolute;z-index:3;left:50%;top:72%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.93);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(90,50,5,.35)}
+.num b{font-size:1.6rem;color:#8B4A0F}
+@keyframes bump{50%{transform:scale(1.25)}}
+
 .ok{border:0;border-radius:18px;background:#16A34A;color:#fff;padding:10px 26px;font-size:1.3rem;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 .sent{min-height:3rem;font-size:1.4rem;color:#F97316;display:flex;align-items:center;justify-content:center}
 .chp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -79,11 +94,13 @@ const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[R(0,a.length-1)];
 const sh=a=>[...a].sort(()=>Math.random()-.5);
 const P=new URLSearchParams(location.search),APP=window.parent!==window;
-const send=(tipo,valor)=>{if(APP)window.parent.postMessage({tipo,valor},location.origin)};
+const send=(tipo,valor)=>{if(APP)window.parent.postMessage({tipo,valor},location.origin==="null"?"*":location.origin)};
 let stars=0,cur=null,lock=false,tm=0,F="Todos",pos=0,d=0;
 function say(t){if(P.get("som")==="0")return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="pt-PT";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 function msg(t){const m=$("#msg");if(m)m.textContent=t}
-const U=["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze"];
+const U=["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","catorze","quinze","dezasseis","dezassete","dezoito","dezanove"];
+{const D=["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"];
+ for(let n=20;n<100;n++)U[n]=D[Math.floor(n/10)]+(n%10?" e "+U[n%10]:"");U[100]="cem"}
 const kid=()=>cur&&cur.a==="4–6";
 const clean=t=>String(t).replace(/[^\p{L}\p{N}\s!?.,-]/gu,"").trim();
 function ear(t){const b=document.createElement("button");b.className="ear";b.textContent="🔊";b.setAttribute("aria-label","Ouvir outra vez");b.onclick=()=>say(t);$("#stage").prepend(b)}
@@ -118,8 +135,8 @@ function estouro(b){
   try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
 }
 function baloes(){
-  let t=R(1,9);while(t===ultimo)t=R(1,9);ultimo=t;const v=[t,t,t];while(v.length<9){const x=R(1,9);if(x!==t)v.push(x)}
-  $("#stage").innerHTML='<div class="tgt">🎈 <b>'+t+'</b></div><div class="dots">'+"●".repeat(t)+'</div><div class="bal"></div>';
+  let t=R(1,100);while(t===ultimo)t=R(1,100);ultimo=t;const v=[t,t,t];while(v.length<9){const x=R(1,100);if(x!==t&&!v.includes(x))v.push(x)}
+  $("#stage").innerHTML='<div class="tgt">🎈 <b>'+t+'</b></div><div class="dots">'+(t<=10?"●".repeat(t):"")+'</div><div class="bal"></div>';
   const ins="Rebenta os balões com o número "+U[t];say(ins);ear(ins);let left=3;
   sh(v).forEach((x,i)=>{const b=document.createElement("button");b.className="ball";b.style.cssText="--c:"+COL[i%6]+";animation-delay:"+i*.25+"s";b.textContent=x;
     b.onclick=()=>{if(lock||b.disabled)return;if(x===t){b.style.animationDelay="0s";b.classList.add("pop");b.disabled=true;pum();estouro(b);if(--left===0){lock=true;win(()=>go(1800))}else msg("Pum! Faltam "+left)}else wrong(b,"Esse é o "+x,"Esse é o "+U[x]+". Procura o "+U[t])};
@@ -128,8 +145,18 @@ function baloes(){
 /* 2 Sons dos animais */
 const AN=[["🦁","Roarrr","leão"],["🐘","Pruuum","elefante"],["🐊","Nham-nham","crocodilo"],["🐒","Uh-uh-ah","macaco"],["🐄","Muuu","vaca"],["🐔","Cocorocó","galo"],["🐶","Au-au","cão"],["🐱","Miau","gato"],["🐸","Croac","sapo"],["🐑","Béé","ovelha"]];
 const som=new Audio();
+/* baralha os animais e só repete depois de saírem todos; a fila fica guardada entre aberturas */
+let fila=[],anterior="";
+function proximoAnimal(){
+  try{const g=JSON.parse(localStorage.getItem("wk-animais"));if(g){fila=g.fila;anterior=g.anterior}}catch(e){}
+  fila=fila.filter(n=>AN.some(x=>x[0]===n));
+  if(!fila.length){fila=sh(AN.map(x=>x[0]));if(fila[0]===anterior)fila.push(fila.shift())}
+  anterior=fila.shift();
+  try{localStorage.setItem("wk-animais",JSON.stringify({fila,anterior}))}catch(e){}
+  return AN.find(x=>x[0]===anterior);
+}
 function animais(){
-  const a=pick(AN),o=sh([a[0],...sh(AN.filter(x=>x[0]!==a[0])).slice(0,2).map(x=>x[0])]);
+  const a=proximoAnimal(),o=sh([a[0],...sh(AN.filter(x=>x[0]!==a[0])).slice(0,2).map(x=>x[0])]);
   mcq({q:"Quem faz este som?",big:"🔊",opts:o,ans:a[0],em:1,good:"É o "+a[2]+"! 🎉"});
   let falta=false;
   const ouvir=()=>{
@@ -145,12 +172,31 @@ function animais(){
 /* 3 Mercado dos frutos */
 const FR=[["🥭","mangas"],["🍌","bananas"],["🍍","ananases"],["🍉","melancias"],["🥥","cocos"],["🍊","laranjas"]];
 function frutos(){
-  const f=pick(FR),N=R(2,10);let n=0;
-  $("#stage").innerHTML='<div class="tgt">🧺 <b>'+N+'</b></div><div class="dots">'+"●".repeat(N)+'</div><div class="tray"></div><div class="cesto">🧺 <span id="cnt">0</span></div><button class="ok" id="cf">Confirmar ✔</button>';
+  const f=pick(FR),N=R(2,10),pilha=[];let n=0;
+  const bump=()=>{const c=$(".cesto");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump")};
+  const voa=b=>{const r=b.getBoundingClientRect(),c=$(".cesto").getBoundingClientRect(),s=document.createElement("span");
+    s.className="voa";s.textContent=f[0];s.style.left=r.left+r.width/2-16+"px";s.style.top=r.top+r.height/2-16+"px";document.body.appendChild(s);b.classList.add("in");
+    const fim=()=>{s.remove();m.style.opacity=1;m.classList.add("cai");$("#cnt").textContent=n;bump();if(n>0)say(U[n])};
+    const m=document.createElement("span"),k=$(".dentro").children.length;let rw=0,rest=k;while(rest>=Math.max(5-rw,1))rest-=Math.max(5-rw++,1);
+    const cap=Math.max(5-rw,1);m.textContent=f[0];m.style.opacity=0;
+    m.style.left=((rest-(cap-1)/2)*29+(Math.random()*8-4))+"px";m.style.bottom=(rw*17+Math.random()*4)+"px";m.style.rotate=(Math.random()*40-20)+"deg";
+    $(".dentro").appendChild(m);b._m=m;
+    const mr=m.getBoundingClientRect(),dx=mr.left+mr.width/2-(r.left+r.width/2),dy=mr.top+mr.height/2-(r.top+r.height/2);
+    if(s.animate)s.animate([{transform:"translate(0,0) scale(1)"},{transform:"translate("+dx/2+"px,"+(dy/2-40)+"px) scale(1.2)",offset:.45},{transform:"translate("+dx+"px,"+dy+"px) scale(.5)"}],{duration:500,easing:"ease-in"}).onfinish=fim;else fim()};
+  $("#stage").innerHTML='<div class="tgt">'+f[0]+' <b>'+N+'</b></div><div class="dots">'+"●".repeat(N)+'</div><div class="tray"></div><div class="cesto"><div class="bk"><img class="cb" src="cesto.webp" alt=""><div class="dentro"></div><img class="cfr" src="cesto.webp" alt=""><div class="num"><b id="cnt">0</b></div></div></div><button class="ok" id="cf">Confirmar ✔</button>';
   const ins="Põe "+U[N]+" "+f[1]+" no cesto";say(ins);ear(ins);
   for(let i=0;i<12;i++){const b=document.createElement("button");b.className="fr";b.textContent=f[0];
-    b.onclick=()=>{if(lock)return;n+=b.classList.toggle("in")?1:-1;$("#cnt").textContent=n;if(n>0)say(U[n])};$(".tray").appendChild(b)}
+    b.onclick=()=>{if(lock||b.classList.contains("in"))return;n++;pilha.push(b);voa(b)};$(".tray").appendChild(b)}
+  $(".cesto").onclick=()=>{if(lock||!pilha.length)return;const x=pilha.pop();x.classList.remove("in");x._m.remove();n--;$("#cnt").textContent=n;bump()};
   $("#cf").onclick=()=>{if(lock)return;if(n===N){lock=true;win(null,"Muito bem! 🎉","Muito bem! São "+U[N])}else{const t=n<N?"Faltam "+(N-n):"Tens "+(n-N)+" a mais";msg(t);say(t.replace(/\d+/,x=>U[x]))}};
+}
+/* Primeira letra */
+const LT=[["🍌","banana"],["🐱","gato"],["🏠","casa"],["⚽","bola"],["🌞","sol"],["🐟","peixe"],["🥭","manga"],["🍍","ananás"],["🐘","elefante"],["🦁","leão"],["🥚","ovo"],["🐸","sapo"],["🚗","carro"],["🌙","lua"],["🍞","pão"],["🐔","galinha"],["🦒","girafa"],["🍉","melancia"],["✏️","lápis"],["📖","livro"],["🥥","coco"],["🐶","cão"]];
+let ultLetra="";
+function letras(){
+  let a=pick(LT);while(a[1]===ultLetra)a=pick(LT);ultLetra=a[1];
+  const L=a[1][0].toUpperCase(),outras=[...new Set(LT.map(x=>x[1][0].toUpperCase()))].filter(x=>x!==L),o=sh([L,...sh(outras).slice(0,2)]);
+  mcq({q:"Com que letra começa “"+a[1]+"”?",big:a[0],opts:o,ans:L,em:1,say:"Com que letra começa "+a[1]+"?",good:a[1]+" começa com a letra "+L+"! 🎉"});
 }
 /* 4 Sombras */
 function sombras(){
@@ -158,12 +204,32 @@ function sombras(){
   mcq({q:"De quem é esta sombra?",big:t,cls:"shadow",opts:o,ans:t,em:1,say:"De quem é esta sombra?"});
 }
 /* 5 Mercado do Zé */
-const PR=[["um pão",10],["um ovo",5],["uma manga",15],["um sumo",35],["um quilo de arroz",60],["um leite",45],["uma banana",5],["um caderno",25]];
+const PR=[["um pão",10,"🍞","pao","pães",0],["um ovo",5,"🥚","ovo","ovos",0],["uma manga",15,"🥭","manga","mangas",1],["um sumo",35,"🧃","sumo","sumos",0],["um quilo de arroz",60,"🍚","arroz","quilos de arroz",0],["um leite",45,"🥛","leite","leites",0],["uma banana",5,"🍌","banana","bananas",1],["um caderno",25,"📓","caderno","cadernos",0]];
+/* fotos em produtos/: <nome>.webp = 1 unidade; <nome>-2.webp, -3, -4 = foto com essa quantidade certa (opcional; .jpg também serve).
+   Sem a foto da quantidade, repete a foto de 1 unidade; sem fotos, mostra o emoji. */
+const singles=(n,e,q)=>('<img src="produtos/'+n+'.webp" alt="'+e+'" onerror="pf(this)">').repeat(q);
+function pf(i){if(i.dataset.t!=="1"){i.dataset.t="1";i.src=i.src.replace(".webp",".jpg")}else i.replaceWith(document.createTextNode(i.alt))}
+function pq(i){if(i.dataset.t!=="1"){i.dataset.t="1";i.src=i.src.replace(".webp",".jpg")}else i.parentNode.innerHTML=singles(i.dataset.n,i.alt,+i.dataset.q)}
+const prod=(x,q)=>'<figure class="pr"><div class="im">'+(q>1?'<img class="g" src="produtos/'+x[3]+'-'+q+'.webp" alt="'+x[2]+'" data-n="'+x[3]+'" data-q="'+q+'" onerror="pq(this)">':singles(x[3],x[2],1))+'</div><figcaption>'+(q>1?q+" × ":"")+x[1]+' MT</figcaption></figure>';
+const qtd=(x,q)=>q===1?x[0]:(q===2&&x[5]?"duas":U[q])+" "+x[4];
+/* Perguntas preparadas: [produto, quantidade, 2.º produto (-1 = nenhum), quantidade, nota com que paga]
+   Cada produto+quantidade usa a sua foto: produtos/<nome>.webp (1 unidade) ou produtos/<nome>-<qtd>.webp */
+const ZQ=[[0,1,-1,0,20],[0,3,-1,0,50],[0,4,-1,0,50],[1,2,-1,0,20],[1,4,-1,0,50],[2,2,-1,0,50],[2,3,-1,0,50],[6,4,-1,0,50],[6,3,-1,0,20],
+ [3,1,-1,0,50],[3,2,-1,0,100],[4,1,-1,0,100],[4,2,-1,0,200],[5,1,-1,0,50],[5,2,-1,0,100],[5,3,-1,0,200],[7,2,-1,0,100],[7,3,-1,0,100],[7,4,-1,0,200],
+ [0,2,1,2,50],[2,2,6,3,50],[3,1,0,2,100],[5,1,1,4,100],[7,2,3,1,100],[4,1,5,2,200]];
+let zFila=[];
+function proximaZ(){
+  try{const g=JSON.parse(localStorage.getItem("wk-ze"));if(g)zFila=g}catch(e){}
+  zFila=zFila.filter(n=>n<ZQ.length);
+  if(!zFila.length)zFila=sh(ZQ.map((_,n)=>n));
+  const n=zFila.shift();try{localStorage.setItem("wk-ze",JSON.stringify(zFila))}catch(e){}
+  return ZQ[n];
+}
 function ze(){
-  let a=pick(PR),b=Math.random()<.5?pick(PR.filter(x=>x!==a)):null;
-  const tot=a[1]+(b?b[1]:0),pay=[20,50,100,200].find(x=>x>tot),t=pay-tot;
-  const txt=b?a[0]+" ("+a[1]+" MT) e "+b[0]+" ("+b[1]+" MT)":a[0]+" por "+a[1]+" MT";
-  mcq({q:"Compraste "+txt+".<br>Pagaste com "+pay+" MT.<br>Qual é o troco?",big:"🧾",opts:near(t,5).map(x=>x+" MT"),ans:t+" MT",say:"Compraste "+txt+". Pagaste com "+pay+" meticais. Qual é o troco?",good:"Troco certo! 💰"});
+  const z=proximaZ(),a=PR[z[0]],qa=z[1],b=z[2]>=0?PR[z[2]]:null,qb=z[3],pay=z[4];
+  const tot=a[1]*qa+(b?b[1]*qb:0),t=pay-tot;
+  const txt=qtd(a,qa)+(b?" e "+qtd(b,qb):"")+" ("+(qa>1||b?"preço por unidade: "+a[1]+" MT"+(b?" e "+b[1]+" MT":""):a[1]+" MT")+")";
+  mcq({q:"Compraste "+txt+".<br>Pagaste com "+pay+" MT.<br>Qual é o troco?",big:prod(a,qa)+(b?'<i class="mais">+</i>'+prod(b,qb):""),cls:"prods",opts:near(t,5).map(x=>x+" MT"),ans:t+" MT",say:"Compraste "+qtd(a,qa)+(b?" e "+qtd(b,qb):"")+". Pagaste com "+pay+" meticais. Qual é o troco?",good:"Troco certo! 💰"});
 }
 /* 6 Corrida de contas */
 function corrida(){
@@ -211,6 +277,7 @@ const G=[
  {n:"Sons dos animais",e:"🦁",c:"#F59E0B",a:"4–6",run:animais},
  {n:"Mercado dos frutos",e:"🥭",c:"#16A34A",a:"4–6",run:frutos},
  {n:"Sombras",e:"🦒",c:"#6366F1",a:"4–6",run:sombras},
+ {n:"Primeira letra",e:"🔠",c:"#EC4899",a:"4–6",run:letras},
  {n:"Mercado do Zé",e:"🛒",c:"#0EA5E9",a:"7–9",run:ze},
  {n:"Corrida de contas",e:"🏎️",c:"#F97316",a:"7–9",run:corrida},
  {n:"Frases desordenadas",e:"🔤",c:"#EC4899",a:"7–9",run:frases},
@@ -227,7 +294,7 @@ function menu(){
 }
 function open(g){cur=g;lock=false;pos=0;d=0;$("#back").hidden=false;$("#ttl").textContent=g.n;
   $("#main").innerHTML='<div class="card" id="stage"></div><div id="msg"></div>';g.run()}
-const IDS=["baloes","animais","frutos","sombras","ze","corrida","frases","quiz","relogio","desafio"];
+const IDS=["baloes","animais","frutos","sombras","letras","ze","corrida","frases","quiz","relogio","desafio"];
 const direct=G[IDS.indexOf(P.get("jogo"))];
 $("#back").onclick=direct&&APP?()=>{som.pause();clearTimeout(tm);try{speechSynthesis.cancel()}catch(e){}send("wk-sair")}:menu;
 if(direct)open(direct);else menu();
