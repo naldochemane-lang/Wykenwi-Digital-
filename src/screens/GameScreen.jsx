@@ -25,7 +25,7 @@ import { SettingsDialog } from '../components/PrototypeDialogs.jsx';
 
 // Em telemóveis (ecrã estreito) a app ocupa o ecrã todo; em ecrãs grandes mantém a moldura de telefone.
 function useMovel() {
-    const q = '(max-width: 600px), (hover: none) and (pointer: coarse) and (max-width: 1100px)';
+    const q = '(max-width: 600px)';
     const [movel, setMovel] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
     useEffect(() => {
         const mq = window.matchMedia(q);
@@ -33,6 +33,13 @@ function useMovel() {
         if (mq.addEventListener) mq.addEventListener('change', h); else mq.addListener(h);
         return () => { if (mq.removeEventListener) mq.removeEventListener('change', h); else mq.removeListener(h); };
     }, []);
+    // Em telemóvel a página não desliza: o ecrã fica fixo e só o mapa se move.
+    useEffect(() => {
+        if (!movel) return undefined;
+        const antes = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => { document.body.style.overflow = antes; };
+    }, [movel]);
     return movel;
 }
 
@@ -247,7 +254,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
     const jogoFn = faixa === 'young' ? (JOGOS_YOUNG[jogoAtual] || null) : (JOGOS_OLDER[jogoAtual] || null);
     const jogoRender = jogoFn ? jogoFn() : null;
     return (React.createElement("div", { style: movel
-            ? { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, background: '#0F172A', display: 'flex', flexDirection: 'column', overflow: 'hidden' }
+            ? { position: 'fixed', top: 0, right: 0, bottom: 0, left: 0, background: '#0F172A', display: 'flex', flexDirection: 'column', overflow: 'hidden', overscrollBehavior: 'none' }
             : { minHeight: '100vh', background: '#030712', display: 'flex', flexDirection: 'column',
             alignItems: 'center', justifyContent: 'center', padding: '16px' } },
         React.createElement("style", null, `
@@ -298,5 +305,5 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
                 React.createElement("div", { style: { width: 82, height: 4, background: '#1A1A2E', borderRadius: 4 } }))),
         React.createElement(SettingsDialog, { open: settingsOpen, onClose: () => setSettingsOpen(false), soundEnabled: soundEnabled, animationsEnabled: animationsEnabled, onSoundChange: () => setSoundEnabled(value => !value), onAnimationsChange: () => setAnimationsEnabled(value => !value) }),
         !movel && React.createElement("p", { style: { marginTop: 12, color: 'rgba(100,80,60,.45)', fontFamily: 'Nunito,sans-serif',
-                fontWeight: 700, fontSize: '.68rem', textAlign: 'center' } }, "LerBem \u00B7 v1.0 \u00B7 XP persistente \u00B7 Sons \u00B7 Mascote \uD83E\uDD89")));
+                fontWeight: 700, fontSize: '.68rem', textAlign: 'center' } }, "Wykenwi School \u00B7 v1.0 \u00B7 XP persistente \u00B7 Sons \u00B7 Mascote \uD83E\uDD89")));
 }
