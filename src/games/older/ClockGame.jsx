@@ -40,7 +40,7 @@ function Relogio({ h, m }) {
     );
 }
 
-const gerar = (nivel) => {
+export const gerarRelogio = (nivel) => {
     const minutos = MINUTOS[nivel] || MINUTOS[1];
     const vistos = new Set();
     const horas = [];
@@ -76,7 +76,7 @@ export function JogoRelogio_Older({ onFim, onXp, faixa }) {
         <JogoPorNiveis faixa={faixa} onMenu={onFim}>
             {({ nivel, terminar }) => (
                 <SerieMcq nivel={nivel} faixa={faixa} titulo="Relógio" emoji="🕒" cor="#8B5CF6" sombra="#5B21B6"
-                    gerar={gerar} xpAcerto={12} onXp={onXp} onTerminar={terminar} onFim={onFim} />
+                    gerar={gerarRelogio} xpAcerto={12} onXp={onXp} onTerminar={terminar} onFim={onFim} />
             )}
         </JogoPorNiveis>
     );
