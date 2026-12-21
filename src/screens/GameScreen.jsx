@@ -14,6 +14,10 @@ import JogoNumeros_Young from '../games/young/NumbersGame.jsx';
 import JogoCores_Young from '../games/young/ColorsGame.jsx';
 import JogoFormas_Young from '../games/young/ShapesGame.jsx';
 import JogoMemoria_Young from '../games/young/MemoryGame.jsx';
+import JogoBaloes_Young from '../games/young/BalloonsGame.jsx';
+import JogoAnimais_Young from '../games/young/AnimalSoundsGame.jsx';
+import JogoFrutos_Young from '../games/young/FruitMarketGame.jsx';
+import JogoSombras_Young from '../games/young/ShadowsGame.jsx';
 import ContaComigo from '../ContaComigo.jsx';
 import JogoLacuna_Older from '../games/older/ReadingGame.jsx';
 import JogoSoletrar_Older from '../games/older/SpellingGame.jsx';
@@ -21,6 +25,13 @@ import JogoMat_Older from '../games/older/MathsGame.jsx';
 import JogoCalendario_Older from '../games/older/CalendarGame.jsx';
 import JogoDiferente_Older from '../games/older/OddOneOutGame.jsx';
 import JogoMemoria_Older from '../games/older/MemoryGame.jsx';
+import JogoZe_Older from '../games/older/ZeMarketGame.jsx';
+import JogoCorrida_Older from '../games/older/RaceGame.jsx';
+import JogoFrases_Older from '../games/older/SentencesGame.jsx';
+import JogoQuiz_Older from '../games/older/MozQuizGame.jsx';
+import JogoRelogio_Older from '../games/older/ClockGame.jsx';
+import JogoSilabas_Older from '../games/older/SyllablesGame.jsx';
+import JogoDesafio_Older from '../games/older/DailyChallengeGame.jsx';
 import { SettingsDialog } from '../components/PrototypeDialogs.jsx';
 
 // Em telemóveis (ecrã estreito) a app ocupa o ecrã todo; em ecrãs grandes mantém a moldura de telefone.
@@ -241,6 +252,10 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         formas: () => React.createElement(JogoFormas_Young, Object.assign({}, props)),
         memoria: () => React.createElement(JogoMemoria_Young, Object.assign({}, props)),
         contar: () => React.createElement(ContaComigo, Object.assign({}, props)),
+        baloes: () => React.createElement(JogoBaloes_Young, Object.assign({}, props)),
+        animais: () => React.createElement(JogoAnimais_Young, Object.assign({}, props)),
+        frutos: () => React.createElement(JogoFrutos_Young, Object.assign({}, props)),
+        sombras: () => React.createElement(JogoSombras_Young, Object.assign({}, props)),
     };
     const JOGOS_OLDER = {
         leitura: () => React.createElement(JogoLacuna_Older, Object.assign({}, props)),
@@ -250,6 +265,13 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         diferente: () => React.createElement(JogoDiferente_Older, Object.assign({}, props)),
         memoria2: () => React.createElement(JogoMemoria_Older, Object.assign({}, props)),
         tabuada: () => React.createElement(ContaComigo, Object.assign({}, props, { ficheiro: 'numeros-tabuada.html' })),
+        ze: () => React.createElement(JogoZe_Older, Object.assign({}, props)),
+        corrida: () => React.createElement(JogoCorrida_Older, Object.assign({}, props)),
+        frases: () => React.createElement(JogoFrases_Older, Object.assign({}, props)),
+        quiz: () => React.createElement(JogoQuiz_Older, Object.assign({}, props)),
+        relogio: () => React.createElement(JogoRelogio_Older, Object.assign({}, props)),
+        silabas: () => React.createElement(JogoSilabas_Older, Object.assign({}, props)),
+        desafio: () => React.createElement(JogoDesafio_Older, Object.assign({}, props)),
     };
     const jogoFn = faixa === 'young' ? (JOGOS_YOUNG[jogoAtual] || null) : (JOGOS_OLDER[jogoAtual] || null);
     const jogoRender = jogoFn ? jogoFn() : null;
