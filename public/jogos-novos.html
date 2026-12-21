@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Wykenwi School · Jogos novos</title>
+<meta name="claude:search" content="Protótipo com dez minijogos educativos para crianças dos 4 aos 9 anos: balões, sons dos animais, mercado dos frutos, sombras, mercado do Zé com trocos em meticais, corrida de contas, frases desordenadas, quiz de Moçambique, relógio e desafio do dia. Cores vivas e botões grandes, ao estilo de apps escolares infantis.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:linear-gradient(160deg,#FFF7ED,#EEF2FF);--card:#fff;--ink:#1C1917;--mut:#64748B;--sil:brightness(0) opacity(.85);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:linear-gradient(160deg,#1E1B4B,#0F172A);--card:#2E2B57;--ink:#F8FAFC;--mut:#A5B4FC;--sil:brightness(0) invert(1) opacity(.85)}}
+:root[data-theme="dark"]{--bg:linear-gradient(160deg,#1E1B4B,#0F172A);--card:#2E2B57;--ink:#F8FAFC;--mut:#A5B4FC;--sil:brightness(0) invert(1) opacity(.85)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:var(--bg) fixed;color:var(--ink);font-family:Nunito,"Baloo 2","Trebuchet MS",system-ui,sans-serif;font-weight:800;display:flex;justify-content:center;user-select:none}
+#app{width:100%;max-width:480px;padding:12px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;gap:8px}
+h1{flex:1;margin:0;font-size:1.25rem}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid #6366F1;outline-offset:2px}
+.pill,#back{background:var(--card);color:var(--ink);border:0;border-radius:999px;padding:8px 14px;box-shadow:0 3px 0 rgba(0,0,0,.15);font-size:1rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{border:3px solid #6366F1;background:var(--card);color:var(--ink);border-radius:18px;padding:6px 14px;font-size:1rem}
+.chip.on{background:#6366F1;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border:0;border-radius:22px;padding:14px 6px;color:#fff;background:var(--c);box-shadow:0 5px 0 rgba(0,0,0,.22);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:128px;justify-content:center}
+.tile b{font-size:2.5rem;line-height:1}
+.tile span{font-size:1rem;line-height:1.1}
+.tile small{background:rgba(255,255,255,.28);border-radius:99px;padding:2px 10px;font-size:.75rem}
+.tile:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.card{background:var(--card);border-radius:26px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 5px 0 rgba(0,0,0,.12);min-height:240px;justify-content:center;text-align:center}
+.q{font-size:1.3rem;line-height:1.25}
+.big{font-size:4.2rem;line-height:1}
+.shadow{filter:var(--sil)}
+#msg{text-align:center;font-size:1.3rem;min-height:1.8rem}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.opts.l{grid-template-columns:1fr}
+.opt{border:0;border-radius:20px;padding:14px 6px;background:var(--o);color:#fff;font-size:1.5rem;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.opts.l .opt{font-size:1.15rem}
+.opt.em{font-size:3rem;padding:8px}
+.opt:nth-child(1){--o:#F97316}.opt:nth-child(2){--o:#6366F1}.opt:nth-child(3){--o:#0EA5E9}
+.opt:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.opt.good{background:#16A34A}
+.bad{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.bal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.ball{border:0;height:92px;border-radius:50% 50% 50% 50%/58% 58% 42% 42%;background:var(--c);color:#fff;font-size:2.2rem;animation:bob 3s ease-in-out infinite;box-shadow:inset -8px -8px 0 rgba(0,0,0,.15)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.ball.pop{animation:pop .3s forwards}
+@keyframes pop{to{transform:scale(1.6);opacity:0}}
+.tray{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%}
+.fr{border:0;background:none;font-size:2rem;padding:2px;transition:.2s}
+.fr.in{opacity:.2;transform:scale(.7)}
+.cesto{font-size:1.6rem}
+.ok{border:0;border-radius:18px;background:#16A34A;color:#fff;padding:10px 26px;font-size:1.3rem;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.sent{min-height:3rem;font-size:1.4rem;color:#F97316;display:flex;align-items:center;justify-content:center}
+.chp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chp button{border:0;border-radius:14px;padding:10px 14px;background:#6366F1;color:#fff;font-size:1.1rem;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.chp button:disabled{opacity:.25}
+.track{position:relative;width:100%;height:46px;border-bottom:4px dashed var(--mut);font-size:2rem}
+.track span{position:absolute;bottom:0;transition:left .6s}
+.track i{position:absolute;right:0;bottom:0;font-style:normal}
+.cf{position:fixed;left:50%;top:40%;font-size:1.6rem;pointer-events:none;animation:cf .9s ease-out forwards;z-index:9}
+@keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
+.ear{border:0;border-radius:50%;width:68px;height:68px;font-size:2.1rem;background:#6366F1;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);animation:bob 2s ease-in-out infinite}
+.ear:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.tgt{font-size:3rem;display:flex;align-items:center;justify-content:center;gap:12px}
+.tgt b{font-size:5rem;line-height:1;color:#F97316;background:rgba(249,115,22,.15);border-radius:24px;padding:0 24px}
+.dots{font-size:1.5rem;letter-spacing:3px;color:#F97316;line-height:1.2}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><button id="back" hidden aria-label="Voltar ao menu">←</button><h1 id="ttl">Jogos novos</h1><span class="pill" id="stars">⭐ 0</span></header>
+  <main id="main"></main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const sh=a=>[...a].sort(()=>Math.random()-.5);
+const P=new URLSearchParams(location.search),APP=window.parent!==window;
+const send=(tipo,valor)=>{if(APP)window.parent.postMessage({tipo,valor},location.origin)};
+let stars=0,cur=null,lock=false,tm=0,F="Todos",pos=0,d=0;
+function say(t){if(P.get("som")==="0")return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="pt-PT";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function msg(t){const m=$("#msg");if(m)m.textContent=t}
+const U=["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze"];
+const kid=()=>cur&&cur.a==="4–6";
+const clean=t=>String(t).replace(/[^\p{L}\p{N}\s!?.,-]/gu,"").trim();
+function ear(t){const b=document.createElement("button");b.className="ear";b.textContent="🔊";b.setAttribute("aria-label","Ouvir outra vez");b.onclick=()=>say(t);$("#stage").prepend(b)}
+function burst(){for(let i=0;i<16;i++){const s=document.createElement("span"),a=Math.random()*6.28,r=80+Math.random()*120;s.className="cf";s.textContent=pick(["⭐","✨","🎈","🎉","🌟"]);s.style.cssText="--x:"+Math.cos(a)*r+"px;--y:"+Math.sin(a)*r+"px";document.body.appendChild(s);setTimeout(()=>s.remove(),900)}}
+function go(ms=1200){clearTimeout(tm);tm=setTimeout(()=>{lock=false;msg("");if(cur)cur.run()},ms)}
+function win(after,m,v){stars++;send("wk-acerto",cur&&cur.n==="Relógio"?12:10);$("#stars").textContent="⭐ "+stars;m=m||pick(["Muito bem! 🎉","Boa! ⭐","Fantástico! 🌟"]);msg(m);if(kid())say(v||clean(m));burst();after?after():go()}
+function wrong(b,t,v){b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),400);msg(t||"Tenta outra vez 💪");if(kid())say(v||"Tenta outra vez")}
+function near(n,st){const c=sh([n+st,n-st,n+2*st,n-2*st].filter(x=>x>=0&&x!==n));return sh([n,c[0],c[1]])}
+function mcq(o){
+  $("#stage").innerHTML=(o.top||"")+(o.big?'<div class="big '+(o.cls||"")+'">'+o.big+"</div>":"")+'<div class="q">'+o.q+'</div><div class="opts'+(o.long?" l":"")+'"></div>';
+  o.opts.forEach(v=>{const b=document.createElement("button");b.className="opt"+(o.em?" em":"");b.innerHTML=v;
+    b.onclick=()=>{if(lock)return;if(v===o.ans){lock=true;b.classList.add("good");win(o.after,o.good)}else wrong(b)};
+    $(".opts").appendChild(b)});
+  if(o.say){say(o.say);if(kid())ear(o.say)}
+}
+
+/* 1 Balões */
+const COL=["#EF4444","#F97316","#6366F1","#0EA5E9","#EC4899","#16A34A"];
+function baloes(){
+  const t=R(1,9),v=[t,t,t];while(v.length<9){const x=R(1,9);if(x!==t)v.push(x)}
+  $("#stage").innerHTML='<div class="tgt">🎈 <b>'+t+'</b></div><div class="dots">'+"●".repeat(t)+'</div><div class="bal"></div>';
+  const ins="Rebenta os balões com o número "+U[t];say(ins);ear(ins);let left=3;
+  sh(v).forEach((x,i)=>{const b=document.createElement("button");b.className="ball";b.style.cssText="--c:"+COL[i%6]+";animation-delay:"+i*.25+"s";b.textContent=x;
+    b.onclick=()=>{if(lock||b.disabled)return;if(x===t){b.classList.add("pop");b.disabled=true;if(--left===0){lock=true;win()}}else wrong(b,"Esse é o "+x,"Esse é o "+U[x]+". Procura o "+U[t])};
+    $(".bal").appendChild(b)});
+}
+/* 2 Sons dos animais */
+const AN=[["🦁","Roarrr","leão"],["🐘","Pruuum","elefante"],["🐊","Nham-nham","crocodilo"],["🐒","Uh-uh-ah","macaco"],["🐄","Muuu","vaca"],["🐔","Cocorocó","galo"],["🐶","Au-au","cão"],["🐱","Miau","gato"],["🐸","Croac","sapo"],["🐑","Béé","ovelha"]];
+const som=new Audio();
+function animais(){
+  const a=pick(AN),o=sh([a[0],...sh(AN.filter(x=>x[0]!==a[0])).slice(0,2).map(x=>x[0])]);
+  mcq({q:"Quem faz este som?",big:"🔊",opts:o,ans:a[0],em:1,good:"É o "+a[2]+"! 🎉"});
+  let falta=false;
+  const ouvir=()=>{
+    if(P.get("som")==="0")return;
+    if(falta){say("Quem faz "+a[1]+"?");return}
+    som.currentTime=0;som.play().catch(()=>{});
+  };
+  /* sem a gravação, volta a ler o som */
+  som.onerror=()=>{if(cur&&cur.run===animais){falta=true;const q=$("#stage .q");if(q)q.textContent="Quem faz “"+a[1]+"”?";ouvir()}};
+  som.src="sons/"+a[2].normalize("NFD").replace(/[\u0300-\u036f]/g,"")+".mp3";
+  ear("");$("#stage .ear").onclick=ouvir;ouvir();
+}
+/* 3 Mercado dos frutos */
+const FR=[["🥭","mangas"],["🍌","bananas"],["🍍","ananases"],["🍉","melancias"],["🥥","cocos"],["🍊","laranjas"]];
+function frutos(){
+  const f=pick(FR),N=R(2,10);let n=0;
+  $("#stage").innerHTML='<div class="tgt">🧺 <b>'+N+'</b></div><div class="dots">'+"●".repeat(N)+'</div><div class="tray"></div><div class="cesto">🧺 <span id="cnt">0</span></div><button class="ok" id="cf">Confirmar ✔</button>';
+  const ins="Põe "+U[N]+" "+f[1]+" no cesto";say(ins);ear(ins);
+  for(let i=0;i<12;i++){const b=document.createElement("button");b.className="fr";b.textContent=f[0];
+    b.onclick=()=>{if(lock)return;n+=b.classList.toggle("in")?1:-1;$("#cnt").textContent=n;if(n>0)say(U[n])};$(".tray").appendChild(b)}
+  $("#cf").onclick=()=>{if(lock)return;if(n===N){lock=true;win(null,"Muito bem! 🎉","Muito bem! São "+U[N])}else{const t=n<N?"Faltam "+(N-n):"Tens "+(n-N)+" a mais";msg(t);say(t.replace(/\d+/,x=>U[x]))}};
+}
+/* 4 Sombras */
+function sombras(){
+  const S=["🦒","🐘","🦁","🍍","🥭","🚗","⭐","🏠","🐢","🦋","🐟","🌳"],t=pick(S),o=sh([t,...sh(S.filter(x=>x!==t)).slice(0,2)]);
+  mcq({q:"De quem é esta sombra?",big:t,cls:"shadow",opts:o,ans:t,em:1,say:"De quem é esta sombra?"});
+}
+/* 5 Mercado do Zé */
+const PR=[["um pão",10],["um ovo",5],["uma manga",15],["um sumo",35],["um quilo de arroz",60],["um leite",45],["uma banana",5],["um caderno",25]];
+function ze(){
+  let a=pick(PR),b=Math.random()<.5?pick(PR.filter(x=>x!==a)):null;
+  const tot=a[1]+(b?b[1]:0),pay=[20,50,100,200].find(x=>x>tot),t=pay-tot;
+  const txt=b?a[0]+" ("+a[1]+" MT) e "+b[0]+" ("+b[1]+" MT)":a[0]+" por "+a[1]+" MT";
+  mcq({q:"Compraste "+txt+".<br>Pagaste com "+pay+" MT.<br>Qual é o troco?",big:"🧾",opts:near(t,5).map(x=>x+" MT"),ans:t+" MT",say:"Compraste "+txt+". Pagaste com "+pay+" meticais. Qual é o troco?",good:"Troco certo! 💰"});
+}
+/* 6 Corrida de contas */
+function corrida(){
+  const l=Math.min(2,Math.floor(stars/6));let q,ans;
+  if(Math.random()<.5){const a=R(5,15+l*30),b=R(3,12+l*20);q=a+" + "+b;ans=a+b}else{const a=pick([2,3,4,5,10]),b=R(2,9+l);q=a+" × "+b;ans=a*b}
+  mcq({top:'<div class="track"><span style="left:'+pos*17+'%">🚗</span><i>🏁</i></div>',q:q+" = ?",opts:near(ans,pick([1,2,10])).map(String),ans:String(ans),
+    after(){pos++;if(pos>=5){pos=0;msg("Chegaste à meta! 🏁🏆");burst();burst()}go(1500)}});
+}
+/* 7 Frases desordenadas */
+const FS=["O Zé vai à escola","A mãe cozinha arroz com feijão","O leão dorme na savana","Eu gosto de manga doce","As crianças brincam no quintal","O mar de Maputo é azul"];
+function frases(){
+  const w=pick(FS).split(" ");let k=0;
+  $("#stage").innerHTML='<div class="q">Toca nas palavras pela ordem certa</div><div class="sent" id="st">…</div><div class="chp"></div>';
+  say("Ordena a frase");
+  sh(w).forEach(x=>{const b=document.createElement("button");b.textContent=x;
+    b.onclick=()=>{if(lock||b.disabled)return;if(x===w[k]){k++;b.disabled=true;$("#st").textContent=w.slice(0,k).join(" ");if(k===w.length){lock=true;say(w.join(" "));win()}}else wrong(b,"Essa palavra vem mais tarde")};
+    $(".chp").appendChild(b)});
+}
+/* 8 Quiz de Moçambique */
+const QZ=[["Qual é a capital de Moçambique?","Maputo",["Beira","Nampula"]],["Em que oceano fica Moçambique?","Índico",["Atlântico","Pacífico"]],["Qual é a moeda de Moçambique?","Metical",["Rand","Euro"]],["Em que ano Moçambique ficou independente?","1975",["1960","1990"]],["Qual é a capital da província de Gaza?","Xai-Xai",["Tete","Lichinga"]],["Em que província fica o Parque da Gorongosa?","Sofala",["Cabo Delgado","Maputo"]],["Em que província fica a Ilha de Moçambique?","Nampula",["Inhambane","Zambézia"]],["Qual é a língua oficial do país?","Português",["Inglês","Swahili"]]];
+function quiz(){const q=pick(QZ);mcq({q:q[0],big:"🇲🇿",opts:sh([q[1],...q[2]]),ans:q[1],long:1,say:q[0]})}
+/* 9 Relógio */
+function face(h,m){
+  let t="";for(let i=1;i<=12;i++){const r=i*Math.PI/6;t+='<text x="'+(50+36*Math.sin(r))+'" y="'+(53-36*Math.cos(r))+'" font-size="9" text-anchor="middle" fill="currentColor">'+i+"</text>"}
+  return '<svg viewBox="0 0 100 100" width="190" height="190" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="var(--card)" stroke="#F97316" stroke-width="4"/>'+t+'<line x1="50" y1="50" x2="50" y2="29" stroke="currentColor" stroke-width="4" stroke-linecap="round" transform="rotate('+((h%12)*30+m*.5)+' 50 50)"/><line x1="50" y1="50" x2="50" y2="17" stroke="#F97316" stroke-width="3" stroke-linecap="round" transform="rotate('+m*6+' 50 50)"/><circle cx="50" cy="50" r="3" fill="currentColor"/></svg>';
+}
+function relogio(){
+  const f=(H,M)=>H+"h"+String(M).padStart(2,"0"),h=R(1,12),m=pick(stars>8?[0,15,30,45]:[0,30]),ans=f(h,m),s=new Set([ans]);let g=0;
+  while(s.size<3&&g++<60)s.add(f(R(1,12),pick([0,15,30,45])));
+  mcq({big:face(h,m),q:"Que horas são?",opts:sh([...s]),ans:ans,say:"Que horas são?",good:"Hora certa! 🕒"});
+}
+/* 10 Desafio do dia */
+function dia(){
+  if(d>=3){
+    let n=1;try{const t=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString(),o=JSON.parse(localStorage.getItem("wk-dia")||"{}");
+      n=o.t===t?o.n:(o.t===y?o.n+1:1);localStorage.setItem("wk-dia",JSON.stringify({t:t,n:n}))}catch(e){}
+    stars+=3;send("wk-acerto",30);$("#stars").textContent="⭐ "+stars;burst();burst();
+    $("#stage").innerHTML='<div class="big">🏆</div><div class="q">Desafio do dia concluído!<br>+3 ⭐ de bónus</div><div class="q">🔥 Série: '+n+(n===1?" dia":" dias")+'</div><button class="ok" id="rep">Jogar outra vez</button>';
+    $("#rep").onclick=()=>{d=0;lock=false;msg("");dia()};return;
+  }
+  d++;pick([ze,quiz,corrida,relogio,sombras])();msg("Pergunta "+d+" de 3");
+}
+const G=[
+ {n:"Balões",e:"🎈",c:"#EF4444",a:"4–6",run:baloes},
+ {n:"Sons dos animais",e:"🦁",c:"#F59E0B",a:"4–6",run:animais},
+ {n:"Mercado dos frutos",e:"🥭",c:"#16A34A",a:"4–6",run:frutos},
+ {n:"Sombras",e:"🦒",c:"#6366F1",a:"4–6",run:sombras},
+ {n:"Mercado do Zé",e:"🛒",c:"#0EA5E9",a:"7–9",run:ze},
+ {n:"Corrida de contas",e:"🏎️",c:"#F97316",a:"7–9",run:corrida},
+ {n:"Frases desordenadas",e:"🔤",c:"#EC4899",a:"7–9",run:frases},
+ {n:"Quiz de Moçambique",e:"🇲🇿",c:"#15803D",a:"7–9",run:quiz},
+ {n:"Relógio",e:"🕒",c:"#8B5CF6",a:"7–9",run:relogio},
+ {n:"Desafio do dia",e:"🔥",c:"#DC2626",a:"7–9",run:dia}];
+function menu(){
+  som.pause();clearTimeout(tm);try{speechSynthesis.cancel()}catch(e){}
+  cur=null;lock=false;pos=0;d=0;$("#back").hidden=true;$("#ttl").textContent="Jogos novos";
+  $("#main").innerHTML='<div class="chips" id="fl"></div><div class="grid" id="gr"></div>';
+  ["Todos","4–6","7–9"].forEach(x=>{const b=document.createElement("button");b.className="chip"+(x===F?" on":"");b.textContent=x==="Todos"?x:x+" anos";b.onclick=()=>{F=x;menu()};$("#fl").appendChild(b)});
+  G.forEach(g=>{if(F!=="Todos"&&g.a!==F)return;const b=document.createElement("button");b.className="tile";b.style.setProperty("--c",g.c);
+    b.innerHTML="<b>"+g.e+"</b><span>"+g.n+"</span><small>"+g.a+" anos</small>";b.onclick=()=>open(g);$("#gr").appendChild(b)});
+}
+function open(g){cur=g;lock=false;pos=0;d=0;$("#back").hidden=false;$("#ttl").textContent=g.n;
+  $("#main").innerHTML='<div class="card" id="stage"></div><div id="msg"></div>';g.run()}
+const IDS=["baloes","animais","frutos","sombras","ze","corrida","frases","quiz","relogio","desafio"];
+const direct=G[IDS.indexOf(P.get("jogo"))];
+$("#back").onclick=direct&&APP?()=>{som.pause();clearTimeout(tm);try{speechSynthesis.cancel()}catch(e){}send("wk-sair")}:menu;
+if(direct)open(direct);else menu();
+</script>
+</body>
+</html>
