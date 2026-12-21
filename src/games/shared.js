@@ -181,7 +181,7 @@ export const FAIXAS = {
         tag: 'Fácil',
     },
     older: {
-        id: 'older', label: '7–9 anos', emoji: '🚀', nome: 'Exploradores',
+        id: 'older', label: '7–8 anos', emoji: '🚀', nome: 'Exploradores',
         cor: '#6366F1', sombra: '#3730A3', light: '#EEF2FF',
         desc: 'Palavras, frases, cálculo e calendário',
         mascote: '🦅', mascoteNome: 'Águia',
@@ -336,7 +336,7 @@ export function Resultado({ pontos, total, xpGanho, cor, sombra, faixa, onRepeti
 }
 
 /* ====================================================================
-   NÍVEIS (7–9 anos): 3 níveis × 5 perguntas. Passa com 3 certas.
+   NÍVEIS (7–8 anos): 3 níveis × 5 perguntas. Passa com 3 certas.
    ==================================================================== */
 export const NIVEIS_OLDER = [
     { id: 1, label: 'Nível 1', nome: 'Fácil', emoji: '🌱' },
@@ -369,6 +369,7 @@ export function useSerie({ total = PERGUNTAS_POR_NIVEL, xpAcerto, bonusCombo = 5
     const [idx, setIdx] = useState(0);
     const [fb, setFb] = useState(null);
     const [combo, setCombo] = useState(0);
+    const [pontos, setPontos] = useState(0);
     const acertos = useRef(0);
     const comboRef = useRef(0);
     const responder = (ok, msgCerto, msgErrado) => {
@@ -378,6 +379,7 @@ export function useSerie({ total = PERGUNTAS_POR_NIVEL, xpAcerto, bonusCombo = 5
         if (ok) {
             acertos.current += 1;
             comboRef.current += 1;
+            setPontos(acertos.current);
             setCombo(comboRef.current);
             onXp && onXp(xpAcerto);
         }
@@ -399,7 +401,7 @@ export function useSerie({ total = PERGUNTAS_POR_NIVEL, xpAcerto, bonusCombo = 5
         }, ok ? tempoCerto : tempoErrado);
         return true;
     };
-    return { idx, fb, combo, responder };
+    return { idx, fb, combo, pontos, responder };
 }
 
 /* Ecrã único de fim de nível (todos os jogos usam este). */
