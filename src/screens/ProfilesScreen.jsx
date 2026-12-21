@@ -8,7 +8,7 @@ import { hashPin } from '../services/profiles.js';
 
 const { useState } = React;
 
-function Cadastro({ onEntrar, onVoltar }) {
+function Cadastro({ onEntrar, onVoltar, onEncontrar, onSelect }) {
     const [passo, setPasso] = useState(1); // 1=nome+idade  2=avatar  3=PIN
     const [nome, setNome] = useState('');
     const [faixaSel, setFaixaSel] = useState(''); // 'young' | 'older'
@@ -36,6 +36,11 @@ function Cadastro({ onEntrar, onVoltar }) {
             return;
         }
         setErroIdade('');
+        const existente = onEncontrar ? onEncontrar(nome, faixaSel) : null;
+        if (existente && onSelect) {
+            onSelect(existente);
+            return;
+        }
         setPasso(2);
     };
     /* Lógica do teclado PIN */
@@ -125,7 +130,7 @@ function Cadastro({ onEntrar, onVoltar }) {
                 style: { width: '100%', maxWidth: 300, minHeight: 58, border: 0, borderRadius: 20, background: '#fff', color: '#C2410C',
                     fontFamily: "'Baloo 2',cursive", fontWeight: 800, fontSize: 24, boxShadow: '0 5px 0 rgba(0,0,0,.25)',
                     opacity: (!nome.trim() || !faixaSel) ? .5 : 1, cursor: (!nome.trim() || !faixaSel) ? 'not-allowed' : 'pointer' } }, "Entrar \u25B6"),
-            React.createElement("button", { type: 'button', onClick: onVoltar, style: { background: 'none', border: 'none', color: 'rgba(255,255,255,.85)',
+            onVoltar && React.createElement("button", { type: 'button', onClick: onVoltar, style: { background: 'none', border: 'none', color: 'rgba(255,255,255,.85)',
                     fontFamily: 'Nunito,sans-serif', fontWeight: 800, fontSize: 15, cursor: 'pointer', padding: 6 } }, "\u2190 Voltar"))),
         passo === 2 && (React.createElement("div", { style: { width: '100%', maxWidth: 320, position: 'relative', zIndex: 1 } },
             React.createElement("div", { style: { background: 'rgba(15,23,42,.38)', borderRadius: 24, padding: '18px 16px',
@@ -211,8 +216,11 @@ function Cadastro({ onEntrar, onVoltar }) {
                     "← Voltar ao avatar")))));
 }
 
+const normalizar = t => String(t || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+// A app abre directamente no ecrã de nome + idade (sem lista de perfis).
+// Quem já tem perfil com o mesmo nome e faixa entra nele e mantém o progresso.
 export default function ProfilesScreen({ onSelect }) {
-  const [creating, setCreating] = React.useState(false);
   const createProfile = (nome, avatarEmoji, faixa, pin) => {
     const id = nome.toLowerCase().replace(/\s+/g, '_') + '_' + Date.now();
     const profile = { id, nome, avatar: avatarEmoji, faixa, pinHash: hashPin(pin) };
@@ -222,7 +230,8 @@ export default function ProfilesScreen({ onSelect }) {
     FB.salvarPerfis(list).catch(() => {});
     onSelect(profile);
   };
-  return creating
-    ? React.createElement('div', { style: { minHeight: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' } }, React.createElement(Cadastro, { onEntrar: createProfile, onVoltar: () => setCreating(false) }))
-    : React.createElement('div', { style: { minHeight: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' } }, React.createElement(ProfileScreen, { onSelecionar: onSelect, onNovoPerfil: () => setCreating(true), faixas: FAIXAS, firebaseApi: FB }));
+  const procurar = (nome, faixa) =>
+    loadProfiles(DEFAULT_PROFILES).find(p => normalizar(p.nome) === normalizar(nome) && p.faixa === faixa) || null;
+  return React.createElement('div', { style: { minHeight: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' } },
+    React.createElement(Cadastro, { onEntrar: createProfile, onEncontrar: procurar, onSelect: onSelect }));
 }
