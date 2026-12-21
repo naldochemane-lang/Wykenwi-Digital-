@@ -1,5 +1,6 @@
-const CACHE = 'wykenwi-digital-v11';
-const CORE = ['./', './index.html', './jogos-novos.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png',
+const CACHE = 'wykenwi-digital-v14';
+const CORE = ['./', './index.html', './jogos-novos.html', './cesto.webp',
+  ...['pao', 'ovo', 'manga', 'sumo', 'arroz', 'leite', 'banana', 'caderno'].flatMap(n => ['', '-2', '-3', '-4'].flatMap(q => [`./produtos/${n}${q}.webp`, `./produtos/${n}${q}.jpg`])), './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png',
   ...['leao', 'elefante', 'crocodilo', 'macaco', 'vaca', 'galo', 'cao', 'gato', 'sapo', 'ovelha'].map(n => `./sons/${n}.mp3`)];
 
 // Guarda cada ficheiro à parte: se um (por exemplo um ícone) faltar,
