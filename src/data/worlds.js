@@ -6,6 +6,10 @@ export const MUNDOS_YOUNG = [
     { id: 'cores', nome: 'Cores', emoji: '🎨', cor: '#EF4444', sombra: '#991B1B', desc: 'Aprende as cores', max: 15 },
     { id: 'formas', nome: 'Formas', emoji: '🔺', cor: '#F97316', sombra: '#C2410C', desc: 'Formas geométricas', max: 15 },
     { id: 'memoria', nome: 'Memória', emoji: '🧠', cor: '#0EA5E9', sombra: '#0174A8', desc: 'Encontra os pares', max: 15 },
+    { id: 'baloes', nome: 'Balões', emoji: '🎈', cor: '#F43F5E', sombra: '#9F1239', desc: 'Rebenta o número certo', max: 15 },
+    { id: 'animais', nome: 'Sons dos animais', emoji: '🦁', cor: '#F59E0B', sombra: '#B45309', desc: 'Quem faz este som?', max: 15 },
+    { id: 'frutos', nome: 'Mercado dos frutos', emoji: '🥭', cor: '#16A34A', sombra: '#166534', desc: 'Põe os frutos no cesto', max: 15 },
+    { id: 'sombras', nome: 'Sombras', emoji: '🦒', cor: '#6366F1', sombra: '#4338CA', desc: 'De quem é a sombra?', max: 15 },
 ];
 
 export const MUNDOS_OLDER = [
@@ -16,4 +20,11 @@ export const MUNDOS_OLDER = [
     { id: 'diferente', nome: 'O Intruso', emoji: '🔍', cor: '#EF4444', sombra: '#991B1B', desc: 'Qual é o diferente?', max: 20 },
     { id: 'memoria2', nome: 'Memória', emoji: '🧠', cor: '#EC4899', sombra: '#9D174D', desc: 'Pares difíceis', max: 20 },
     { id: 'tabuada', nome: 'Números e Tabuada', emoji: '✖️', cor: '#22C55E', sombra: '#15803D', desc: 'Sequências e tabuada', max: 20 },
+    { id: 'ze', nome: 'Mercado do Zé', emoji: '🛒', cor: '#0EA5E9', sombra: '#0369A1', desc: 'Troco em meticais', max: 20 },
+    { id: 'corrida', nome: 'Corrida de contas', emoji: '🏎️', cor: '#F97316', sombra: '#C2410C', desc: 'Somar e multiplicar depressa', max: 20 },
+    { id: 'frases', nome: 'Frases desordenadas', emoji: '🔤', cor: '#EC4899', sombra: '#9D174D', desc: 'Põe as palavras em ordem', max: 20 },
+    { id: 'quiz', nome: 'Quiz de Moçambique', emoji: '🇲🇿', cor: '#15803D', sombra: '#14532D', desc: 'Terra, rios e história', max: 20 },
+    { id: 'relogio', nome: 'Relógio', emoji: '🕒', cor: '#8B5CF6', sombra: '#5B21B6', desc: 'Que horas são?', max: 20 },
+    { id: 'silabas', nome: 'Sílabas', emoji: '👏', cor: '#6366F1', sombra: '#4338CA', desc: 'Quantas sílabas tem?', max: 20 },
+    { id: 'desafio', nome: 'Desafio do dia', emoji: '🔥', cor: '#DC2626', sombra: '#991B1B', desc: '3 perguntas e série de dias', max: 20 },
 ];
