@@ -8,6 +8,7 @@ export function MenuMundo({ mundo, onJogo, onVoltar, estrelas, faixa }) {
     const detalhes = {
         /* young */
         abc: { nome: 'Aprende o ABC', emoji: '🔤', desc: 'Aprende as letras e os seus sons', dica: 'Toca na letra correcta!' },
+        baloes: { nome: 'Balões', emoji: '🎈', desc: 'Rebenta os balões com o número certo', dica: 'Ouve o número e conta os pontinhos!' },
         vogais: { nome: 'As Vogais', emoji: '🔵', desc: 'Treina as 5 vogais: A · E · I · O · U', dica: 'Ouve e escolhe a vogal certa!' },
         numeros: { nome: 'Números 1–10', emoji: '🔢', desc: 'Conta os objectos e escolhe o número', dica: 'Conta com cuidado!' },
         contar: { nome: 'Conta comigo', emoji: '🐣', desc: 'Conta objectos até 20 e os números até 100', dica: 'Toca em cada um para contar!' },
