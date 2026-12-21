@@ -3,30 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="description" content="LerBem: actividades educativas em português europeu para crianças dos 4 aos 8 anos." />
+    <meta name="description" content="Wykenwi School: actividades educativas em português europeu para crianças dos 4 aos 8 anos." />
     <meta name="theme-color" content="#F97316" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="LerBem" />
+    <meta name="apple-mobile-web-app-title" content="Wykenwi School" />
     <link rel="manifest" href="./manifest.json" />
-    <link rel="icon" type="image/png" href="./icon-192.png" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
-    <title>LerBem · Universo Pedagógico</title>
-    <!-- Instalação (PWA): garante que o manifest e o service worker apontam sempre
-         para a pasta onde o site está publicado (/Wykenwi-Digital-/), aconteça o que acontecer na compilação. -->
-    <script>
-      (function () {
-        var base = location.pathname.replace(/[^\/]*$/, '');
-        var l = document.querySelector('link[rel="manifest"]');
-        if (!l) { l = document.createElement('link'); l.rel = 'manifest'; document.head.appendChild(l); }
-        l.href = base + 'manifest.json';
-        if ('serviceWorker' in navigator) {
-          var reg = function () {
-            navigator.serviceWorker.register(base + 'sw.js', { scope: base }).catch(function () {});
-          };
-          if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg);
-        }
-      })();
-    </script>
+    <title>Wykenwi School · Universo Pedagógico</title>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
