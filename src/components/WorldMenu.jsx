@@ -14,6 +14,10 @@ export function MenuMundo({ mundo, onJogo, onVoltar, estrelas, faixa }) {
         cores: { nome: 'Cores', emoji: '🎨', desc: 'Aprende os nomes das cores', dica: 'Que cor é esta?' },
         formas: { nome: 'Formas', emoji: '🔺', desc: 'Identifica as formas geométricas', dica: 'Círculo, quadrado ou triângulo?' },
         memoria: { nome: 'Jogo da Memória', emoji: '🧠', desc: 'Encontra os pares de emojis iguais', dica: 'Treina a tua memória!' },
+        baloes: { nome: 'Balões', emoji: '🎈', desc: 'Rebenta os balões com o número certo', dica: 'Ouve o número e conta os pontinhos!' },
+        animais: { nome: 'Sons dos animais', emoji: '🦁', desc: 'Ouve o som e descobre o animal', dica: 'Toca no 🔊 para ouvir outra vez!' },
+        frutos: { nome: 'Mercado dos frutos', emoji: '🥭', desc: 'Põe os frutos certos no cesto', dica: 'Toca nos frutos e conta com a voz!' },
+        sombras: { nome: 'Sombras', emoji: '🦒', desc: 'Descobre de quem é a sombra', dica: 'Olha bem para a forma!' },
         /* older */
         leitura: { nome: 'Leitura', emoji: '📖', desc: 'Completa as frases com a palavra certa', dica: 'Lê com atenção!' },
         soletrar: { nome: 'Soletrar', emoji: '🔡', desc: 'Ordena as letras para formar a palavra', dica: 'Arrasta as letras na ordem certa!' },
@@ -22,6 +26,13 @@ export function MenuMundo({ mundo, onJogo, onVoltar, estrelas, faixa }) {
         diferente: { nome: 'O Intruso', emoji: '🔍', desc: 'Encontra o elemento que não pertence ao grupo', dica: 'Um destes não é como os outros!' },
         memoria2: { nome: 'Memória Avançada', emoji: '🧠', desc: '8 pares para encontrar — mais difícil!', dica: 'Concentra-te e memoriza!' },
         tabuada: { nome: 'Números e Tabuada', emoji: '✖️', desc: 'Completa sequências e treina a tabuada', dica: 'Conta de 2 em 2, de 5 em 5…' },
+        ze: { nome: 'Mercado do Zé', emoji: '🛒', desc: 'Calcula o troco das compras em meticais', dica: 'Troco = o que pagaste − o que custou!' },
+        corrida: { nome: 'Corrida de contas', emoji: '🏎️', desc: 'Acerta as contas e leva o carro até à meta', dica: 'Cada resposta certa avança o carro!' },
+        frases: { nome: 'Frases desordenadas', emoji: '🔤', desc: 'Toca nas palavras pela ordem certa', dica: 'Quem faz? O que faz? Onde?' },
+        quiz: { nome: 'Quiz de Moçambique', emoji: '🇲🇿', desc: 'Capital, províncias, rios e história', dica: 'Pensa no teu país!' },
+        relogio: { nome: 'Relógio', emoji: '🕒', desc: 'Lê as horas no relógio', dica: 'O ponteiro curto marca as horas!' },
+        silabas: { nome: 'Sílabas', emoji: '👏', desc: 'Conta as sílabas de cada palavra', dica: 'Bate palmas a cada sílaba!' },
+        desafio: { nome: 'Desafio do dia', emoji: '🔥', desc: '3 perguntas variadas e bónus diário', dica: 'Joga todos os dias para a tua série crescer!' },
     };
     const d = detalhes[mundo.id] || { nome: mundo.nome, emoji: mundo.emoji, desc: mundo.desc, dica: 'Boa sorte!' };
     const pct = Math.min(Math.round((estrelas / mundo.max) * 100), 100);
