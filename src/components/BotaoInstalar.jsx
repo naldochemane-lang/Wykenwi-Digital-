@@ -25,7 +25,7 @@ export default function BotaoInstalar({ posicao = 'fixed', zIndex = 9999 }) {
   };
 
   return (
-    <div role="dialog" aria-label="Instalar o LerBem" style={{
+    <div role="dialog" aria-label="Instalar a Wykenwi School" style={{
       position: posicao, left: 12, right: 12, zIndex,
       bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
       background: '#fff', border: '3px solid #F97316', borderRadius: 20, padding: '12px 14px',
@@ -35,7 +35,7 @@ export default function BotaoInstalar({ posicao = 'fixed', zIndex = 9999 }) {
       <div style={{ fontSize: '2rem' }}>📲</div>
       <div style={{ flex: 1, fontWeight: 800, fontSize: '.9rem', color: '#1C1917', lineHeight: 1.3 }}>
         {podeInstalar
-          ? 'Instala o LerBem no telemóvel e joga mesmo sem internet!'
+          ? 'Instala a Wykenwi School no telemóvel e joga mesmo sem internet!'
           : 'Para instalar: toca em Partilhar ⬆️ e escolhe "Adicionar ao ecrã principal".'}
       </div>
       {podeInstalar && (
