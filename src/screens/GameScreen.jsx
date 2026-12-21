@@ -19,6 +19,7 @@ import JogoAnimais_Young from '../games/young/AnimalSoundsGame.jsx';
 import JogoFrutos_Young from '../games/young/FruitMarketGame.jsx';
 import JogoSombras_Young from '../games/young/ShadowsGame.jsx';
 import ContaComigo from '../ContaComigo.jsx';
+import JogoPrototipo from '../JogoPrototipo.jsx';
 import JogoLacuna_Older from '../games/older/ReadingGame.jsx';
 import JogoSoletrar_Older from '../games/older/SpellingGame.jsx';
 import JogoMat_Older from '../games/older/MathsGame.jsx';
@@ -252,10 +253,10 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         formas: () => React.createElement(JogoFormas_Young, Object.assign({}, props)),
         memoria: () => React.createElement(JogoMemoria_Young, Object.assign({}, props)),
         contar: () => React.createElement(ContaComigo, Object.assign({}, props)),
-        baloes: () => React.createElement(JogoBaloes_Young, Object.assign({}, props)),
-        animais: () => React.createElement(JogoAnimais_Young, Object.assign({}, props)),
-        frutos: () => React.createElement(JogoFrutos_Young, Object.assign({}, props)),
-        sombras: () => React.createElement(JogoSombras_Young, Object.assign({}, props)),
+        baloes: () => React.createElement(JogoPrototipo, Object.assign({}, props, { jogo: 'baloes' })),
+        animais: () => React.createElement(JogoPrototipo, Object.assign({}, props, { jogo: 'animais' })),
+        frutos: () => React.createElement(JogoPrototipo, Object.assign({}, props, { jogo: 'frutos' })),
+        sombras: () => React.createElement(JogoPrototipo, Object.assign({}, props, { jogo: 'sombras' })),
     };
     const JOGOS_OLDER = {
         leitura: () => React.createElement(JogoLacuna_Older, Object.assign({}, props)),
@@ -265,13 +266,13 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         diferente: () => React.createElement(JogoDiferente_Older, Object.assign({}, props)),
         memoria2: () => React.createElement(JogoMemoria_Older, Object.assign({}, props)),
         tabuada: () => React.createElement(ContaComigo, Object.assign({}, props, { ficheiro: 'numeros-tabuada.html' })),
-        ze: () => React.createElement(JogoZe_Older, Object.assign({}, props)),
-        corrida: () => React.createElement(JogoCorrida_Older, Object.assign({}, props)),
-        frases: () => React.createElement(JogoFrases_Older, Object.assign({}, props)),
-        quiz: () => React.createElement(JogoQuiz_Older, Object.assign({}, props)),
-        relogio: () => React.createElement(JogoRelogio_Older, Object.assign({}, props)),
+        ze: () => React.createElement(JogoPrototipo, Object.assign({}, props, { jogo: 'ze' })),
+        corrida: () => React.createElement(JogoPrototipo, Object.assign({}, props, { jogo: 'corrida' })),
+        frases: () => React.createElement(JogoPrototipo, Object.assign({}, props, { jogo: 'frases' })),
+        quiz: () => React.createElement(JogoPrototipo, Object.assign({}, props, { jogo: 'quiz' })),
+        relogio: () => React.createElement(JogoPrototipo, Object.assign({}, props, { jogo: 'relogio' })),
         silabas: () => React.createElement(JogoSilabas_Older, Object.assign({}, props)),
-        desafio: () => React.createElement(JogoDesafio_Older, Object.assign({}, props)),
+        desafio: () => React.createElement(JogoPrototipo, Object.assign({}, props, { jogo: 'desafio' })),
     };
     const jogoFn = faixa === 'young' ? (JOGOS_YOUNG[jogoAtual] || null) : (JOGOS_OLDER[jogoAtual] || null);
     const jogoRender = jogoFn ? jogoFn() : null;
