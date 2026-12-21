@@ -1,5 +1,6 @@
-const CACHE = 'wykenwi-digital-v9';
-const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png'];
+const CACHE = 'wykenwi-digital-v11';
+const CORE = ['./', './index.html', './jogos-novos.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png',
+  ...['leao', 'elefante', 'crocodilo', 'macaco', 'vaca', 'galo', 'cao', 'gato', 'sapo', 'ovelha'].map(n => `./sons/${n}.mp3`)];
 
 // Guarda cada ficheiro à parte: se um (por exemplo um ícone) faltar,
 // o service worker instala-se na mesma em vez de falhar por completo.
@@ -30,14 +31,14 @@ self.addEventListener('fetch', event => {
   event.respondWith(
     fetch(req, { cache: 'no-cache' })
       .then(response => {
-        if (response.ok) {
+        if (response.status === 200) {
           const copy = response.clone();
           caches.open(CACHE).then(cache => cache.put(req, copy));
         }
         return response;
       })
       .catch(() =>
-        caches.match(req).then(cached => cached || caches.match('./index.html'))
+        caches.match(req, { ignoreSearch: true }).then(cached => cached || caches.match('./index.html'))
       )
   );
 });
