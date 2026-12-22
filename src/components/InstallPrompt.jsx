@@ -1,9 +1,9 @@
 export default function InstallPrompt() {
   return (
-    <div id="pwa-banner" role="dialog" aria-label="Instalar Wykenwi Digital">
+    <div id="pwa-banner" role="dialog" aria-label="Instalar Wykenwi School">
       <span className="pwa-icon" aria-hidden="true">📲</span>
       <div className="pwa-text">
-        <div className="pwa-title">Instalar Wykenwi Digital</div>
+        <div className="pwa-title">Instalar Wykenwi School</div>
         <div className="pwa-sub">Adiciona ao ecrã inicial — funciona offline!</div>
       </div>
       <button className="pwa-btn" id="pwa-install-btn" type="button">Instalar</button>
