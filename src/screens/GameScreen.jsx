@@ -35,9 +35,9 @@ import JogoSilabas_Older from '../games/older/SyllablesGame.jsx';
 import JogoDesafio_Older from '../games/older/DailyChallengeGame.jsx';
 import { SettingsDialog } from '../components/PrototypeDialogs.jsx';
 
-// Em telemóveis (ecrã estreito) a app ocupa o ecrã todo; em ecrãs grandes mantém a moldura de telefone.
+// Em telemóveis e tablets a app ocupa o ecrã todo; no computador mantém a moldura de telefone.
 function useMovel() {
-    const q = '(max-width: 600px)';
+    const q = '(max-width: 600px), (pointer: coarse)';
     const [movel, setMovel] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
     useEffect(() => {
         const mq = window.matchMedia(q);
