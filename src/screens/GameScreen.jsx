@@ -32,7 +32,7 @@ import { SettingsDialog } from '../components/PrototypeDialogs.jsx';
 
 // Em telemóveis (ecrã estreito) a app ocupa o ecrã todo; em ecrãs grandes mantém a moldura de telefone.
 function useMovel() {
-    const q = '(max-width: 600px)';
+    const q = '(max-width: 600px), (pointer: coarse)';
     const [movel, setMovel] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
     useEffect(() => {
         const mq = window.matchMedia(q);
