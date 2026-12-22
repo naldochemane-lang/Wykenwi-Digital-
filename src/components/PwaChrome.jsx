@@ -10,7 +10,6 @@ export default function PwaChrome() {
           <div className="mascote-speech" id="mascote-txt" />
         </div>
       </div>
-      <div id="offline-banner" role="status">📶 Modo offline — o teu progresso fica guardado neste dispositivo</div>
       <InstallPrompt />
       <ErrorScreen />
     </>
