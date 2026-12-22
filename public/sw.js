@@ -1,4 +1,4 @@
-const CACHE = 'wykenwi-digital-v18';
+const CACHE = 'wykenwi-digital-v21';
 const CORE = ['./', './index.html', './jogos-novos.html', './cesto.webp', './carro.webp', './motor.wav', './carro-anda.webp',
   ...['pao', 'ovo', 'manga', 'sumo', 'arroz', 'leite', 'banana', 'caderno'].flatMap(n => ['', '-2', '-3', '-4'].flatMap(q => [`./produtos/${n}${q}.webp`, `./produtos/${n}${q}.jpg`])), './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable.png',
   ...['leao', 'elefante', 'crocodilo', 'macaco', 'vaca', 'galo', 'cao', 'gato', 'sapo', 'ovelha'].map(n => `./sons/${n}.mp3`)];
