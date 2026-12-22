@@ -20,6 +20,8 @@ export function MenuMundo({ mundo, onJogo, onVoltar, estrelas, faixa }) {
         frutos: { nome: 'Mercado dos frutos', emoji: '🥭', desc: 'Põe os frutos certos no cesto', dica: 'Toca nos frutos e conta com a voz!' },
         sombras: { nome: 'Sombras', emoji: '🦒', desc: 'Descobre de quem é a sombra', dica: 'Olha bem para a forma!' },
         /* older */
+        musica: { nome: 'Sequência musical', emoji: '🎵', desc: 'Ouve a sequência e repete-a', dica: 'Olha e ouve com atenção!' },
+        pontos: { nome: 'Liga os pontos', emoji: '✨', desc: 'Liga os números e descobre o desenho', dica: 'Conta pela ordem certa!' },
         leitura: { nome: 'Leitura', emoji: '📖', desc: 'Completa as frases com a palavra certa', dica: 'Lê com atenção!' },
         soletrar: { nome: 'Soletrar', emoji: '🔡', desc: 'Ordena as letras para formar a palavra', dica: 'Arrasta as letras na ordem certa!' },
         matematica: { nome: 'O Jacaré Guloso', emoji: '🐊', desc: 'Escolhe o número maior — o jacaré quer comer!', dica: 'O jacaré come sempre o maior!' },
