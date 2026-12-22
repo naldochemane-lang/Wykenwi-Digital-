@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
+import { pedirInstalacao } from '../pwa.js';
 
 export function useInstallPrompt() {
   useEffect(() => {
-    let deferredPrompt = null;
     const banner = document.getElementById('pwa-banner');
     const install = document.getElementById('pwa-install-btn');
     const close = document.getElementById('pwa-close-btn');
@@ -10,19 +10,15 @@ export function useInstallPrompt() {
 
     const onBeforeInstall = event => {
       event.preventDefault();
-      deferredPrompt = event;
       if (!localStorage.getItem('wykenwi_pwa_dismissed_v2')) window.setTimeout(() => banner?.classList.add('show'), 3000);
     };
-    const onInstalled = () => { banner?.classList.remove('show'); deferredPrompt = null; };
+    const onInstalled = () => { banner?.classList.remove('show'); };
     const onInstallClick = async () => {
       banner?.classList.remove('show');
-      if (!deferredPrompt) {
-        window.alert('Para instalar: abre o menu ⋮ do Chrome e escolhe “Instalar aplicação” ou “Adicionar ao ecrã principal”.');
-        return;
-      }
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
+      if (await pedirInstalacao()) return;
+      window.alert(/iphone|ipad|ipod/i.test(navigator.userAgent)
+        ? 'Para instalar: toca em Partilhar e escolhe “Adicionar ao ecrã principal”.'
+        : 'Para instalar: abre o menu ⋮ do Chrome e escolhe “Instalar aplicação” ou “Adicionar ao ecrã principal”.');
     };
     const onCloseClick = () => { banner?.classList.remove('show'); localStorage.setItem('wykenwi_pwa_dismissed_v2', '1'); };
     const updateOnlineStatus = () => offline?.classList.toggle('show', !navigator.onLine);
