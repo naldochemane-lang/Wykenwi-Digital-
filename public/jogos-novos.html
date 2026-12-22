@@ -88,8 +88,9 @@ button:focus-visible{outline:4px solid #6366F1;outline-offset:2px}
 .vai .corpo{animation:treme .12s linear infinite}.vai .rodas{opacity:.9;animation:roda .12s linear infinite}
 @keyframes treme{50%{transform:translateY(1.2px)}}@keyframes roda{to{stroke-dashoffset:4}}
 @keyframes fumo{from{opacity:.9;transform:scale(.4)}to{opacity:0;transform:translate(-30px,0) scale(1.8)}}
-.torcida{display:flex;justify-content:center;font-size:2.6rem}.torcida span{animation:salta .5s ease-in-out infinite alternate}@keyframes salta{to{transform:translateY(-14px)}}
 .ft{width:1.25em;height:1.25em;object-fit:contain;vertical-align:middle;pointer-events:none}
+.cara{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);width:170px;height:170px;border-radius:50%;object-fit:cover;border:6px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:8;pointer-events:none}
+.bicho{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:14px;pointer-events:none}
 </style>
 </head>
 <body>
@@ -110,7 +111,7 @@ let TOTAL=5,MIN=3;
 const jogadas=()=>{TOTAL=5;MIN=3};
 let nivel=1,res=[],falhou=false,prog={},filas={};
 try{prog=JSON.parse(localStorage.getItem("wk-niveis"))||{}}catch(e){}
-const est=g=>prog[g.n]||[0,0,0];
+const est=g=>prog[g.k||g.n]||[0,0,0];
 const estrelas=n=>"⭐".repeat(n)+"☆".repeat(3-n);
 const total=()=>{$("#stars").textContent="⭐ "+Object.values(prog).flat().reduce((a,b)=>a+b,0)};
 /* tira da lista sem repetir até saírem todos */
@@ -125,15 +126,25 @@ const clean=t=>String(t).replace(/[^\p{L}\p{N}\s!?.,-]/gu,"").trim();
 function ear(t){const b=document.createElement("button");b.className="ear";b.textContent="🔊";b.setAttribute("aria-label","Ouvir outra vez");b.onclick=()=>say(t);$("#stage").prepend(b)}
 function burst(){for(let i=0;i<16;i++){const s=document.createElement("span"),a=Math.random()*6.28,r=80+Math.random()*120;s.className="cf";s.textContent=pick(["⭐","✨","🎈","🎉","🌟"]);s.style.cssText="--x:"+Math.cos(a)*r+"px;--y:"+Math.sin(a)*r+"px";document.body.appendChild(s);setTimeout(()=>s.remove(),900)}}
 function go(ms=1200){clearTimeout(tm);tm=setTimeout(()=>{lock=false;msg("");if(cur)seguinte()},ms)}
-function win(after,m,v){res.push(!falhou);barra();send("wk-acerto",cur&&cur.n==="Relógio"?12:10);m=m||pick(["Muito bem! 🎉","Boa! ⭐","Fantástico! 🌟"]);msg(m);if(kid())say(v||clean(m));burst();after?after():go()}
-function wrong(b,t,v){falhou=true;if($("#carro"))anda(onde,Math.max(.01,passo(pos)-.18));b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),400);msg(t||"Tenta outra vez 💪");if(kid())say(v||"Tenta outra vez")}
+/* Cara de alegria no acerto e de tristeza no erro. Fotos em fotos/: feliz-4-6.jpg, triste-4-6.jpg, feliz-7-9.jpg, triste-7-9.jpg. Sem a foto, não aparece nada. */
+function cara(feliz){
+  const v=$(".cara");if(v)v.remove();
+  const i=new Image();i.className="cara";i.alt=feliz?"Cara de alegria":"Cara de tristeza";
+  i.onload=()=>{const a=$(".cara");if(a)a.remove();document.body.appendChild(i);setTimeout(()=>i.remove(),1100)};
+  i.src="fotos/"+(feliz?"feliz":"triste")+"-"+(kid()?"4-6":"7-9")+".jpg";
+}
+function win(after,m,v){cara(true);res.push(!falhou);barra();send("wk-acerto",cur&&cur.n==="Relógio"?12:10);m=m||pick(["Muito bem! 🎉","Boa! ⭐","Fantástico! 🌟"]);msg(m);if(kid())say(v||clean(m));burst();after?after():go()}
+function wrong(b,t,v){cara(false);falhou=true;if($("#carro"))anda(onde,Math.max(.01,passo(pos)-.18));b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),400);msg(t||"Tenta outra vez 💪");if(kid())say(v||"Tenta outra vez")}
 function near(n,st){const c=sh([n+st,n-st,n+2*st,n-2*st].filter(x=>x>=0&&x!==n));return sh([n,c[0],c[1]])}
 /* emojis com foto em animais/; sem o ficheiro, fica o emoji */
-const FOTOS={"🐘":"elefante","🦒":"girafa","🐢":"tartaruga","🐟":"peixe"};
+const FOTOS={"🐘":"elefante","🦒":"girafa","🐢":"tartaruga","🐟":"peixe","🦆":"pato"};
 const fig=e=>FOTOS[e]?'<img class="ft" src="animais/'+FOTOS[e]+'.webp" alt="'+e+'" draggable="false" onerror="this.replaceWith(this.alt)">':e;
+/* fotos só para "Sons dos animais" (têm fundo, por isso não servem para as sombras) */
+const ANIM_FOTO={"🐸":"sapo","🐄":"vaca","🐒":"macaco","🐑":"ovelha","🐶":"cao","🐔":"galo","🐓":"galo","🐱":"gato","🦁":"leao","🐊":"crocodilo"};
+const bicho=e=>ANIM_FOTO[e]?'<img class="bicho" src="animais/'+ANIM_FOTO[e]+'.webp" alt="'+e+'" draggable="false" onerror="this.replaceWith(this.alt)">':fig(e);
 function mcq(o){
   $("#stage").innerHTML=(o.top||"")+(o.big?'<div class="big '+(o.cls||"")+'">'+o.big+"</div>":"")+'<div class="q">'+o.q+'</div><div class="opts'+(o.long?" l":o.opts.length!==3?" duo":"")+'"></div>';
-  o.opts.forEach(v=>{const b=document.createElement("button");b.className="opt"+(o.em?" em":"");b.innerHTML=o.foto?fig(v):v;
+  o.opts.forEach(v=>{const b=document.createElement("button");b.className="opt"+(o.em?" em":"");b.innerHTML=o.foto?bicho(v):v;
     b.onclick=()=>{if(lock)return;if(v===o.ans){lock=true;b.classList.add("good");win(o.after,o.good)}else wrong(b)};
     $(".opts").appendChild(b)});
   if(o.say){say(o.say);if(kid())ear(o.say)}
@@ -210,7 +221,7 @@ function frutos(){
   for(let i=0;i<12;i++){const b=document.createElement("button");b.className="fr";b.textContent=f[0];
     b.onclick=()=>{if(lock||b.classList.contains("in"))return;n++;pilha.push(b);voa(b)};$(".tray").appendChild(b)}
   $(".cesto").onclick=()=>{if(lock||!pilha.length)return;const x=pilha.pop();x.classList.remove("in");x._m.remove();n--;$("#cnt").textContent=n;bump()};
-  $("#cf").onclick=()=>{if(lock)return;if(n===N){lock=true;win(null,"Muito bem! 🎉","Muito bem! São "+U[N])}else{falhou=true;const t=n<N?"Faltam "+(N-n):"Tens "+(n-N)+" a mais";msg(t);say(t.replace(/\d+/,x=>U[x]))}};
+  $("#cf").onclick=()=>{if(lock)return;if(n===N){lock=true;win(null,"Muito bem! 🎉","Muito bem! São "+U[N])}else{falhou=true;cara(false);const t=n<N?"Faltam "+(N-n):"Tens "+(n-N)+" a mais";msg(t);say(t.replace(/\d+/,x=>U[x]))}};
 }
 /* Primeira letra */
 const LT=[["🍌","banana"],["🐱","gato"],["🏠","casa"],["⚽","bola"],["🌞","sol"],["🐟","peixe"],["🥭","manga"],["🍍","ananás"],["🐘","elefante"],["🦁","leão"],["🥚","ovo"],["🐸","sapo"],["🚗","carro"],["🌙","lua"],["🍞","pão"],["🐔","galinha"],["🦒","girafa"],["🍉","melancia"],["✏️","lápis"],["📖","livro"],["🥥","coco"],["🐶","cão"]];
@@ -223,7 +234,7 @@ function letras(){
 /* 4 Sombras */
 let ultSombra="";
 function sombras(){
-  const S=["🦒","🐘","🦁","🍍","🥭","🚗","⭐","🏠","🐢","🦋","🐟","🌳","🍌","🍉","⚽","🚲","✈️","⛵","🐘","🐓","🐐","🐸","🔑","☂️"].filter((x,i,a)=>a.indexOf(x)===i),t=pick(S.filter(x=>x!==ultSombra)),o=sh([t,...sh(S.filter(x=>x!==t)).slice()]);ultSombra=t;
+  const S=["🦒","🐘","🦁","🍍","🥭","🚗","⭐","🏠","🐢","🦋","🐟","🌳","🍌","🍉","⚽","🚲","✈️","⛵","🐘","🐓","🐐","🐸","🔑","☂️","🦆"].filter((x,i,a)=>a.indexOf(x)===i),t=pick(S.filter(x=>x!==ultSombra)),o=sh([t,...sh(S.filter(x=>x!==t)).slice()]);ultSombra=t;
   $("#stage").className="";$("#stage").innerHTML='<div class="card" style="min-height:0;padding:10px;gap:8px"><div class="q">Arrasta a peça certa para a sombra</div><div id="alvo" style="margin:0 auto;width:108px;height:108px;border:4px dashed #6366F1;border-radius:28px;display:flex;align-items:center;justify-content:center"><span class="shadow" style="font-size:4rem">'+fig(t)+'</span></div></div><div id="pecas" style="display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:8px;text-align:center"></div>';
   say("Arrasta a peça certa para a sombra");
   const alvo=$("#alvo");
@@ -291,11 +302,24 @@ function anda(de,ate){
   const f=agora=>{if(!c.isConnected||eu!==viagem)return;const k=Math.min(1,Math.max(0,(agora-t0)/1500)),m=k*k*(3-2*k);poe(de+(ate-de)*m);if(k<1)requestAnimationFrame(f);else{c.classList.remove("vai");c.ownerSVGElement.classList.remove("andar")}};
   requestAnimationFrame(f);
 }
-/* Motor: o 1.º acerto liga o carro, o som continua, e o 2.º acerto acelera e desliga. */
+/* Motor: o 1.º acerto liga o som, que continua até à meta; cada acerto seguinte acelera. */
 let ronco=null,somMotor=null,pedido=0;
+/* Prepara a gravação para repetir sem se notar: iguala o volume e funde o fim da volta no início. */
+const VOLTA=[2.7,5.45],FUSAO=.6;
+function suave(buf){
+  const sr=buf.sampleRate,S=Math.round(VOLTA[0]*sr),E=Math.min(buf.length,Math.round(VOLTA[1]*sr)),F=Math.round(FUSAO*sr),W=Math.round(.12*sr);
+  for(let c=0;c<buf.numberOfChannels;c++){
+    const x=buf.getChannelData(c),q=new Float64Array(x.length+1);
+    for(let i=0;i<x.length;i++)q[i+1]=q[i]+x[i]*x[i];
+    const rms=i=>{const a=Math.max(0,i-W),b=Math.min(x.length,i+W);return Math.sqrt((q[b]-q[a])/(b-a))||1e-4},alvo=Math.sqrt((q[E]-q[S])/(E-S));
+    for(let i=Math.round(1.5*sr);i<E;i++){const k=Math.min(1,(i/sr-1.5)/.6),g=Math.max(.6,Math.min(1.6,alvo/rms(i)));x[i]*=1+(g-1)*k}
+    for(let i=0;i<F;i++){const a=i/F*Math.PI/2;x[E-F+i]=x[E-F+i]*Math.cos(a)+x[S-F+i]*Math.sin(a)}
+  }
+  return buf;
+}
 function carregarMotor(){
   if(!somMotor){ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-    somMotor=fetch("motor.wav").then(r=>r.arrayBuffer()).then(d=>ac.decodeAudioData(d)).catch(e=>{somMotor=null;throw e})}
+    somMotor=fetch("motor.wav").then(r=>r.arrayBuffer()).then(d=>ac.decodeAudioData(d)).then(suave).catch(e=>{somMotor=null;throw e})}
   return somMotor;
 }
 function pararMotor(dur=.2){
@@ -305,10 +329,10 @@ function pararMotor(dur=.2){
 }
 function motor(){
   if(P.get("som")==="0")return;
-  if(ronco){const t=ac.currentTime;ronco.o.playbackRate.setValueAtTime(1,t);ronco.o.playbackRate.linearRampToValueAtTime(1.6,t+1);pararMotor(1.8);return}
+  if(ronco){const t=ac.currentTime;ronco.o.playbackRate.setValueAtTime(1,t);ronco.o.playbackRate.linearRampToValueAtTime(1.12,t+.7);ronco.o.playbackRate.linearRampToValueAtTime(1,t+1.8);return}
   try{const carga=carregarMotor(),meu=++pedido;ac.resume();
     carga.then(buf=>{if(meu!==pedido)return;
-      const o=ac.createBufferSource(),g=ac.createGain();o.buffer=buf;o.loop=true;o.loopStart=2.5000;o.loopEnd=5.5000;
+      const o=ac.createBufferSource(),g=ac.createGain();o.buffer=buf;o.loop=true;o.loopStart=VOLTA[0];o.loopEnd=VOLTA[1];
       g.gain.value=.5;o.connect(g);g.connect(ac.destination);o.start();ronco={o,g};
       g.gain.setValueAtTime(.5,ac.currentTime+2.50);g.gain.linearRampToValueAtTime(.25,ac.currentTime+3.50);
     }).catch(()=>{})}catch(e){}
@@ -321,7 +345,8 @@ function corrida(){
   else{const a=pick(nivel===2?[2,5,10]:[2,3,4,5,10]),b=R(2,nivel===2?5:10);q=a+" × "+b;soma=rep(a,b);ans=a*b}
   mcq({top:pista(),q:soma?q+'<span class="soma">= '+soma+" = ?</span>":q+" = ?",opts:near(ans,pick([1,2,10])).map(String),ans:String(ans),
     after(){pos++;anda(onde,passo(pos));motor();
-      if(pos>=5){if(ronco)motor();else pararMotor();pos=0;msg("Chegaste à meta! 🏁🏆");burst();burst()}go(2100)}});
+      if(cur.run===dia||pos>=5)pararMotor(1.8);
+      if(pos>=5){pos=0;msg("Chegaste à meta! 🏁🏆");burst();burst()}go(2100)}});
   poe(passo(pos));
 }
 /* 7 Frases desordenadas */
@@ -373,15 +398,14 @@ function niveis(){
   s.forEach((x,i)=>{const b=document.createElement("button");b.className="lv";b.style.setProperty("--c",cur.c);b.disabled=i>0&&!s[i-1];
     b.innerHTML="<span>"+(b.disabled?"🔒 ":"")+"Nível "+(i+1)+"</span><span>"+estrelas(x)+"</span>";b.onclick=()=>jogar(i+1);$("#main").appendChild(b)});
 }
-const torcida=()=>'<div class="torcida" role="img" aria-label="Pessoas a torcer">'+["🙌🏾","💃🏾","👏🏾","🕺🏾","🙋🏾‍♀️","👏🏾"].map((e,i)=>'<span style="animation-delay:'+i*.09+'s">'+e+'</span>').join("")+'</div><div class="big">🏁🏆</div>';
 function fim(){
   $("#stage").className="card";
   const c=res.filter(Boolean).length,passou=c>=MIN,n=passou?(TOTAL===10?Math.max(1,c-7):c-MIN+1):0,s=[...est(cur)];
-  s[nivel-1]=Math.max(s[nivel-1],n);prog[cur.n]=s;try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}total();
+  s[nivel-1]=Math.max(s[nivel-1],n);prog[cur.k||cur.n]=s;try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}total();
   const t=passou?(nivel<3?"Passaste o nível!":"Completaste o último nível!"):"Quase! Tenta outra vez.";
   $("#prog").innerHTML="";$("#msg").textContent="";
   const corre=cur.run===corrida;
-  $("#stage").innerHTML=(corre&&passou?torcida():'<div class="big">'+(passou?"🏆":"💪")+'</div>')+'<div class="q">'+t+(corre?'<br>Chegaste à meta! 🏁':'')+'<br>'+c+' certas em '+TOTAL+'</div><div class="big">'+estrelas(n)+'</div>'+(passou&&cur.run===dia?'<div class="q">🔥 Série: '+serie()+' dia(s)</div>':'');
+  $("#stage").innerHTML='<div class="big">'+(passou?"🏆":"💪")+'</div><div class="q">'+t+(corre?'<br>Chegaste à meta! 🏁':'')+'<br>'+c+' certas em '+TOTAL+'</div><div class="big">'+estrelas(n)+'</div>'+(passou&&cur.run===dia?'<div class="q">🔥 Série: '+serie()+' dia(s)</div>':'');
   const bt=(x,f)=>{const b=document.createElement("button");b.className="ok";b.textContent=x;b.onclick=f;$("#stage").appendChild(b)};
   if(passou&&nivel<3)bt("Nível "+(nivel+1)+(corre?" com carro novo":"")+" ▶",()=>jogar(nivel+1));
   bt("Jogar outra vez",()=>jogar(nivel));bt("Níveis",niveis);
@@ -391,7 +415,7 @@ function fim(){
 let acS;
 function nota(f){try{acS=acS||new AudioContext();acS.resume();const o=acS.createOscillator(),g=acS.createGain(),t=acS.currentTime;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g).connect(acS.destination);o.start(t);o.stop(t+.45)}catch(e){}}
 function musica(){
-  const seq=Array.from({length:nivel+1+Math.floor(res.length/2)},()=>R(0,3));let k=0,ouvir=true;
+  const seq=Array.from({length:nivel+1+(kid()?0:Math.floor(res.length/2))},()=>R(0,3));let k=0,ouvir=true;
   $("#stage").innerHTML='<div class="torcida" id="mc"><span>🐒</span></div><div class="q" id="iq">Ouve e olha…</div><div id="sim" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%"></div>';
   const q=$("#iq"),bs=[["#DC2626",262],["#2563EB",330],["#16A34A",392],["#EAB308",523]].map(([c,f],i)=>{const b=document.createElement("button");b.setAttribute("aria-label",["Vermelho","Azul","Verde","Amarelo"][i]);
     b.style.cssText="height:110px;border:0;border-radius:28px;opacity:.45;transition:.15s;background:"+c;
@@ -401,8 +425,8 @@ function musica(){
       if(++k===seq.length){lock=true;$("#mc").innerHTML="<span>🐒</span><span>💃🏾</span><span>🕺🏾</span>";[523,659,784,1047].forEach((f,j)=>setTimeout(()=>nota(f),350+j*130));burst();burst();win(null,"Boa memória! 🎵")}};
     $("#sim").appendChild(b);return b});
   function toca(){if(!q.isConnected)return;ouvir=true;k=0;$("#mc").innerHTML="<span>🐒</span>";q.textContent="Ouve e olha…";
-    seq.forEach((v,j)=>setTimeout(()=>{if(q.isConnected)bs[v].acende()},600+j*600));
-    setTimeout(()=>{if(q.isConnected){ouvir=false;q.textContent="Agora é a tua vez!"}},600+seq.length*600)}
+    seq.forEach((v,j)=>setTimeout(()=>{if(q.isConnected)bs[v].acende()},600+j*(kid()?850:600)));
+    setTimeout(()=>{if(q.isConnected){ouvir=false;q.textContent="Agora é a tua vez!"}},600+seq.length*(kid()?850:600))}
   toca();
 }
 /* 12 Liga os pontos */
@@ -412,8 +436,11 @@ const BICHOS=[["peixe","#0EA5E9","8,52 12,43|24,34 34,31 42,30|50,16 58,22 62,34
 ["elefante","#94A3B8","8,80 10,66 12,50|18,34 24,24|34,18 44,20 50,26|64,22 78,26|90,40 92,52|96,70 92,70 88,56 86,66|85,90 72,90 71,72|60,70 52,72|51,90 38,90 36,64|28,58 20,58 18,68 17,80 13,84",[27,36],"M37 27Q60 30 52 52Q42 60 36 46M26 56Q20 66 26 70"],
 ["pato","#EAB308","6,34 14,28 20,26|23,16 31,11 39,13|44,24 42,36 46,44|60,48 76,50|94,40|88,60|80,72|66,80 53,82|40,80 30,74|24,62 25,52|29,43 20,39 8,38",[30,22],"M46 56Q64 50 80 58Q66 74 48 66M22 27Q24 33 20 39M44 82l-3 12h9M62 81l-3 13h9"]];
 function pontos(){
-  const x=BICHOS[res.length%5],seg=x[2].split("|").map(t=>t.split(" ")),p=seg.map(t=>t[0].split(",").map(Number)),passo=[1,2,5][nivel-1];let k=0;
-  $("#stage").innerHTML='<div class="q">'+(passo===1?"Liga de 1 a 10":"Liga contando de "+passo+" em "+passo)+'</div><svg id="ceu" viewBox="0 0 100 100" style="width:100%;touch-action:none;background:#1E1B4B;border-radius:20px"><polyline id="ln" fill="none" stroke="#FDE047" stroke-width="1.8" stroke-linejoin="round"/>'+p.map((c,i)=>'<g id="pt'+i+'"><circle cx="'+c[0]+'" cy="'+c[1]+'" r="5.5" fill="#fff"/><text x="'+c[0]+'" y="'+(c[1]+2.2)+'" font-size="6" font-weight="800" text-anchor="middle" fill="#1E1B4B">'+(i+1)*passo+'</text></g>').join("")+'</svg>';
+  const x=BICHOS[res.length%5];let seg=x[2].split("|").map(t=>t.split(" "));
+  /* 4–6 anos: menos pontos (5, 7 e 9), sempre a contar de 1 em 1; o desenho fica igual */
+  if(kid()){const N=[5,7,9][nivel-1],s=seg;seg=Array.from({length:N},(_,i)=>s.slice(Math.round(i*s.length/N),Math.round((i+1)*s.length/N)).flat())}
+  const p=seg.map(t=>t[0].split(",").map(Number)),passo=kid()?1:[1,2,5][nivel-1];let k=0;
+  $("#stage").innerHTML='<div class="q">'+(passo===1?"Liga de 1 a "+p.length:"Liga contando de "+passo+" em "+passo)+'</div><svg id="ceu" viewBox="0 0 100 100" style="width:100%;touch-action:none;background:#1E1B4B;border-radius:20px"><polyline id="ln" fill="none" stroke="#FDE047" stroke-width="1.8" stroke-linejoin="round"/>'+p.map((c,i)=>'<g id="pt'+i+'"><circle cx="'+c[0]+'" cy="'+c[1]+'" r="5.5" fill="#fff"/><text x="'+c[0]+'" y="'+(c[1]+2.2)+'" font-size="6" font-weight="800" text-anchor="middle" fill="#1E1B4B">'+(i+1)*passo+'</text></g>').join("")+'</svg>';
   say("Liga os pontos");
   /* foto real: animais/<nome>.webp (ou .jpg); sem ficheiro, mantém o desenho */
   let foto=null;{const im=new Image(),n=x[0];im.onload=()=>{foto=im.src};im.onerror=()=>{if(!im.dataset.j){im.dataset.j=1;im.src="animais/"+n+".jpg"}};im.src="animais/"+n+".webp"}
@@ -447,7 +474,9 @@ const G=[
  {n:"Relógio",e:"🕒",c:"#8B5CF6",a:"7–9",run:relogio},
  {n:"Desafio do dia",e:"🔥",c:"#DC2626",a:"7–9",run:dia},
  {n:"Sequência musical",e:"🎵",c:"#7C3AED",a:"7–9",run:musica},
- {n:"Liga os pontos",e:"✨",c:"#1D4ED8",a:"7–9",run:pontos}];
+ {n:"Liga os pontos",e:"✨",c:"#1D4ED8",a:"7–9",run:pontos},
+ {n:"Sequência musical",k:"musica46",e:"🎵",c:"#7C3AED",a:"4–6",run:musica},
+ {n:"Liga os pontos",k:"pontos46",e:"✨",c:"#1D4ED8",a:"4–6",run:pontos}];
 function menu(){
   pararMotor();som.pause();clearTimeout(tm);try{speechSynthesis.cancel()}catch(e){}
   cur=null;lock=false;pos=0;total();$("#back").hidden=true;$("#ttl").textContent="Jogos novos";
@@ -458,8 +487,9 @@ function menu(){
 }
 function open(g){cur=g;$("#back").hidden=false;$("#ttl").textContent=g.n;
   total();niveis()}
+const IDS_46=["musica46","pontos46"];
 const IDS=["baloes","animais","frutos","sombras","letras","ze","corrida","frases","quiz","relogio","desafio","musica","pontos"];
-const direct=G[IDS.indexOf(P.get("jogo"))];
+const direct=G[[...IDS,...IDS_46].indexOf(P.get("jogo"))];
 $("#back").onclick=()=>{
   if($("#stage"))return niveis();
   if(direct&&APP){parar();send("wk-sair")}else menu();
