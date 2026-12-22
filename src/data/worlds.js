@@ -11,6 +11,8 @@ export const MUNDOS_YOUNG = [
     { id: 'animais', nome: 'Sons dos animais', emoji: '🦁', cor: '#F59E0B', sombra: '#B45309', desc: 'Quem faz este som?', max: 15 },
     { id: 'frutos', nome: 'Mercado dos frutos', emoji: '🥭', cor: '#16A34A', sombra: '#166534', desc: 'Põe os frutos no cesto', max: 15 },
     { id: 'sombras', nome: 'Sombras', emoji: '🦒', cor: '#6366F1', sombra: '#4338CA', desc: 'De quem é a sombra?', max: 15 },
+    { id: 'musica', nome: 'Sequência musical', emoji: '🎵', cor: '#7C3AED', sombra: '#5B21B6', desc: 'Ouve e repete', max: 15 },
+    { id: 'pontos', nome: 'Liga os pontos', emoji: '✨', cor: '#1D4ED8', sombra: '#1E3A8A', desc: 'Conta e descobre o desenho', max: 15 },
 ];
 
 export const MUNDOS_OLDER = [
@@ -28,4 +30,6 @@ export const MUNDOS_OLDER = [
     { id: 'relogio', nome: 'Relógio', emoji: '🕒', cor: '#8B5CF6', sombra: '#5B21B6', desc: 'Que horas são?', max: 20 },
     { id: 'silabas', nome: 'Sílabas', emoji: '👏', cor: '#6366F1', sombra: '#4338CA', desc: 'Quantas sílabas tem?', max: 20 },
     { id: 'desafio', nome: 'Desafio do dia', emoji: '🔥', cor: '#DC2626', sombra: '#991B1B', desc: '3 perguntas e série de dias', max: 20 },
+    { id: 'musica', nome: 'Sequência musical', emoji: '🎵', cor: '#7C3AED', sombra: '#5B21B6', desc: 'Ouve e repete', max: 20 },
+    { id: 'pontos', nome: 'Liga os pontos', emoji: '✨', cor: '#1D4ED8', sombra: '#1E3A8A', desc: 'Conta e descobre o desenho', max: 20 },
 ];
