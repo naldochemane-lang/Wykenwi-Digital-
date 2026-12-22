@@ -15,9 +15,7 @@ import JogoCores_Young from '../games/young/ColorsGame.jsx';
 import JogoFormas_Young from '../games/young/ShapesGame.jsx';
 import JogoMemoria_Young from '../games/young/MemoryGame.jsx';
 import JogoBaloes_Young from '../games/young/BalloonsGame.jsx';
-import JogoAnimais_Young from '../games/young/AnimalSoundsGame.jsx';
 import JogoFrutos_Young from '../games/young/FruitMarketGame.jsx';
-import JogoSombras_Young from '../games/young/ShadowsGame.jsx';
 import ContaComigo from '../ContaComigo.jsx';
 import JogoNovo from '../games/JogoNovo.jsx';
 import JogoLacuna_Older from '../games/older/ReadingGame.jsx';
@@ -26,7 +24,6 @@ import JogoMat_Older from '../games/older/MathsGame.jsx';
 import JogoCalendario_Older from '../games/older/CalendarGame.jsx';
 import JogoDiferente_Older from '../games/older/OddOneOutGame.jsx';
 import JogoMemoria_Older from '../games/older/MemoryGame.jsx';
-import JogoZe_Older from '../games/older/ZeMarketGame.jsx';
 import JogoFrases_Older from '../games/older/SentencesGame.jsx';
 import JogoQuiz_Older from '../games/older/MozQuizGame.jsx';
 import JogoRelogio_Older from '../games/older/ClockGame.jsx';
@@ -253,9 +250,9 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         memoria: () => React.createElement(JogoMemoria_Young, Object.assign({}, props)),
         contar: () => React.createElement(ContaComigo, Object.assign({}, props)),
         baloes: () => React.createElement(JogoBaloes_Young, Object.assign({}, props)),
-        animais: () => React.createElement(JogoAnimais_Young, Object.assign({}, props)),
+        animais: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'animais' })),
         frutos: () => React.createElement(JogoFrutos_Young, Object.assign({}, props)),
-        sombras: () => React.createElement(JogoSombras_Young, Object.assign({}, props)),
+        sombras: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'sombras' })),
         musica: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'musica46' })),
         pontos: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'pontos46' })),
     };
@@ -267,7 +264,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         diferente: () => React.createElement(JogoDiferente_Older, Object.assign({}, props)),
         memoria2: () => React.createElement(JogoMemoria_Older, Object.assign({}, props)),
         tabuada: () => React.createElement(ContaComigo, Object.assign({}, props, { ficheiro: 'numeros-tabuada.html' })),
-        ze: () => React.createElement(JogoZe_Older, Object.assign({}, props)),
+        ze: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'ze' })),
         corrida: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'corrida' })),
         frases: () => React.createElement(JogoFrases_Older, Object.assign({}, props)),
         quiz: () => React.createElement(JogoQuiz_Older, Object.assign({}, props)),
