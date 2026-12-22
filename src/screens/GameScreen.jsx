@@ -15,7 +15,6 @@ import JogoCores_Young from '../games/young/ColorsGame.jsx';
 import JogoFormas_Young from '../games/young/ShapesGame.jsx';
 import JogoMemoria_Young from '../games/young/MemoryGame.jsx';
 import JogoBaloes_Young from '../games/young/BalloonsGame.jsx';
-import JogoFrutos_Young from '../games/young/FruitMarketGame.jsx';
 import ContaComigo from '../ContaComigo.jsx';
 import JogoNovo from '../games/JogoNovo.jsx';
 import JogoLacuna_Older from '../games/older/ReadingGame.jsx';
@@ -251,7 +250,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         contar: () => React.createElement(ContaComigo, Object.assign({}, props)),
         baloes: () => React.createElement(JogoBaloes_Young, Object.assign({}, props)),
         animais: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'animais' })),
-        frutos: () => React.createElement(JogoFrutos_Young, Object.assign({}, props)),
+        frutos: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'frutos' })),
         sombras: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'sombras' })),
         musica: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'musica46' })),
         pontos: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'pontos46' })),
