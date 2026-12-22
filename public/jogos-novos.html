@@ -259,18 +259,30 @@ const prod=(x,q)=>'<figure class="pr"><div class="im">'+(q>1?'<img class="g" src
 const qtd=(x,q)=>q===1?x[0]:(q===2&&x[5]?"duas":U[q])+" "+x[4];
 /* Perguntas preparadas: [produto, quantidade, 2.º produto (-1 = nenhum), quantidade, nota com que paga]
    Cada produto+quantidade usa a sua foto: produtos/<nome>.webp (1 unidade) ou produtos/<nome>-<qtd>.webp */
-const ZQ=[[0,1,-1,0,20],[0,3,-1,0,50],[0,4,-1,0,50],[1,2,-1,0,20],[1,4,-1,0,50],[2,2,-1,0,50],[2,3,-1,0,50],[6,4,-1,0,50],[6,3,-1,0,20],
- [3,1,-1,0,50],[3,2,-1,0,100],[4,1,-1,0,100],[4,2,-1,0,200],[5,1,-1,0,50],[5,2,-1,0,100],[5,3,-1,0,200],[7,2,-1,0,100],[7,3,-1,0,100],[7,4,-1,0,200],
- [0,2,1,2,50],[2,2,6,3,50],[3,1,0,2,100],[5,1,1,4,100],[7,2,3,1,100],[4,1,5,2,200]];
-/* nível 1: 1 ou 2 unidades; nível 2: 3 ou 4; nível 3: dois produtos */
+const ZQ=[[0,1,-1,0,20],[1,1,-1,0,10],[6,1,-1,0,10],[2,1,-1,0,20],[7,1,-1,0,50],[3,1,-1,0,50],
+ [0,2,-1,0,50],[1,2,-1,0,20],[6,2,-1,0,20],[2,2,-1,0,50],[0,3,-1,0,50],[1,4,-1,0,50],
+ [0,1,1,1,20],[1,1,6,1,20],[0,1,2,1,50],[0,2,1,2,50],[6,2,0,1,50]];
+/* nível 1: 1 unidade; nível 2: 2 a 4; nível 3: dois produtos */
 function proximaZ(){
-  return vez("ze"+nivel,ZQ.filter(z=>(z[2]>=0?3:z[1]>2?2:1)===nivel));
+  return vez("ze"+nivel,ZQ.filter(z=>(z[2]>=0?3:z[1]>1?2:1)===nivel));
 }
 function ze(){
   const z=proximaZ(),a=PR[z[0]],qa=z[1],b=z[2]>=0?PR[z[2]]:null,qb=z[3],pay=z[4];
   const tot=a[1]*qa+(b?b[1]*qb:0),t=pay-tot;
-  const txt=qtd(a,qa)+(b?" e "+qtd(b,qb):"")+" ("+(qa>1||b?"preço por unidade: "+a[1]+" MT"+(b?" e "+b[1]+" MT":""):a[1]+" MT")+")";
-  mcq({q:"Compraste "+txt+".<br>Pagaste com "+pay+" MT.<br>Qual é o troco?",big:prod(a,qa)+(b?'<i class="mais">+</i>'+prod(b,qb):""),cls:"prods",opts:near(t,5).map(x=>x+" MT"),ans:t+" MT",say:"Compraste "+qtd(a,qa)+(b?" e "+qtd(b,qb):"")+". Pagaste com "+pay+" meticais. Qual é o troco?",good:"Troco certo! 💰"});
+  const figs=prod(a,qa)+(b?'<i class="mais">+</i>'+prod(b,qb):"");
+  const linha=(x,q)=>"Compraste <b>"+qtd(x,q)+"</b>. "+(q>1?"Cada um custa ":"Custa ")+x[1]+" MT.";
+  const contas=[...Array(qa).fill(a[1]),...(b?Array(qb).fill(b[1]):[])];
+  const falar=x=>x.replace(/<br>/g," ").replace(/<[^>]*>/g,"").replace(/MT/g,"meticais");
+  const pagar=()=>{
+    const q="Gastaste <b>"+tot+" MT</b>.<br>Deste ao Zé <b>"+pay+" MT</b>.<br>Quanto dinheiro o Zé te devolve?<br><small>Faz: "+pay+" − "+tot+"</small>";
+    mcq({q,big:figs,cls:"prods",opts:near(t,5).map(x=>x+" MT"),ans:t+" MT",say:falar(q.split("<br><small>")[0]),good:"Certo! O troco é "+t+" MT 💰"});
+  };
+  if(contas.length===1)return pagar();
+  const q=linha(a,qa)+(b?"<br>"+linha(b,qb):"")+"<br>Quanto gastaste ao todo?<br><small>Junta: "+contas.join(" + ")+"</small>";
+  mcq({q,big:figs,cls:"prods",opts:near(tot,5).map(x=>x+" MT"),ans:tot+" MT",say:falar(q.split("<br><small>")[0])});
+  [...$(".opts").children].forEach(btn=>btn.onclick=()=>{if(lock)return;if(btn.textContent!==tot+" MT")return wrong(btn,"Conta outra vez, devagar 💪");
+    lock=true;btn.classList.add("good");msg("Muito bem! Agora o troco.");clearTimeout(tm);const jogo=cur,st=$("#stage .opts");
+    tm=setTimeout(()=>{if(cur===jogo&&st.isConnected){lock=false;msg("");pagar()}},1400)});
 }
 /* 6 Corrida de contas */
 /* Carros vistos de cima (Unlucky Studio), virados para a direita: um por nível. */
