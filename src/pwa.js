@@ -28,6 +28,17 @@ const jaEstaInstalada = () =>
 const ehIOS = () =>
   /iphone|ipad|ipod/i.test(window.navigator.userAgent) && !window.MSStream;
 
+// Usado também pelo aviso de instalação: devolve null se o Chrome ainda não permitiu instalar.
+export async function pedirInstalacao() {
+  if (!promptDiferido) return null;
+  const evento = promptDiferido;
+  promptDiferido = null;
+  evento.prompt();
+  const escolha = await evento.userChoice;
+  avisar();
+  return escolha.outcome;
+}
+
 export function useInstalarApp() {
   const [, forcar] = useState(0);
   useEffect(() => {
