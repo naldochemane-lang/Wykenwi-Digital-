@@ -33,6 +33,9 @@ button:focus-visible{outline:4px solid #6366F1;outline-offset:2px}
 #msg{text-align:center;font-size:1.3rem;min-height:1.8rem}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
 .opts.l{grid-template-columns:1fr}
+.opts.duo{grid-template-columns:1fr 1fr}.opt:nth-child(4){--o:#EC4899}
+.prog{display:flex;justify-content:center;gap:8px;font-size:1.4rem}
+.lv{width:100%;border:0;border-radius:22px;padding:18px;background:var(--c);color:#fff;font-size:1.3rem;display:flex;justify-content:space-between;box-shadow:0 5px 0 rgba(0,0,0,.22)}.lv:disabled{opacity:.4}
 .opt{border:0;border-radius:20px;padding:14px 6px;background:var(--o);color:#fff;font-size:1.5rem;box-shadow:0 5px 0 rgba(0,0,0,.2)}
 .opts.l .opt{font-size:1.15rem}
 .opt.em{font-size:3rem;padding:8px}
@@ -106,7 +109,16 @@ const pick=a=>a[R(0,a.length-1)];
 const sh=a=>[...a].sort(()=>Math.random()-.5);
 const P=new URLSearchParams(location.search),APP=window.parent!==window;
 const send=(tipo,valor)=>{if(APP)window.parent.postMessage({tipo,valor},location.origin==="null"?"*":location.origin)};
-let stars=0,cur=null,lock=false,tm=0,F="Todos",pos=0,d=0;
+let cur=null,lock=false,tm=0,F="Todos",pos=0;
+/* Níveis: 5 perguntas; passa com 3 certas à primeira. 3, 4, 5 certas = 1, 2, 3 estrelas. */
+const TOTAL=5,MIN=3;
+let nivel=1,res=[],falhou=false,prog={},filas={};
+try{prog=JSON.parse(localStorage.getItem("wk-niveis"))||{}}catch(e){}
+const est=g=>prog[g.n]||[0,0,0];
+const estrelas=n=>"⭐".repeat(n)+"☆".repeat(3-n);
+const total=()=>{$("#stars").textContent="⭐ "+Object.values(prog).flat().reduce((a,b)=>a+b,0)};
+/* tira da lista sem repetir até saírem todos */
+const vez=(k,a)=>{if(!filas[k]||!filas[k].length)filas[k]=sh(a);return filas[k].pop()};
 function say(t){if(P.get("som")==="0")return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="pt-PT";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 function msg(t){const m=$("#msg");if(m)m.textContent=t}
 const U=["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","catorze","quinze","dezasseis","dezassete","dezoito","dezanove"];
@@ -116,12 +128,12 @@ const kid=()=>cur&&cur.a==="4–6";
 const clean=t=>String(t).replace(/[^\p{L}\p{N}\s!?.,-]/gu,"").trim();
 function ear(t){const b=document.createElement("button");b.className="ear";b.textContent="🔊";b.setAttribute("aria-label","Ouvir outra vez");b.onclick=()=>say(t);$("#stage").prepend(b)}
 function burst(){for(let i=0;i<16;i++){const s=document.createElement("span"),a=Math.random()*6.28,r=80+Math.random()*120;s.className="cf";s.textContent=pick(["⭐","✨","🎈","🎉","🌟"]);s.style.cssText="--x:"+Math.cos(a)*r+"px;--y:"+Math.sin(a)*r+"px";document.body.appendChild(s);setTimeout(()=>s.remove(),900)}}
-function go(ms=1200){clearTimeout(tm);tm=setTimeout(()=>{lock=false;msg("");if(cur)cur.run()},ms)}
-function win(after,m,v){stars++;send("wk-acerto",cur&&cur.n==="Relógio"?12:10);$("#stars").textContent="⭐ "+stars;m=m||pick(["Muito bem! 🎉","Boa! ⭐","Fantástico! 🌟"]);msg(m);if(kid())say(v||clean(m));burst();after?after():go()}
-function wrong(b,t,v){b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),400);msg(t||"Tenta outra vez 💪");if(kid())say(v||"Tenta outra vez")}
+function go(ms=1200){clearTimeout(tm);tm=setTimeout(()=>{lock=false;msg("");if(cur)seguinte()},ms)}
+function win(after,m,v){res.push(!falhou);barra();send("wk-acerto",cur&&cur.n==="Relógio"?12:10);m=m||pick(["Muito bem! 🎉","Boa! ⭐","Fantástico! 🌟"]);msg(m);if(kid())say(v||clean(m));burst();after?after():go()}
+function wrong(b,t,v){falhou=true;b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),400);msg(t||"Tenta outra vez 💪");if(kid())say(v||"Tenta outra vez")}
 function near(n,st){const c=sh([n+st,n-st,n+2*st,n-2*st].filter(x=>x>=0&&x!==n));return sh([n,c[0],c[1]])}
 function mcq(o){
-  $("#stage").innerHTML=(o.top||"")+(o.big?'<div class="big '+(o.cls||"")+'">'+o.big+"</div>":"")+'<div class="q">'+o.q+'</div><div class="opts'+(o.long?" l":"")+'"></div>';
+  $("#stage").innerHTML=(o.top||"")+(o.big?'<div class="big '+(o.cls||"")+'">'+o.big+"</div>":"")+'<div class="q">'+o.q+'</div><div class="opts'+(o.long?" l":o.opts.length!==3?" duo":"")+'"></div>';
   o.opts.forEach(v=>{const b=document.createElement("button");b.className="opt"+(o.em?" em":"");b.innerHTML=v;
     b.onclick=()=>{if(lock)return;if(v===o.ans){lock=true;b.classList.add("good");win(o.after,o.good)}else wrong(b)};
     $(".opts").appendChild(b)});
@@ -146,7 +158,7 @@ function estouro(b){
   try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
 }
 function baloes(){
-  let t=R(1,100);while(t===ultimo)t=R(1,100);ultimo=t;const v=[t,t,t];while(v.length<9){const x=R(1,100);if(x!==t&&!v.includes(x))v.push(x)}
+  const max=[10,50,100][nivel-1];let t=R(1,max);while(t===ultimo)t=R(1,max);ultimo=t;const v=[t,t,t];while(v.length<9){const x=R(1,max);if(x!==t&&!v.includes(x))v.push(x)}
   $("#stage").innerHTML='<div class="tgt">🎈 <b>'+t+'</b></div><div class="dots">'+(t<=10?"●".repeat(t):"")+'</div><div class="bal"></div>';
   const ins="Rebenta os balões com o número "+U[t];say(ins);ear(ins);let left=3;
   sh(v).forEach((x,i)=>{const b=document.createElement("button");b.className="ball";b.style.cssText="--c:"+COL[i%6]+";animation-delay:"+i*.25+"s";b.textContent=x;
@@ -167,7 +179,7 @@ function proximoAnimal(){
   return AN.find(x=>x[0]===anterior);
 }
 function animais(){
-  const a=proximoAnimal(),o=sh([a[0],...sh(AN.filter(x=>x[0]!==a[0])).slice(0,2).map(x=>x[0])]);
+  const a=proximoAnimal(),o=sh([a[0],...sh(AN.filter(x=>x[0]!==a[0])).slice(0,nivel).map(x=>x[0])]);
   mcq({q:"Quem faz este som?",big:"🔊",opts:o,ans:a[0],em:1,good:"É o "+a[2]+"! 🎉"});
   let falta=false;
   const ouvir=()=>{
@@ -183,7 +195,7 @@ function animais(){
 /* 3 Mercado dos frutos */
 const FR=[["🥭","mangas"],["🍌","bananas"],["🍍","ananases"],["🍉","melancias"],["🥥","cocos"],["🍊","laranjas"]];
 function frutos(){
-  const f=pick(FR),N=R(2,10),pilha=[];let n=0;
+  const f=pick(FR),N=R(...[[2,4],[4,7],[7,12]][nivel-1]),pilha=[];let n=0;
   const bump=()=>{const c=$(".cesto");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump")};
   const voa=b=>{const r=b.getBoundingClientRect(),c=$(".cesto").getBoundingClientRect(),s=document.createElement("span");
     s.className="voa";s.textContent=f[0];s.style.left=r.left+r.width/2-16+"px";s.style.top=r.top+r.height/2-16+"px";document.body.appendChild(s);b.classList.add("in");
@@ -194,24 +206,24 @@ function frutos(){
     $(".dentro").appendChild(m);b._m=m;
     const mr=m.getBoundingClientRect(),dx=mr.left+mr.width/2-(r.left+r.width/2),dy=mr.top+mr.height/2-(r.top+r.height/2);
     if(s.animate)s.animate([{transform:"translate(0,0) scale(1)"},{transform:"translate("+dx/2+"px,"+(dy/2-40)+"px) scale(1.2)",offset:.45},{transform:"translate("+dx+"px,"+dy+"px) scale(.5)"}],{duration:500,easing:"ease-in"}).onfinish=fim;else fim()};
-  $("#stage").innerHTML='<div class="tgt">'+f[0]+' <b>'+N+'</b></div><div class="dots">'+"●".repeat(N)+'</div><div class="tray"></div><div class="cesto"><div class="bk"><img class="cb" src="cesto.webp" alt=""><div class="dentro"></div><img class="cfr" src="cesto.webp" alt=""><div class="num"><b id="cnt">0</b></div></div></div><button class="ok" id="cf">Confirmar ✔</button>';
+  $("#stage").innerHTML='<div class="tgt">'+f[0]+' <b>'+N+'</b></div><div class="dots">'+(nivel<3?"●".repeat(N):"")+'</div><div class="tray"></div><div class="cesto"><div class="bk"><img class="cb" src="cesto.webp" alt=""><div class="dentro"></div><img class="cfr" src="cesto.webp" alt=""><div class="num"><b id="cnt">0</b></div></div></div><button class="ok" id="cf">Confirmar ✔</button>';
   const ins="Põe "+U[N]+" "+f[1]+" no cesto";say(ins);ear(ins);
   for(let i=0;i<12;i++){const b=document.createElement("button");b.className="fr";b.textContent=f[0];
     b.onclick=()=>{if(lock||b.classList.contains("in"))return;n++;pilha.push(b);voa(b)};$(".tray").appendChild(b)}
   $(".cesto").onclick=()=>{if(lock||!pilha.length)return;const x=pilha.pop();x.classList.remove("in");x._m.remove();n--;$("#cnt").textContent=n;bump()};
-  $("#cf").onclick=()=>{if(lock)return;if(n===N){lock=true;win(null,"Muito bem! 🎉","Muito bem! São "+U[N])}else{const t=n<N?"Faltam "+(N-n):"Tens "+(n-N)+" a mais";msg(t);say(t.replace(/\d+/,x=>U[x]))}};
+  $("#cf").onclick=()=>{if(lock)return;if(n===N){lock=true;win(null,"Muito bem! 🎉","Muito bem! São "+U[N])}else{falhou=true;const t=n<N?"Faltam "+(N-n):"Tens "+(n-N)+" a mais";msg(t);say(t.replace(/\d+/,x=>U[x]))}};
 }
 /* Primeira letra */
 const LT=[["🍌","banana"],["🐱","gato"],["🏠","casa"],["⚽","bola"],["🌞","sol"],["🐟","peixe"],["🥭","manga"],["🍍","ananás"],["🐘","elefante"],["🦁","leão"],["🥚","ovo"],["🐸","sapo"],["🚗","carro"],["🌙","lua"],["🍞","pão"],["🐔","galinha"],["🦒","girafa"],["🍉","melancia"],["✏️","lápis"],["📖","livro"],["🥥","coco"],["🐶","cão"]];
 let ultLetra="";
 function letras(){
   let a=pick(LT);while(a[1]===ultLetra)a=pick(LT);ultLetra=a[1];
-  const L=a[1][0].toUpperCase(),outras=[...new Set(LT.map(x=>x[1][0].toUpperCase()))].filter(x=>x!==L),o=sh([L,...sh(outras).slice(0,2)]);
+  const L=a[1][0].toUpperCase(),outras=[...new Set(LT.map(x=>x[1][0].toUpperCase()))].filter(x=>x!==L),o=sh([L,...sh(outras).slice(0,nivel)]);
   mcq({q:"Com que letra começa “"+a[1]+"”?",big:a[0],opts:o,ans:L,em:1,say:"Com que letra começa "+a[1]+"?",good:a[1]+" começa com a letra "+L+"! 🎉"});
 }
 /* 4 Sombras */
 function sombras(){
-  const S=["🦒","🐘","🦁","🍍","🥭","🚗","⭐","🏠","🐢","🦋","🐟","🌳"],t=pick(S),o=sh([t,...sh(S.filter(x=>x!==t)).slice(0,2)]);
+  const S=["🦒","🐘","🦁","🍍","🥭","🚗","⭐","🏠","🐢","🦋","🐟","🌳"],t=pick(S),o=sh([t,...sh(S.filter(x=>x!==t)).slice(0,nivel)]);
   mcq({q:"De quem é esta sombra?",big:t,cls:"shadow",opts:o,ans:t,em:1,say:"De quem é esta sombra?"});
 }
 /* 5 Mercado do Zé */
@@ -229,13 +241,9 @@ const qtd=(x,q)=>q===1?x[0]:(q===2&&x[5]?"duas":U[q])+" "+x[4];
 const ZQ=[[0,1,-1,0,20],[0,3,-1,0,50],[0,4,-1,0,50],[1,2,-1,0,20],[1,4,-1,0,50],[2,2,-1,0,50],[2,3,-1,0,50],[6,4,-1,0,50],[6,3,-1,0,20],
  [3,1,-1,0,50],[3,2,-1,0,100],[4,1,-1,0,100],[4,2,-1,0,200],[5,1,-1,0,50],[5,2,-1,0,100],[5,3,-1,0,200],[7,2,-1,0,100],[7,3,-1,0,100],[7,4,-1,0,200],
  [0,2,1,2,50],[2,2,6,3,50],[3,1,0,2,100],[5,1,1,4,100],[7,2,3,1,100],[4,1,5,2,200]];
-let zFila=[];
+/* nível 1: 1 ou 2 unidades; nível 2: 3 ou 4; nível 3: dois produtos */
 function proximaZ(){
-  try{const g=JSON.parse(localStorage.getItem("wk-ze"));if(g)zFila=g}catch(e){}
-  zFila=zFila.filter(n=>n<ZQ.length);
-  if(!zFila.length)zFila=sh(ZQ.map((_,n)=>n));
-  const n=zFila.shift();try{localStorage.setItem("wk-ze",JSON.stringify(zFila))}catch(e){}
-  return ZQ[n];
+  return vez("ze"+nivel,ZQ.filter(z=>(z[2]>=0?3:z[1]>2?2:1)===nivel));
 }
 function ze(){
   const z=proximaZ(),a=PR[z[0]],qa=z[1],b=z[2]>=0?PR[z[2]]:null,qb=z[3],pay=z[4];
@@ -271,17 +279,20 @@ function motor(){
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pararMotor()});
 function corrida(){
   if(P.get("som")!=="0")try{carregarMotor().catch(()=>{})}catch(e){}
-  const l=Math.min(2,Math.floor(stars/6));let q,ans,soma="";
-  if(Math.random()<.5){const a=R(5,15+l*30),b=R(3,12+l*20);q=a+" + "+b;ans=a+b}else{const a=pick([2,3,4,5,10]),b=R(2,9+l);q=a+" × "+b;soma=rep(a,b);ans=a*b}
+  let q,ans,soma="";
+  if(nivel===1||Math.random()<.5){const [x,y]=[[1,10],[10,50],[25,99]][nivel-1],a=R(x,y),b=R(x,y);q=a+" + "+b;ans=a+b}
+  else{const a=pick(nivel===2?[2,5,10]:[2,3,4,5,10]),b=R(2,nivel===2?5:10);q=a+" × "+b;soma=rep(a,b);ans=a*b}
   mcq({top:'<div class="track"><span style="left:'+lugar(pos)+'">'+CARRO+'</span><i>🏁</i></div>',q:soma?q+'<span class="soma">= '+soma+" = ?</span>":q+" = ?",opts:near(ans,pick([1,2,10])).map(String),ans:String(ans),
     after(){pos++;const c=$(".track span"),r=$(".track");c.classList.add("vai");const im=c.querySelector("img");im.src="carro-anda.webp";r.classList.add("andar");c.style.left=lugar(pos);motor();
       setTimeout(()=>{c.classList.remove("vai");im.src="carro.webp";r.classList.remove("andar")},1350);
       if(pos>=5){if(ronco)motor();else pararMotor();pos=0;msg("Chegaste à meta! 🏁🏆");burst();burst()}go(1900)}});
 }
 /* 7 Frases desordenadas */
-const FS=["O Zé vai à escola","A mãe cozinha arroz com feijão","O leão dorme na savana","Eu gosto de manga doce","As crianças brincam no quintal","O mar de Maputo é azul"];
+const FS=[["O Zé vai à escola","A Ana bebe leite","O gato dorme muito","O sol é quente","A vaca come capim","Eu leio um livro"],
+ ["O leão dorme na savana","Eu gosto de manga doce","As crianças brincam no quintal","O pai pesca no rio","A minha escola é bonita"],
+ ["A mãe cozinha arroz com feijão","O mar de Maputo é azul","De manhã eu lavo os meus dentes","O elefante bebe água no grande rio","A avó conta uma história à noite"]];
 function frases(){
-  const w=pick(FS).split(" ");let k=0;
+  const w=vez("fs"+nivel,FS[nivel-1]).split(" ");let k=0;
   $("#stage").innerHTML='<div class="q">Toca nas palavras pela ordem certa</div><div class="sent" id="st">…</div><div class="chp"></div>';
   say("Ordena a frase");
   sh(w).forEach(x=>{const b=document.createElement("button");b.textContent=x;
@@ -289,28 +300,52 @@ function frases(){
     $(".chp").appendChild(b)});
 }
 /* 8 Quiz de Moçambique */
-const QZ=[["Qual é a capital de Moçambique?","Maputo",["Beira","Nampula"]],["Em que oceano fica Moçambique?","Índico",["Atlântico","Pacífico"]],["Qual é a moeda de Moçambique?","Metical",["Rand","Euro"]],["Em que ano Moçambique ficou independente?","1975",["1960","1990"]],["Qual é a capital da província de Gaza?","Xai-Xai",["Tete","Lichinga"]],["Em que província fica o Parque da Gorongosa?","Sofala",["Cabo Delgado","Maputo"]],["Em que província fica a Ilha de Moçambique?","Nampula",["Inhambane","Zambézia"]],["Qual é a língua oficial do país?","Português",["Inglês","Swahili"]]];
-function quiz(){const q=pick(QZ);mcq({q:q[0],big:"🇲🇿",opts:sh([q[1],...q[2]]),ans:q[1],long:1,say:q[0]})}
+const QZ=[
+ [["Qual é a capital de Moçambique?","Maputo",["Beira","Nampula"]],["Em que oceano fica Moçambique?","Índico",["Atlântico","Pacífico"]],["Qual é a moeda de Moçambique?","Metical",["Rand","Euro"]],["Qual é a língua oficial do país?","Português",["Inglês","Swahili"]],["Qual destas cidades fica em Moçambique?","Beira",["Luanda","Lisboa"]]],
+ [["Em que ano Moçambique ficou independente?","1975",["1960","1990"]],["Qual é a capital da província de Gaza?","Xai-Xai",["Tete","Lichinga"]],["Em que província fica o Parque da Gorongosa?","Sofala",["Cabo Delgado","Maputo"]],["Em que província fica a Ilha de Moçambique?","Nampula",["Inhambane","Zambézia"]],["Qual é a capital da província de Sofala?","Beira",["Chimoio","Pemba"]]],
+ [["Qual é a capital da província do Niassa?","Lichinga",["Pemba","Quelimane"]],["Qual é a capital da província da Zambézia?","Quelimane",["Chimoio","Xai-Xai"]],["Qual é a capital da província de Manica?","Chimoio",["Tete","Inhambane"]],["Em que província fica a barragem de Cahora Bassa?","Tete",["Gaza","Niassa"]],["Quem foi o primeiro Presidente de Moçambique?","Samora Machel",["Joaquim Chissano","Eduardo Mondlane"]],["Em que dia se celebra a independência?","25 de Junho",["7 de Abril","1 de Maio"]]]];
+function quiz(){const q=vez("qz"+nivel,QZ[nivel-1]);mcq({q:q[0],big:"🇲🇿",opts:sh([q[1],...q[2]]),ans:q[1],long:1,say:q[0]})}
 /* 9 Relógio */
 function face(h,m){
   let t="";for(let i=1;i<=12;i++){const r=i*Math.PI/6;t+='<text x="'+(50+36*Math.sin(r))+'" y="'+(53-36*Math.cos(r))+'" font-size="9" text-anchor="middle" fill="currentColor">'+i+"</text>"}
   return '<svg viewBox="0 0 100 100" width="190" height="190" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="var(--card)" stroke="#F97316" stroke-width="4"/>'+t+'<line x1="50" y1="50" x2="50" y2="29" stroke="currentColor" stroke-width="4" stroke-linecap="round" transform="rotate('+((h%12)*30+m*.5)+' 50 50)"/><line x1="50" y1="50" x2="50" y2="17" stroke="#F97316" stroke-width="3" stroke-linecap="round" transform="rotate('+m*6+' 50 50)"/><circle cx="50" cy="50" r="3" fill="currentColor"/></svg>';
 }
 function relogio(){
-  const f=(H,M)=>H+"h"+String(M).padStart(2,"0"),h=R(1,12),m=pick(stars>8?[0,15,30,45]:[0,30]),ans=f(h,m),s=new Set([ans]);let g=0;
-  while(s.size<3&&g++<60)s.add(f(R(1,12),pick([0,15,30,45])));
+  const f=(H,M)=>H+"h"+String(M).padStart(2,"0"),h=R(1,12),M=[[0],[0,30],[0,15,30,45]][nivel-1],m=pick(M),ans=f(h,m),s=new Set([ans]);let g=0;
+  while(s.size<3&&g++<60)s.add(f(R(1,12),pick(M)));
   mcq({big:face(h,m),q:"Que horas são?",opts:sh([...s]),ans:ans,say:"Que horas são?",good:"Hora certa! 🕒"});
 }
 /* 10 Desafio do dia */
-function dia(){
-  if(d>=3){
-    let n=1;try{const t=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString(),o=JSON.parse(localStorage.getItem("wk-dia")||"{}");
-      n=o.t===t?o.n:(o.t===y?o.n+1:1);localStorage.setItem("wk-dia",JSON.stringify({t:t,n:n}))}catch(e){}
-    stars+=3;send("wk-acerto",30);$("#stars").textContent="⭐ "+stars;burst();burst();
-    $("#stage").innerHTML='<div class="big">🏆</div><div class="q">Desafio do dia concluído!<br>+3 ⭐ de bónus</div><div class="q">🔥 Série: '+n+(n===1?" dia":" dias")+'</div><button class="ok" id="rep">Jogar outra vez</button>';
-    $("#rep").onclick=()=>{d=0;lock=false;msg("");dia()};return;
-  }
-  d++;pick([ze,quiz,corrida,relogio,sombras])();msg("Pergunta "+d+" de 3");
+function dia(){pick([ze,quiz,corrida,relogio,sombras])()}
+function serie(){
+  let n=1;try{const t=new Date().toDateString(),y=new Date(Date.now()-864e5).toDateString(),o=JSON.parse(localStorage.getItem("wk-dia")||"{}");
+    if(o.t===t)return o.n;n=o.t===y?o.n+1:1;localStorage.setItem("wk-dia",JSON.stringify({t,n}))}catch(e){}
+  send("wk-acerto",30);return n;
+}
+function barra(){$("#prog").innerHTML=Array.from({length:TOTAL},(_,i)=>"<span>"+(i<res.length?(res[i]?"🟢":"🟠"):"⚪")+"</span>").join("")}
+function seguinte(){if(res.length>=TOTAL)return fim();falhou=false;cur.run()}
+function parar(){pararMotor();som.pause();clearTimeout(tm);try{speechSynthesis.cancel()}catch(e){}lock=false;msg("")}
+function jogar(n){
+  parar();nivel=n;res=[];pos=0;
+  $("#main").innerHTML='<div class="prog" id="prog"></div><div class="card" id="stage"></div><div id="msg"></div>';
+  barra();seguinte();
+}
+function niveis(){
+  parar();$("#main").innerHTML='<div class="card"><div class="big">'+cur.e+'</div><div class="q">Escolhe o nível<br><small>Acerta '+MIN+' em '+TOTAL+' para passar</small></div></div>';
+  const s=est(cur);
+  s.forEach((x,i)=>{const b=document.createElement("button");b.className="lv";b.style.setProperty("--c",cur.c);b.disabled=i>0&&!s[i-1];
+    b.innerHTML="<span>"+(b.disabled?"🔒 ":"")+"Nível "+(i+1)+"</span><span>"+estrelas(x)+"</span>";b.onclick=()=>jogar(i+1);$("#main").appendChild(b)});
+}
+function fim(){
+  const c=res.filter(Boolean).length,passou=c>=MIN,n=passou?c-MIN+1:0,s=[...est(cur)];
+  s[nivel-1]=Math.max(s[nivel-1],n);prog[cur.n]=s;try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}total();
+  const t=passou?(nivel<3?"Passaste o nível!":"Completaste o último nível!"):"Quase! Tenta outra vez.";
+  $("#prog").innerHTML="";$("#msg").textContent="";
+  $("#stage").innerHTML='<div class="big">'+(passou?"🏆":"💪")+'</div><div class="q">'+t+'<br>'+c+' certas em '+TOTAL+'</div><div class="big">'+estrelas(n)+'</div>'+(passou&&cur.run===dia?'<div class="q">🔥 Série: '+serie()+' dia(s)</div>':'');
+  const bt=(x,f)=>{const b=document.createElement("button");b.className="ok";b.textContent=x;b.onclick=f;$("#stage").appendChild(b)};
+  if(passou&&nivel<3)bt("Nível "+(nivel+1)+" ▶",()=>jogar(nivel+1));
+  bt("Jogar outra vez",()=>jogar(nivel));bt("Níveis",niveis);
+  if(passou){burst();burst()}if(kid())say(t);
 }
 const G=[
  {n:"Balões",e:"🎈",c:"#EF4444",a:"4–6",run:baloes},
@@ -326,17 +361,20 @@ const G=[
  {n:"Desafio do dia",e:"🔥",c:"#DC2626",a:"7–9",run:dia}];
 function menu(){
   pararMotor();som.pause();clearTimeout(tm);try{speechSynthesis.cancel()}catch(e){}
-  cur=null;lock=false;pos=0;d=0;$("#back").hidden=true;$("#ttl").textContent="Jogos novos";
+  cur=null;lock=false;pos=0;total();$("#back").hidden=true;$("#ttl").textContent="Jogos novos";
   $("#main").innerHTML='<div class="chips" id="fl"></div><div class="grid" id="gr"></div>';
   ["Todos","4–6","7–9"].forEach(x=>{const b=document.createElement("button");b.className="chip"+(x===F?" on":"");b.textContent=x==="Todos"?x:x+" anos";b.onclick=()=>{F=x;menu()};$("#fl").appendChild(b)});
   G.forEach(g=>{if(F!=="Todos"&&g.a!==F)return;const b=document.createElement("button");b.className="tile";b.style.setProperty("--c",g.c);
     b.innerHTML="<b>"+g.e+"</b><span>"+g.n+"</span><small>"+g.a+" anos</small>";b.onclick=()=>open(g);$("#gr").appendChild(b)});
 }
-function open(g){cur=g;lock=false;pos=0;d=0;$("#back").hidden=false;$("#ttl").textContent=g.n;
-  $("#main").innerHTML='<div class="card" id="stage"></div><div id="msg"></div>';g.run()}
+function open(g){cur=g;$("#back").hidden=false;$("#ttl").textContent=g.n;
+  total();niveis()}
 const IDS=["baloes","animais","frutos","sombras","letras","ze","corrida","frases","quiz","relogio","desafio"];
 const direct=G[IDS.indexOf(P.get("jogo"))];
-$("#back").onclick=direct&&APP?()=>{pararMotor();som.pause();clearTimeout(tm);try{speechSynthesis.cancel()}catch(e){}send("wk-sair")}:menu;
+$("#back").onclick=()=>{
+  if($("#stage"))return niveis();
+  if(direct&&APP){parar();send("wk-sair")}else menu();
+};
 if(direct)open(direct);else menu();
 </script>
 </body>
