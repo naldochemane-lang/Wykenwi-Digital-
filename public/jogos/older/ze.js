@@ -16,14 +16,16 @@ const ZQ=[[0,1,-1,0,20],[1,1,-1,0,10],[6,1,-1,0,10],[2,1,-1,0,20],[7,1,-1,0,50],
 function proximaZ(){
   return vez("ze"+nivel,ZQ.filter(z=>(z[2]>=0?3:z[1]>1?2:1)===nivel));
 }
-/* o mesmo dinheiro em todos os níveis: desenha um valor com moedas e notas */
+/* as respostas mostram só notas e moedas; o número fica escondido (para o leitor de ecrã e para o código) */
 function emMoedas(){
-  [...$(".opts").children].forEach(b=>{let x=parseInt(b.textContent,10),h="";
-    [10,5,2,1].forEach(v=>{while(x>=v){x-=v;h+='<img src="'+nota(v)+'" alt="" draggable="false" style="width:'+32+'px;height:auto">'}});
-    b.insertAdjacentHTML("afterbegin",'<span style="display:flex;flex-wrap:wrap;gap:2px;justify-content:center;align-items:center;margin-bottom:4px">'+h+'</span>')});
+  [...$(".opts").children].forEach(b=>{const texto=b.textContent;let x=parseInt(texto,10),h="";
+    [500,200,100,50,20,10,5,2,1].forEach(v=>{while(x>=v){x-=v;h+='<img src="'+nota(v)+'" alt="" draggable="false" style="width:'+(v<20?38:72)+'px;height:auto">'}});
+    b.setAttribute("aria-label",texto);
+    b.innerHTML='<span style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center">'+h+'</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">'+texto+'</span>'});
 }
+/* três respostas diferentes, sempre maiores que zero (0 MT não tem moedas para mostrar) */
+const perto=n=>sh([n,...sh([n+5,n-5,n+10,n-10].filter(x=>x>0)).slice(0,2)]);
 function ze(){
-  if(nivel>3)return troco();
   const z=proximaZ(),a=PR[z[0]],qa=z[1],b=z[2]>=0?PR[z[2]]:null,qb=z[3],pay=z[4];
   const tot=a[1]*qa+(b?b[1]*qb:0),t=pay-tot;
   const figs=prod(a,qa)+(b?'<i class="mais">+</i>'+prod(b,qb):"");
@@ -32,38 +34,120 @@ function ze(){
   const falar=x=>x.replace(/<br>/g," ").replace(/<[^>]*>/g,"").replace(/MT/g,"meticais");
   const pagar=()=>{
     const q="Gastaste <b>"+tot+" MT</b>.<br>Deste ao Zé <b>"+pay+" MT</b>.<br>Quanto dinheiro o Zé te devolve?<br><small>Faz: "+pay+" − "+tot+"</small>";
-    mcq({q,big:figs,cls:"prods",opts:near(t,5).map(x=>x+" MT"),ans:t+" MT",say:falar(q.split("<br><small>")[0]),good:"Certo! O troco é "+t+" MT 💰"});
+    mcq({q,big:figs,cls:"prods",opts:perto(t).map(x=>x+" MT"),ans:t+" MT",say:falar(q.split("<br><small>")[0]),good:"Certo! O troco é "+t+" MT 💰"});
     emMoedas();
   };
   if(contas.length===1)return pagar();
   const q=linha(a,qa)+(b?"<br>"+linha(b,qb):"")+"<br>Quanto gastaste ao todo?<br><small>Junta: "+contas.join(" + ")+"</small>";
-  mcq({q,big:figs,cls:"prods",opts:near(tot,5).map(x=>x+" MT"),ans:tot+" MT",say:falar(q.split("<br><small>")[0])});
+  mcq({q,big:figs,cls:"prods",opts:perto(tot).map(x=>x+" MT"),ans:tot+" MT",say:falar(q.split("<br><small>")[0])});
   emMoedas();
   [...$(".opts").children].forEach(btn=>btn.onclick=()=>{if(lock)return;if(btn.textContent!==tot+" MT")return wrong(btn,"Conta outra vez, devagar 💪");
     lock=true;btn.classList.add("good");msg("Muito bem! Agora o troco.");clearTimeout(tm);const jogo=cur,st=$("#stage .opts");
     tm=setTimeout(()=>{if(cur===jogo&&st.isConnected){lock=false;msg("");pagar()}},1400)});
 }
 
-/* níveis 4, 5 e 6: Troco Certo (caixa da barraca) */
-const COMPRAS=[["🍞","pão"],["🧃","sumo"],["📓","caderno"],["🥭","cesto de mangas"],["🥛","leite"],["🐟","peixe"],["🧼","sabão"],["🥥","cesto de cocos"]];
 /* fotos em dinheiro/<valor>.webp */
 const nota=v=>(window.DIN&&DIN[v])||"dinheiro/"+v+".webp";
-function troco(){
-  const [e,n]=vez("troco",COMPRAS),cfg={4:{t:60,pay:[50],p:()=>5*R(2,9)},5:{t:50,pay:[100],p:()=>5*R(5,19)},6:{t:60,pay:[100,200,500,1000],p:x=>x<500?R(23,97):5*R(30,x/5-10)}}[nivel];
-  const pay=pick(cfg.pay),preco=cfg.p(pay),t=pay-preco,dados=[];
-  const din=()=>"background:none;border:0;padding:0;line-height:0";
-  const foto=(v,k=1)=>'<img src="'+nota(v)+'" alt="'+v+' MT" draggable="false" style="width:'+k*(v<20?{1:48,2:52,5:56,10:60}[v]:88)+'px;height:auto;border-radius:'+(v<20?0:5)+'px;box-shadow:'+(v<20?"none":"0 2px 5px #0005")+'">';
-  $("#stage").innerHTML='<div class="big">'+e+'</div><div class="q">O cliente comprou <b>'+n+'</b> por <b>'+preco+' MT</b>.<br>Pagou com <b>'+pay+' MT</b>. Dá o troco!</div>'+foto(pay,1.3)+'<div id="tempo" style="width:100%;height:12px;border-radius:9px;background:#8883;overflow:hidden"><i style="display:block;height:100%;width:100%;background:#16A34A"></i></div><div id="mesa" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:62px;width:100%"></div><div class="q" id="soma"></div><div id="caixa" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"></div><button class="ok" id="dar">Entregar troco ✔</button>';
+
+/* NOVO MODO: DAR O TROCO (integrado no Mercado do Zé) */
+const PRODUTOS_TROCO=["banana","manga","pao","leite","ovo","sumo","caderno","arroz"];
+const NOTAS_MOEDAS=[1,2,5,10,20,50,100,200,500];
+let rodada=1;
+function trocoLivre(){
+  parar();
+  $("#main").innerHTML=`<div id="area-modo-troco">
+  <div class="troco-balcao">
+    <div class="troco-bloco"><img id="troco-prod-img" alt="Produto"><small>Preço</small><strong id="troco-preco"></strong></div>
+    <div class="troco-bloco"><img id="troco-nota-img" alt="Nota"><small>Cliente pagou</small><strong id="troco-pago"></strong></div>
+  </div>
+  <div class="troco-bandeja">
+    <div class="troco-bandeja-topo"><span>Troco na bandeja:</span><strong id="troco-soma">0 MT</strong></div>
+    <div id="troco-itens" class="troco-itens"></div>
+  </div>
+  <p id="troco-msg" class="troco-msg" aria-live="polite"></p>
+  <div id="troco-gaveta" class="troco-gaveta"></div>
+  <div class="troco-botoes">
+    <button id="troco-limpar" type="button">Limpar</button>
+    <button id="troco-confirmar" type="button">Entregar Troco ✓</button>
+  </div>
+</div>`;
+  abasZe("troco");
+  const area=$("#area-modo-troco"),elMsg=$("#troco-msg");
+  let esperado=0,bandeja=[],travado=false;
+  const total=()=>bandeja.reduce((a,n)=>a+n,0);
+  const img=v=>`<img src="${nota(v)}" alt="${v} MT">`;
+  function atualizarBandeja(){
+    $("#troco-soma").textContent=total()+" MT";
+    const itens=$("#troco-itens");itens.innerHTML="";
+    bandeja.forEach((v,i)=>{const b=document.createElement("button");b.type="button";b.innerHTML=img(v);
+      b.onclick=()=>{if(travado)return;bandeja.splice(i,1);atualizarBandeja()};itens.appendChild(b)});
+  }
+  function novaRodada(){
+    travado=false;bandeja=[];atualizarBandeja();elMsg.textContent="";
+    let pago,preco;
+    if(rodada<=2){pago=pick([10,20]);preco=pick(pago===10?[5,7,8]:[10,12,15])}
+    else if(rodada<=5){pago=pick([50,100]);const min=pago===50?15:35;preco=R(0,(pago-5-min)/5)*5+min}
+    else{pago=pick([50,100,200]);preco=R(8,pago-5)}
+    esperado=pago-preco;
+    $("#troco-prod-img").src="produtos/"+pick(PRODUTOS_TROCO)+".webp";
+    $("#troco-preco").textContent=preco+" MT";
+    $("#troco-nota-img").src=nota(pago);$("#troco-pago").textContent=pago+" MT";
+  }
+  NOTAS_MOEDAS.forEach(v=>{const b=document.createElement("button");b.type="button";b.innerHTML=img(v)+`<span>${v} MT</span>`;
+    b.onclick=()=>{if(travado||bandeja.length>=20)return;bandeja.push(v);atualizarBandeja()};$("#troco-gaveta").appendChild(b)});
+  $("#troco-limpar").onclick=()=>{if(travado)return;bandeja=[];atualizarBandeja();elMsg.textContent=""};
+  $("#troco-confirmar").onclick=()=>{
+    if(travado)return;
+    if(total()===esperado){
+      travado=true;elMsg.style.color="#15803D";elMsg.textContent=`Certo! Troco de ${esperado} MT entregue! ⭐ +1`;
+      /* a estrela entra no total dos jogos e a app recebe o XP */
+      prog["Dar o Troco"]=[((prog["Dar o Troco"]||[])[0]||0)+1];
+      try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}
+      $("#stars").textContent="⭐ "+Object.values(prog).flat().reduce((a,b)=>a+b,0);
+      send("wk-acerto",10);
+      rodada++;setTimeout(()=>{if(area.isConnected)novaRodada()},1600);
+    }else if(total()<esperado){elMsg.style.color="#B45309";elMsg.textContent="Ainda falta dinheiro na bandeja!"}
+    else{elMsg.style.color="#DC2626";elMsg.textContent="Passou do troco! Toca numa nota na bandeja para tirar."}
+  };
   say("Dá o troco certo");
-  const barraT=$("#tempo"),mesa=$("#mesa"),soma=()=>dados.reduce((a,b)=>a+b,0);
-  const mostra=()=>{$("#soma").textContent="Juntaste: "+soma()+" MT";mesa.innerHTML="";dados.forEach((v,i)=>{const b=document.createElement("button");b.innerHTML=foto(v,.8);b.style.cssText=din();b.onclick=()=>{if(lock)return;dados.splice(i,1);mostra()};mesa.appendChild(b)})};
-  [1,2,5,10,20,50,100,200,500].forEach(v=>{const b=document.createElement("button");b.innerHTML=foto(v);b.style.cssText=din();b.onclick=()=>{if(lock||dados.length>=20)return;dados.push(v);mostra()};$("#caixa").appendChild(b)});
-  $("#dar").onclick=()=>{if(lock)return;if(soma()!==t)return wrong($("#dar"),soma()<t?"Falta dinheiro. Junta mais 💪":"Deste a mais. Toca numa moeda para tirar.");lock=true;clearInterval(rel);win(null,"Troco certo: "+t+" MT! 💰")};
-  const fim=Date.now()+cfg.t*1000;
-  const rel=setInterval(()=>{
-    if(!barraT.isConnected||lock)return clearInterval(rel);
-    const resta=Math.max(0,fim-Date.now())/(cfg.t*1000);barraT.firstChild.style.width=resta*100+"%";if(resta<.25)barraT.firstChild.style.background="#DC2626";
-    if(!resta){clearInterval(rel);lock=true;res.push(false);barra();msg("Acabou o tempo! O troco era "+t+" MT ⏰");go(2500)}
-  },200);
-  mostra();
+  novaRodada();
 }
+
+/* Abas de troca de modo, logo abaixo do título */
+function abasZe(ativa){
+  $("#main").insertAdjacentHTML("afterbegin",`<div class="ze-abas">
+  <button id="aba-comprar" type="button" class="ze-aba" onclick="alternarModoZe('comprar')">🛒 Comprar</button>
+  <button id="aba-troco" type="button" class="ze-aba" onclick="alternarModoZe('troco')">💵 Dar o Troco</button>
+</div>`);
+  $("#aba-"+ativa).classList.add("ativa");
+}
+function alternarModoZe(modo){
+  if($("#aba-"+modo).classList.contains("ativa"))return;
+  modo==="troco"?trocoLivre():niveis();
+}
+document.head.insertAdjacentHTML("beforeend",`<style>
+.ze-abas { display: flex; gap: 8px; justify-content: center; margin: 10px auto 14px; max-width: 420px; padding: 0 12px; }
+.ze-aba { flex: 1; padding: 10px; border-radius: 14px; border: 2px solid #CBD5E1; background: #fff; font-weight: 800; font-size: 15px; color: #475569; cursor: pointer; }
+.ze-aba.ativa { background: #16A34A; border-color: #15803D; color: #fff; }
+#area-modo-troco { max-width: 440px; margin: 0 auto; padding: 0 14px 24px; display: flex; flex-direction: column; gap: 12px; }
+.troco-balcao { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #fff; padding: 12px; border-radius: 18px; border: 2px solid #E2E8F0; }
+.troco-bloco { display: flex; flex-direction: column; align-items: center; background: #F8FAFC; padding: 8px; border-radius: 14px; }
+.troco-bloco img { height: 48px; object-fit: contain; margin-bottom: 4px; }
+.troco-bloco small { font-size: 12px; color: #64748B; }
+.troco-bloco strong { font-size: 19px; color: #0F172A; }
+.troco-bandeja { background: #FEF3C7; border: 2px dashed #F59E0B; border-radius: 16px; padding: 10px; }
+.troco-bandeja-topo { display: flex; justify-content: space-between; font-weight: 700; color: #92400E; margin-bottom: 6px; }
+.troco-itens { display: flex; flex-wrap: wrap; gap: 6px; min-height: 38px; align-items: center; }
+.troco-itens img { height: 36px; cursor: pointer; }
+.troco-msg { text-align: center; font-weight: 700; min-height: 22px; margin: 0; }
+.troco-gaveta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.troco-gaveta button { background: #fff; border: 2px solid #CBD5E1; border-radius: 12px; padding: 6px; display: flex; flex-direction: column; align-items: center; font-weight: 800; font-size: 12px; cursor: pointer; }
+.troco-gaveta img { height: 34px; object-fit: contain; }
+.troco-botoes { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.troco-botoes button { padding: 12px; border: none; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; }
+#troco-limpar { background: #E2E8F0; color: #334155; }
+#troco-confirmar { background: #16A34A; color: #fff; }
+/* extras: emoji e moedas na bandeja */
+.troco-itens button{border:0;background:none;padding:0;line-height:0}
+.troco-gaveta button{color:#334155}
+</style>`);
