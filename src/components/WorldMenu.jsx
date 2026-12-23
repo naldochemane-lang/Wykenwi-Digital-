@@ -8,14 +8,14 @@ export function MenuMundo({ mundo, onJogo, onVoltar, estrelas, faixa }) {
     const detalhes = {
         /* young */
         abc: { nome: 'Aprende o ABC', emoji: '🔤', desc: 'Aprende as letras e os seus sons', dica: 'Toca na letra correcta!' },
-        baloes: { nome: 'Balões', emoji: '🎈', desc: 'Rebenta os balões com o número certo', dica: 'Ouve o número e conta os pontinhos!' },
+        baloes: { nome: 'Balões', emoji: '🎈', desc: 'Cores, figuras, letras e números', dica: 'Ouve a missão e olha bem!' },
         vogais: { nome: 'As Vogais', emoji: '🔵', desc: 'Treina as 5 vogais: A · E · I · O · U', dica: 'Ouve e escolhe a vogal certa!' },
         numeros: { nome: 'Números 1–10', emoji: '🔢', desc: 'Conta os objectos e escolhe o número', dica: 'Conta com cuidado!' },
         contar: { nome: 'Conta comigo', emoji: '🐣', desc: 'Conta objectos até 20 e os números até 100', dica: 'Toca em cada um para contar!' },
         cores: { nome: 'Cores', emoji: '🎨', desc: 'Aprende os nomes das cores', dica: 'Que cor é esta?' },
         formas: { nome: 'Formas', emoji: '🔺', desc: 'Identifica as formas geométricas', dica: 'Círculo, quadrado ou triângulo?' },
         memoria: { nome: 'Jogo da Memória', emoji: '🧠', desc: 'Encontra os pares de emojis iguais', dica: 'Treina a tua memória!' },
-        baloes: { nome: 'Balões', emoji: '🎈', desc: 'Rebenta os balões com o número certo', dica: 'Ouve o número e conta os pontinhos!' },
+        baloes: { nome: 'Balões', emoji: '🎈', desc: 'Cores, figuras, letras e números', dica: 'Ouve a missão e olha bem!' },
         animais: { nome: 'Sons dos animais', emoji: '🦁', desc: 'Ouve o som e descobre o animal', dica: 'Toca no 🔊 para ouvir outra vez!' },
         frutos: { nome: 'Mercado dos frutos', emoji: '🥭', desc: 'Põe os frutos certos no cesto', dica: 'Toca nos frutos e conta com a voz!' },
         sombras: { nome: 'Sombras', emoji: '🦒', desc: 'Descobre de quem é a sombra', dica: 'Olha bem para a forma!' },
