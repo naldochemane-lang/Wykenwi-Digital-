@@ -24,6 +24,7 @@ export const MUNDOS_OLDER = [
     { id: 'memoria2', nome: 'Memória', emoji: '🧠', cor: '#EC4899', sombra: '#9D174D', desc: 'Pares difíceis', max: 20 },
     { id: 'tabuada', nome: 'Números e Tabuada', emoji: '✖️', cor: '#22C55E', sombra: '#15803D', desc: 'Sequências e tabuada', max: 20 },
     { id: 'ze', nome: 'Mercado do Zé', emoji: '🛒', cor: '#0EA5E9', sombra: '#0369A1', desc: 'Troco em meticais', max: 20 },
+    { id: 'voo', nome: 'O Voo da Natureza', emoji: '✈️', cor: '#0284C7', sombra: '#075985', desc: 'Corpo humano e plantas', max: 20 },
     { id: 'corrida', nome: 'Corrida de contas', emoji: '🏎️', cor: '#F97316', sombra: '#C2410C', desc: 'Somar e multiplicar depressa', max: 20 },
     { id: 'frases', nome: 'Frases desordenadas', emoji: '🔤', cor: '#EC4899', sombra: '#9D174D', desc: 'Põe as palavras em ordem', max: 20 },
     { id: 'quiz', nome: 'Quiz de Moçambique', emoji: '🇲🇿', cor: '#15803D', sombra: '#14532D', desc: 'Terra, rios e história', max: 20 },
