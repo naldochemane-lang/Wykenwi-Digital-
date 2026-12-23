@@ -1,20 +1,345 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-<meta charset="utf-8">
-<title>Wykenwi School · Jogos novos</title>
-<meta name="claude:search" content="Protótipo com dez minijogos educativos para crianças dos 4 aos 9 anos: balões, sons dos animais, mercado dos frutos, sombras, mercado do Zé com trocos em meticais, corrida de contas, frases desordenadas, quiz de Moçambique, relógio e desafio do dia. Cores vivas e botões grandes, ao estilo de apps escolares infantis.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="jogos/comum.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Balões · Wykenwi School</title>
+  <link rel="stylesheet" href="jogos/comum.css">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+      background: linear-gradient(180deg, #38BDF8 0%, #BAE6FD 70%, #E0F2FE 100%);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Nuvens decorativas no fundo */
+    .nuvem {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 50px;
+      pointer-events: none;
+      z-index: 1;
+      animation: moverNuvem linear infinite;
+    }
+    .nuvem::before, .nuvem::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .nuvem::before { width: 50%; height: 140%; top: -55%; left: 15%; }
+    .nuvem::after { width: 35%; height: 110%; top: -35%; right: 15%; }
+
+    @keyframes moverNuvem {
+      from { transform: translateX(-160px); }
+      to { transform: translateX(calc(100vw + 180px)); }
+    }
+
+    /* Cabeçalho */
+    .topo {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+    }
+
+    .btn-voltar {
+      background: #fff;
+      border: 2px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 8px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #334155;
+      text-decoration: none;
+      box-shadow: 0 4px 0 #CBD5E1;
+    }
+
+    .status-direita {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .combo-badge {
+      background: #FFEDD5;
+      border: 2px solid #FB923C;
+      border-radius: 20px;
+      padding: 5px 11px;
+      font-weight: 800;
+      color: #C2410C;
+      font-size: 14px;
+    }
+
+    .estrelas-badge {
+      background: #fff;
+      border: 2px solid #FACC15;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-weight: 800;
+      color: #854D0E;
+      font-size: 16px;
+      box-shadow: 0 3px 0 #FDE047;
+    }
+
+    /* Cartão de Missão no Topo */
+    .missao-card {
+      position: relative;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      border: 3px solid #fff;
+      border-radius: 24px;
+      padding: 10px 18px;
+      margin: 0 auto;
+      width: 90%;
+      max-width: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.2);
+    }
+
+    .missao-texto {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .missao-texto small {
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748B;
+      text-transform: uppercase;
+    }
+
+    .missao-texto strong {
+      font-size: 19px;
+      color: #0F172A;
+    }
+
+    .missao-alvo {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid #E2E8F0;
+      background: #F8FAFC;
+    }
+
+    .missao-alvo img {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+    }
+
+    .progresso-rodada {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .ponto-meta {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      border: 2px solid #fff;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .ponto-meta.feito {
+      background: #FACC15;
+      transform: scale(1.2);
+    }
+
+    /* Arena onde os balões voam */
+    #ceu-arena {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    /* Estilo do Balão 3D */
+    .balao {
+      position: absolute;
+      bottom: -130px;
+      width: 78px;
+      height: 94px;
+      border-radius: 50% 50% 50% 50% / 45% 45% 55% 55%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset -10px -12px 18px rgba(0,0,0,0.18), 0 8px 16px rgba(0,0,0,0.15);
+      animation: balancarBalao 2.2s ease-in-out infinite alternate;
+      touch-action: manipulation;
+    }
+
+    /* Brilho do balão */
+    .balao::before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      width: 16px;
+      height: 26px;
+      background: rgba(255, 255, 255, 0.55);
+      border-radius: 50%;
+      transform: rotate(25deg);
+    }
+
+    /* Nó do balão */
+    .balao::after {
+      content: '';
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 9px;
+      background: inherit;
+      clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+    }
+
+    /* Fio do balão */
+    .balao-fio {
+      position: absolute;
+      bottom: -42px;
+      left: 50%;
+      width: 2px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.8);
+      transform-origin: top center;
+      animation: balancarFio 1.6s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .balao img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
+    }
+
+    .balao.dourado {
+      background: radial-gradient(circle at 30% 30%, #FEF08A, #F59E0B) !important;
+      border: 2px solid #FFFBEB;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.8);
+    }
+
+    .balao.erro-shake {
+      animation: erroBalao 0.35s ease !important;
+    }
+
+    /* Partículas do estouro */
+    .particula-pop {
+      position: fixed;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99;
+      animation: explodirPop 0.55s ease-out forwards;
+    }
+
+    .texto-flutuante {
+      position: fixed;
+      font-weight: 900;
+      font-size: 20px;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.35);
+      pointer-events: none;
+      z-index: 100;
+      animation: subirTexto 0.8s ease-out forwards;
+    }
+
+    @keyframes balancarBalao {
+      from { margin-left: -8px; transform: rotate(-4deg); }
+      to { margin-left: 8px; transform: rotate(4deg); }
+    }
+
+    @keyframes balancarFio {
+      from { transform: rotate(6deg); }
+      to { transform: rotate(-6deg); }
+    }
+
+    @keyframes erroBalao {
+      0%, 100% { transform: scale(1); }
+      30% { transform: scale(1.2, 0.8); }
+      60% { transform: scale(0.85, 1.15); }
+    }
+
+    @keyframes explodirPop {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+    }
+
+    @keyframes subirTexto {
+      0% { transform: translateY(0) scale(0.7); opacity: 1; }
+      100% { transform: translateY(-55px) scale(1.15); opacity: 0; }
+    }
+
+    .menu-niveis { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 20px; max-width: 400px; margin: 0 auto; text-align: center; }
+    .menu-niveis h2 { margin: 0; color: #0F172A; font-size: 20px; }
+    .menu-niveis button { padding: 16px; border: 3px solid #fff; border-radius: 22px; background: #fff; font: 800 17px system-ui, sans-serif; color: #334155; box-shadow: 0 6px 0 #0284C7; }
+    .menu-niveis button:disabled { opacity: .55; }
+    .escondido { display: none !important; }
+    .balao .simbolo { font-size: 32px; font-weight: 900; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.45); pointer-events: none; }
+    .balao img { width: 58px; height: 58px; border-radius: 50%; background: #fff; object-fit: cover; }
+    .missao-alvo img { border-radius: 10px; }
+    .menu-niveis button img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 10px; }
+    .balao .sem-foto { font-size: 13px; font-weight: 900; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.5); pointer-events: none; }
+    .missao-alvo b { font-size: 24px; color: #0F172A; }
+  </style>
 </head>
 <body>
-<div id="app">
-  <header><button id="back" hidden aria-label="Voltar ao menu">←</button><h1 id="ttl">Jogos novos</h1><span class="pill" id="stars">⭐ 0</span></header>
-  <main id="main"></main>
-</div>
-<script>window.PAGINA="baloes";window.JOGO="baloes"</script>
-<script src="jogos/comum.js"></script>
-<script src="jogos/young/baloes.js"></script>
-<script src="jogos/inicio.js"></script>
+
+  <!-- Nuvens de fundo -->
+  <div class="nuvem" style="width: 110px; height: 36px; top: 14%; animation-duration: 26s;"></div>
+  <div class="nuvem" style="width: 85px; height: 28px; top: 32%; animation-duration: 34s; animation-delay: -10s;"></div>
+  <div class="nuvem" style="width: 130px; height: 40px; top: 55%; animation-duration: 30s; animation-delay: -18s;"></div>
+
+  <div class="topo">
+    <a href="jogos-novos.html" class="btn-voltar">← Voltar</a>
+    <div class="status-direita">
+      <div class="combo-badge" id="combo-badge">🔥 0</div>
+      <div class="estrelas-badge">⭐ <span id="estrelas-count">0</span></div>
+    </div>
+  </div>
+
+  <div class="missao-card">
+    <div class="missao-texto">
+      <small id="missao-tipo">Missão de Cores</small>
+      <strong id="missao-titulo">Estoura os balões Vermelhos!</strong>
+    </div>
+    <div class="missao-alvo" id="missao-alvo"></div>
+  </div>
+
+  <div class="progresso-rodada" id="progresso-rodada"></div>
+
+  <div id="ceu-arena"></div>
+
+  <script src="jogos/comum.js"></script>
+  <script src="jogos/young/baloes-magicos.js"></script>
 </body>
 </html>
