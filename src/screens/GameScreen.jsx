@@ -251,6 +251,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         animais: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'animais' })),
         frutos: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'frutos' })),
         sombras: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'sombras' })),
+        mesa: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'mesa' })),
         musica: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'musica46' })),
         pontos: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'pontos46' })),
     };
