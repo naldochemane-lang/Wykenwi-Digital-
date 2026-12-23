@@ -10,6 +10,7 @@ export const MUNDOS_YOUNG = [
     { id: 'animais', nome: 'Sons dos animais', emoji: '🦁', cor: '#F59E0B', sombra: '#B45309', desc: 'Quem faz este som?', max: 15 },
     { id: 'frutos', nome: 'Mercado dos frutos', emoji: '🥭', cor: '#16A34A', sombra: '#166534', desc: 'Põe os frutos no cesto', max: 15 },
     { id: 'sombras', nome: 'Sombras', emoji: '🦒', cor: '#6366F1', sombra: '#4338CA', desc: 'De quem é a sombra?', max: 15 },
+    { id: 'mesa', nome: 'O que falta na mesa?', emoji: '🪄', cor: '#D97706', sombra: '#92400E', desc: 'Memoriza e descobre', max: 15 },
     { id: 'musica', nome: 'Sequência musical', emoji: '🎵', cor: '#7C3AED', sombra: '#5B21B6', desc: 'Ouve e repete', max: 15 },
     { id: 'pontos', nome: 'Liga os pontos', emoji: '✨', cor: '#1D4ED8', sombra: '#1E3A8A', desc: 'Conta e descobre o desenho', max: 15 },
 ];
