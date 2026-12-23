@@ -263,6 +263,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         diferente: () => React.createElement(JogoDiferente_Older, Object.assign({}, props)),
         memoria2: () => React.createElement(JogoMemoria_Older, Object.assign({}, props)),
         tabuada: () => React.createElement(ContaComigo, Object.assign({}, props, { ficheiro: 'numeros-tabuada.html' })),
+        voo: () => React.createElement(ContaComigo, Object.assign({}, props, { ficheiro: 'jogo-voo.html' })),
         ze: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'ze' })),
         corrida: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'corrida' })),
         frases: () => React.createElement(JogoFrases_Older, Object.assign({}, props)),
