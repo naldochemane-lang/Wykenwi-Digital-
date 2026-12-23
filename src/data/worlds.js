@@ -1,6 +1,6 @@
 export const MUNDOS_YOUNG = [
     { id: 'abc', nome: 'ABC', emoji: '🔤', cor: '#EC4899', sombra: '#9D174D', desc: 'Letras e sons', max: 15 },
-    { id: 'baloes', nome: 'Balões', emoji: '🎈', cor: '#EC4899', sombra: '#9D174D', desc: 'Conta e escolhe o número', max: 15 },
+    { id: 'baloes', nome: 'Balões', emoji: '🎈', cor: '#EC4899', sombra: '#9D174D', desc: 'Cores, letras e números', max: 15 },
     { id: 'vogais', nome: 'Vogais', emoji: '🔵', cor: '#8B5CF6', sombra: '#5B21B6', desc: 'A · E · I · O · U', max: 15 },
     { id: 'numeros', nome: 'Jacaré Guloso', emoji: '🐊', cor: '#F59E0B', sombra: '#B45309', desc: 'Quem é o maior número?', max: 15 },
     { id: 'contar', nome: 'Conta comigo', emoji: '🐣', cor: '#22C55E', sombra: '#15803D', desc: 'Conta até 20 e até 100', max: 15 },
