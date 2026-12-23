@@ -15,7 +15,7 @@ function pista(){
   return '<svg class="pista" viewBox="0 0 320 230" role="img" aria-label="Estrada até à meta"><defs><pattern id="asf" patternUnits="userSpaceOnUse" width="200" height="200"><image href="'+ASFALTO+'" width="200" height="200"/></pattern></defs><rect width="320" height="230" rx="16" fill="#86EFAC"/>'+
    arv(150,80)+arv(215,78)+arv(105,161)+arv(190,160)+arv(298,166)+arv(22,166)+arv(22,22)+arv(150,12)+
    l(46,"#B8A27C")+l(38,"#F8FAFC")+l(34,"url(#asf)")+l(1.8,"#F8FAFC",'class="faixa" stroke-dasharray="10 9"')+meta+
-   '<text x="303" y="24" font-size="20" text-anchor="middle">🏁</text><g id="carro"><g class="fumo" fill="#9CA3AF"><circle cx="-34" cy="5" r="5"/><circle cx="-34" cy="5" r="5"/><circle cx="-34" cy="5" r="5"/></g><g class="corpo">'+CARROS[nivel-1]+'<path class="rodas" d="M-23-12.5h11M12-12.5h11M-23 12.5h11M12 12.5h11" fill="none" stroke="#111827" stroke-width="4" stroke-dasharray="2.5 1.5"/></g></g></svg>';
+   '<text x="303" y="24" font-size="20" text-anchor="middle">🏁</text><g id="carro"><g class="fumo" fill="#9CA3AF"><circle cx="-34" cy="5" r="5"/><circle cx="-34" cy="5" r="5"/><circle cx="-34" cy="5" r="5"/></g><g class="corpo">'+'<g style="filter:hue-rotate('+(nivel>3?140:0)+'deg)">'+CARROS[(nivel-1)%CARROS.length]+'</g>'+'<path class="rodas" d="M-23-12.5h11M12-12.5h11M-23 12.5h11M12 12.5h11" fill="none" stroke="#111827" stroke-width="4" stroke-dasharray="2.5 1.5"/></g></g></svg>';
 }
 /* põe o carro na fração t da estrada, virado no sentido da curva */
 let onde=0,viagem=0;
@@ -64,12 +64,56 @@ function motor(){
     }).catch(()=>{})}catch(e){}
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pararMotor()});
+/* Níveis 4 a 6: conhecimento geral de Moçambique (pergunta, certa, erradas) */
+const MOCAMBIQUE=[
+[["Qual é a capital de Moçambique?","Maputo","Beira","Nampula"],
+ ["Qual é a moeda de Moçambique?","Metical","Rand","Kwanza"],
+ ["Qual é a língua oficial de Moçambique?","Português","Inglês","Francês"],
+ ["Em que continente fica Moçambique?","África","Ásia","Europa"],
+ ["Que oceano banha Moçambique?","Índico","Atlântico","Pacífico"],
+ ["Em que ano Moçambique ficou independente?","1975","1992","1964"],
+ ["Em que dia se festeja a Independência?","25 de Junho","1 de Maio","7 de Abril"],
+ ["Quem foi o primeiro Presidente de Moçambique?","Samora Machel","Eduardo Mondlane","Joaquim Chissano"],
+ ["Que país fica a norte de Moçambique?","Tanzânia","África do Sul","Angola"],
+ ["Qual é a capital da província de Sofala?","Beira","Chimoio","Tete"],
+ ["Que objecto aparece na bandeira de Moçambique?","Um livro","Uma bola","Um peixe"]],
+[["Qual é a capital de Cabo Delgado?","Pemba","Lichinga","Nacala"],
+ ["Qual é a capital do Niassa?","Lichinga","Pemba","Cuamba"],
+ ["Qual é a capital da Zambézia?","Quelimane","Mocuba","Chimoio"],
+ ["Qual é a capital de Gaza?","Xai-Xai","Chókwè","Maxixe"],
+ ["Qual é a capital de Manica?","Chimoio","Manica","Dondo"],
+ ["Qual é a capital da província de Maputo?","Matola","Boane","Namaacha"],
+ ["Em que província fica a barragem de Cahora Bassa?","Tete","Manica","Niassa"],
+ ["Em que província fica o Parque da Gorongosa?","Sofala","Gaza","Nampula"],
+ ["Em que província fica a Ilha de Moçambique?","Nampula","Inhambane","Sofala"],
+ ["Qual destes países NÃO faz fronteira com Moçambique?","Angola","Malawi","Zâmbia"],
+ ["Qual é o maior rio que atravessa Moçambique?","Zambeze","Limpopo","Save"],
+ ["Como se chama o hino nacional de Moçambique?","Pátria Amada","Viva Moçambique","Terra Nossa"]],
+[["Qual é o ponto mais alto de Moçambique?","Monte Binga","Monte Namúli","Monte Gorongosa"],
+ ["Quantas províncias há, sem contar a cidade de Maputo?","10","9","12"],
+ ["Que dança usa máscaras no povo Maconde?","Mapiko","Xigubo","Tufo"],
+ ["Que instrumento é tocado pelo povo Chope?","Timbila","Tambor falante","Berimbau"],
+ ["Maria de Lurdes Mutola destacou-se em que desporto?","Atletismo","Natação","Basquetebol"],
+ ["Mia Couto é conhecido como...","Escritor","Futebolista","Pintor"],
+ ["Em que dia se celebra a Mulher Moçambicana?","7 de Abril","8 de Março","1 de Junho"],
+ ["Em que dia se celebram os Heróis Moçambicanos?","3 de Fevereiro","25 de Setembro","4 de Outubro"],
+ ["Quem foi o primeiro presidente da FRELIMO?","Eduardo Mondlane","Samora Machel","Marcelino dos Santos"],
+ ["Em que província fica o arquipélago de Bazaruto?","Inhambane","Cabo Delgado","Gaza"],
+ ["Em que província ficam as ilhas Quirimbas?","Cabo Delgado","Nampula","Sofala"],
+ ["Em que cidade nasceu o futebolista Eusébio?","Maputo","Beira","Quelimane"]]];
+let baralho=[],nivelBaralho=0;
+function perguntaMz(){
+  if(nivelBaralho!==nivel||!baralho.length){baralho=sh([...MOCAMBIQUE[nivel-4]]);nivelBaralho=nivel}
+  return baralho.pop();
+}
 function corrida(){
   if(P.get("som")!=="0")try{carregarMotor().catch(()=>{})}catch(e){}
   let q,ans,soma="";
-  if(nivel===1||Math.random()<.5){const [x,y]=[[1,10],[10,50],[25,99]][nivel-1],a=R(x,y),b=R(x,y);q=a+" + "+b;ans=a+b}
+  let opcoes=null;
+  if(nivel>3){const [p,c,...erradas]=perguntaMz();q=p;ans=c;opcoes=sh([c,...erradas])}
+  else if(nivel===1||Math.random()<.5){const [x,y]=[[1,10],[10,50],[25,99]][nivel-1],a=R(x,y),b=R(x,y);q=a+" + "+b;ans=a+b}
   else{const a=pick(nivel===2?[2,5,10]:[2,3,4,5,10]),b=R(2,nivel===2?5:10);q=a+" × "+b;soma=rep(a,b);ans=a*b}
-  mcq({top:pista(),q:soma?q+'<span class="soma">= '+soma+" = ?</span>":q+" = ?",opts:near(ans,pick([1,2,10])).map(String),ans:String(ans),
+  mcq({top:pista(),q:soma?q+'<span class="soma">= '+soma+" = ?</span>":opcoes?q:q+" = ?",long:!!opcoes,opts:opcoes||near(ans,pick([1,2,10])).map(String),ans:String(ans),
     after(){pos++;anda(onde,passo(pos));motor();
       if((typeof dia==="function"&&cur.run===dia)||pos>=5)pararMotor(1.8);
       if(pos>=5){pos=0;msg("Chegaste à meta! 🏁🏆");burst();burst()}go(2100)}});
