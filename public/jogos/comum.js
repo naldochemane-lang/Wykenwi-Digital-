@@ -10,7 +10,7 @@ let TOTAL=5,MIN=3;
 const jogadas=()=>{TOTAL=5;MIN=3};
 let nivel=1,res=[],falhou=false,prog={},filas={};
 try{prog=JSON.parse(localStorage.getItem("wk-niveis"))||{}}catch(e){}
-const est=g=>prog[g.k||g.n]||[0,0,0];
+const est=g=>{const s=prog[g.k||g.n]||[];return Array.from({length:g.nl||3},(_,i)=>s[i]||0)};
 const estrelas=n=>"⭐".repeat(n)+"☆".repeat(3-n);
 const total=()=>{$("#stars").textContent="⭐ "+Object.values(prog).flat().reduce((a,b)=>a+b,0)};
 /* tira da lista sem repetir até saírem todos */
@@ -73,12 +73,12 @@ function fim(){
   $("#stage").className="card";
   const c=res.filter(Boolean).length,passou=c>=MIN,n=passou?(TOTAL===10?Math.max(1,c-7):c-MIN+1):0,s=[...est(cur)];
   s[nivel-1]=Math.max(s[nivel-1],n);prog[cur.k||cur.n]=s;try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}total();
-  const t=passou?(nivel<3?"Passaste o nível!":"Completaste o último nível!"):"Quase! Tenta outra vez.";
+  const t=passou?(nivel<(cur.nl||3)?"Passaste o nível!":"Completaste o último nível!"):"Quase! Tenta outra vez.";
   $("#prog").innerHTML="";$("#msg").textContent="";
   const corre=typeof corrida==="function"&&cur.run===corrida;
   $("#stage").innerHTML='<div class="big">'+(passou?"🏆":"💪")+'</div><div class="q">'+t+(corre?'<br>Chegaste à meta! 🏁':'')+'<br>'+c+' certas em '+TOTAL+'</div><div class="big">'+estrelas(n)+'</div>'+(passou&&typeof dia==="function"&&cur.run===dia?'<div class="q">🔥 Série: '+serie()+' dia(s)</div>':'');
   const bt=(x,f)=>{const b=document.createElement("button");b.className="ok";b.textContent=x;b.onclick=f;$("#stage").appendChild(b)};
-  if(passou&&nivel<3)bt("Nível "+(nivel+1)+(corre?" com carro novo":"")+" ▶",()=>jogar(nivel+1));
+  if(passou&&nivel<(cur.nl||3))bt("Nível "+(nivel+1)+(corre?" com carro novo":"")+" ▶",()=>jogar(nivel+1));
   bt("Jogar outra vez",()=>jogar(nivel));bt("Níveis",niveis);
   if(passou){burst();burst()}if(kid())say(t);
 }
