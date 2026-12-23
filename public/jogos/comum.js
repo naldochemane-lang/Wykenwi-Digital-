@@ -61,6 +61,7 @@ function parar(){calar();clearTimeout(tm);try{speechSynthesis.cancel()}catch(e){
 function jogar(n){
   jogadas();parar();nivel=n;res=[];pos=0;
   $("#main").innerHTML='<div class="prog" id="prog"></div><div class="card" id="stage"></div><div id="msg"></div>';
+  if(typeof ze==="function"&&cur.run===ze)abasZe("comprar");
   barra();seguinte();
 }
 function niveis(){
@@ -68,6 +69,7 @@ function niveis(){
   const s=est(cur);
   s.forEach((x,i)=>{const b=document.createElement("button");b.className="lv";b.style.setProperty("--c",cur.c);b.disabled=i>0&&!s[i-1];
     b.innerHTML="<span>"+(b.disabled?"🔒 ":"")+"Nível "+(i+1)+"</span><span>"+estrelas(x)+"</span>";b.onclick=()=>jogar(i+1);$("#main").appendChild(b)});
+  if(typeof ze==="function"&&cur.run===ze)abasZe("comprar");
 }
 function fim(){
   $("#stage").className="card";
