@@ -7,7 +7,7 @@ import './mapa-magico.css';
 // Os mundos vêm de worlds.js (props mundosYoung / mundosOlder).
 // Faixa 4–6: só os ids em DISPONIVEIS_YOUNG abrem; os outros mostram "Em breve".
 // Faixa 7–9: todos os mundos estão activos.
-const DISPONIVEIS_YOUNG = ['abc', 'vogais', 'numeros', 'contar', 'cores', 'formas', 'memoria', 'baloes', 'animais', 'frutos', 'sombras', 'musica', 'pontos'];
+const DISPONIVEIS_YOUNG = ['abc', 'vogais', 'numeros', 'contar', 'cores', 'formas', 'memoria', 'baloes', 'animais', 'frutos', 'sombras', 'musica', 'pontos', 'mesa'];
 
 const PASSO = 170;
 const TOPO = 150;

@@ -19,6 +19,7 @@ export function MenuMundo({ mundo, onJogo, onVoltar, estrelas, faixa }) {
         animais: { nome: 'Sons dos animais', emoji: '🦁', desc: 'Ouve o som e descobre o animal', dica: 'Toca no 🔊 para ouvir outra vez!' },
         frutos: { nome: 'Mercado dos frutos', emoji: '🥭', desc: 'Põe os frutos certos no cesto', dica: 'Toca nos frutos e conta com a voz!' },
         sombras: { nome: 'Sombras', emoji: '🦒', desc: 'Descobre de quem é a sombra', dica: 'Olha bem para a forma!' },
+        mesa: { nome: 'O que falta na mesa?', emoji: '🪄', desc: 'Descobre o que desapareceu', dica: 'Olha bem antes da magia!' },
         /* older */
         musica: { nome: 'Sequência musical', emoji: '🎵', desc: 'Ouve a sequência e repete-a', dica: 'Olha e ouve com atenção!' },
         pontos: { nome: 'Liga os pontos', emoji: '✨', desc: 'Liga os números e descobre o desenho', dica: 'Conta pela ordem certa!' },
