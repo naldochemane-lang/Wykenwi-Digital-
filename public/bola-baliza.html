@@ -130,6 +130,6 @@ if(new URLSearchParams(location.search).get("recreio")&&tens("bola")){
   const topo=document.getElementById("rec").firstElementChild,v=el("a",topo,"float:left;color:inherit;text-decoration:none;background:var(--card);border-radius:14px;padding:4px 10px","← Voltar"),r=el("span",topo,"float:right;background:#FACC15;color:#713F12;border-radius:14px;padding:4px 10px","⏱️ 60s");
   v.href="loja.html";
   const fim=Date.now()+60000,rel=setInterval(()=>{const s=Math.max(0,Math.ceil((fim-Date.now())/1000));r.textContent="⏱️ "+s+"s";
-    if(!s){clearInterval(rel);el("div",document.body,"position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.6rem","🔔 O recreio acabou! 👏");setTimeout(()=>location.href="loja.html",2200)}},250);
+    if(!s){clearInterval(rel);el("div",document.body,"position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.6rem","🔔 A hora de brincar acabou! 👏");setTimeout(()=>location.href="loja.html",2200)}},250);
 }
 </script></body></html>
