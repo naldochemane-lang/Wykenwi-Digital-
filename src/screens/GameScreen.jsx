@@ -50,6 +50,8 @@ function useMovel() {
 }
 
 export default function GameScreen({ perfilSelecionado, onLogout }) {
+    // Diz aos jogos (iframes) qual é a criança, para as ⭐, os MT e os níveis ficarem no perfil dela.
+    try { sessionStorage.setItem('wk-perfil', perfilSelecionado.id); } catch (e) {}
     const movel = useMovel();
     const storageKey = `lerbem_v1_${perfilSelecionado.id}`;
     const faixaInicial = perfilSelecionado.faixa || 'young';
