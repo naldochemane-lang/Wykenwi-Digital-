@@ -71,7 +71,8 @@ let nivel=1,res=[],falhou=false,prog={},filas={};
 try{prog=JSON.parse(localStorage.getItem("wk-niveis"))||{}}catch(e){}
 const est=g=>{const s=prog[g.k||g.n]||[];return Array.from({length:g.nl||3},(_,i)=>s[i]||0)};
 const estrelas=n=>"⭐".repeat(n)+"☆".repeat(3-n);
-const total=()=>{$("#stars").textContent="⭐ "+Object.values(prog).flat().reduce((a,b)=>a+b,0)};
+/* O ⭐ do topo é o saldo da carteira (o mesmo da Loja e do mapa), não o total já ganho. */
+const total=()=>{$("#stars").textContent="⭐ "+(Number(localStorage.getItem("wykenwi_estrelas"))||0)};
 /* tira da lista sem repetir até saírem todos */
 const vez=(k,a)=>{if(!filas[k]||!filas[k].length)filas[k]=sh(a);return filas[k].pop()};
 function say(t){if(P.get("som")==="0")return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="pt-PT";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
@@ -149,5 +150,5 @@ const rep=(a,b)=>Array(a).fill(b).join(" + ");
 /* Carteira (⭐ e MT) em todos os jogos, mesmo que o HTML não inclua o economia.js */
 window.addEventListener("DOMContentLoaded",()=>{
   if(window.WykenwiEconomia||document.querySelector('script[src$="economia.js"]'))return;
-  const s=document.createElement("script");s.src="jogos/economia.js";document.body.appendChild(s);
+  const s=document.createElement("script");s.src="jogos/economia.js";s.onload=()=>{try{total()}catch(e){}};document.body.appendChild(s);
 });
