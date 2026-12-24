@@ -19,7 +19,7 @@ function proximaZ(){
 /* as respostas mostram só notas e moedas; o número fica escondido (para o leitor de ecrã e para o código) */
 function emMoedas(){
   [...$(".opts").children].forEach(b=>{const texto=b.textContent;let x=parseInt(texto,10),h="";
-    [500,200,100,50,20,10,5,2,1].forEach(v=>{while(x>=v){x-=v;h+='<img src="'+notaImg(v)+'" alt="" draggable="false" style="width:'+(v<20?38:72)+'px;height:auto">'}});
+    [500,200,100,50,20,10,5,2,1].forEach(v=>{while(x>=v){x-=v;h+='<img src="'+nota(v)+'" alt="" draggable="false" style="width:'+(v<20?38:72)+'px;height:auto">'}});
     b.setAttribute("aria-label",texto);
     b.innerHTML='<span style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center">'+h+'</span><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">'+texto+'</span>'});
 }
@@ -47,7 +47,7 @@ function ze(){
 }
 
 /* fotos em dinheiro/<valor>.webp */
-const notaImg=v=>(window.DIN&&DIN[v])||"dinheiro/"+v+".webp";
+const nota=v=>(window.DIN&&DIN[v])||"dinheiro/"+v+".webp";
 
 /* NOVO MODO: DAR O TROCO (integrado no Mercado do Zé) */
 const PRODUTOS_TROCO=["banana","manga","pao","leite","ovo","sumo","caderno","arroz"];
@@ -75,7 +75,7 @@ function trocoLivre(){
   const area=$("#area-modo-troco"),elMsg=$("#troco-msg");
   let esperado=0,bandeja=[],travado=false;
   const total=()=>bandeja.reduce((a,n)=>a+n,0);
-  const img=v=>`<img src="${notaImg(v)}" alt="${v} MT">`;
+  const img=v=>`<img src="${nota(v)}" alt="${v} MT">`;
   function atualizarBandeja(){
     $("#troco-soma").textContent=total()+" MT";
     const itens=$("#troco-itens");itens.innerHTML="";
@@ -91,7 +91,7 @@ function trocoLivre(){
     esperado=pago-preco;
     $("#troco-prod-img").src="produtos/"+pick(PRODUTOS_TROCO)+".webp";
     $("#troco-preco").textContent=preco+" MT";
-    $("#troco-nota-img").src=notaImg(pago);$("#troco-pago").textContent=pago+" MT";
+    $("#troco-nota-img").src=nota(pago);$("#troco-pago").textContent=pago+" MT";
   }
   NOTAS_MOEDAS.forEach(v=>{const b=document.createElement("button");b.type="button";b.innerHTML=img(v)+`<span>${v} MT</span>`;
     b.onclick=()=>{if(travado||bandeja.length>=20)return;bandeja.push(v);atualizarBandeja()};$("#troco-gaveta").appendChild(b)});
@@ -103,7 +103,7 @@ function trocoLivre(){
       /* a estrela entra no total dos jogos e a app recebe o XP */
       prog["Dar o Troco"]=[((prog["Dar o Troco"]||[])[0]||0)+1];
       try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}
-      $("#stars").textContent="⭐ "+Object.values(prog).flat().reduce((a,b)=>a+b,0);
+      total();
       send("wk-acerto",10);
       rodada++;setTimeout(()=>{if(area.isConnected)novaRodada()},1600);
     }else if(total()<esperado){elMsg.style.color="#B45309";elMsg.textContent="Ainda falta dinheiro na bandeja!"}
