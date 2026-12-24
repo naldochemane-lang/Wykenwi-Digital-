@@ -86,3 +86,9 @@ function fim(){
 }
 let ac,ultimo=0;
 const rep=(a,b)=>Array(a).fill(b).join(" + ");
+
+/* Carteira (⭐ e MT) em todos os jogos, mesmo que o HTML não inclua o economia.js */
+window.addEventListener("DOMContentLoaded",()=>{
+  if(window.WykenwiEconomia||document.querySelector('script[src$="economia.js"]'))return;
+  const s=document.createElement("script");s.src="jogos/economia.js";document.body.appendChild(s);
+});
