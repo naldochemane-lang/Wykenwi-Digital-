@@ -104,10 +104,10 @@ function pergunta(){
 /* à primeira: 6 = 3 estrelas, 5 = 2, 3 ou 4 = 1; menos de 3 não passa */
 function fim(){
   motor(0);
-  const n=primeiras===META?3:primeiras===META-1?2:primeiras>=3?1:0,s=[...est()];
+  const n=primeiras>=3?5:0,s=[...est()];
   s[nivel]=Math.max(s[nivel],n);prog[CHAVE]=s;try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}total();
   botoes("#niveis",["1 · Corpo","2 · Funções","3 · Plantas"],nivel,i=>{nivel=i;comecar()});
-  $("#q").textContent=(n?"🏆 Chegaste às nuvens! ":"Quase! Tenta outra vez. ")+primeiras+" certas à primeira em "+META+". "+"⭐".repeat(n)+"☆".repeat(3-n);
+  $("#q").textContent=(n?"🏆 Chegaste às nuvens! ":"Quase! Tenta outra vez. ")+primeiras+" certas à primeira em "+META+". "+"⭐".repeat(n)+"☆".repeat(5-n);
   const seguir=n&&nivel<2;
   botoes("#opc",seguir?["Nível "+(nivel+2)+" ▶","Voar outra vez"]:["Voar outra vez"],0,i=>{if(seguir&&i===0)nivel++;comecar()});
 }
