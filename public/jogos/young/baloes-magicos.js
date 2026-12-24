@@ -95,26 +95,71 @@
 
   // Som realista de estouro de balão ("POP") e efeito de erro
   let ctx = null; // um só: o navegador limita quantos se podem criar
+  /* Seis estouros diferentes: estalo (ruído) + pancada grave + um efeito divertido.
+     Um limitador deixa o som forte sem distorcer nem disparar o volume. */
+  //           estalo(s) filtro(Hz) grave(Hz)  efeito: onda, de, para (Hz), duração
+  const ESTOUROS = [
+    [0.09, 1800, 180, null],                                   // PÁ!
+    [0.16, 900, 130, null],                                    // BUM!
+    [0.07, 3500, 240, ["square", 900, 1800, 0.08]],            // PLIM!
+    [0.10, 2200, 200, ["sine", 1200, 250, 0.30]],              // FIUUU
+    [0.10, 1500, 160, ["triangle", 250, 700, 0.22]],           // BOING
+    [0.08, 2800, 220, ["triangle", 1568, 2093, 0.18]]          // TCHIM
+  ];
+  let anterior = -1, ruido = null, saida = null;
+  function estouro() {
+    if (!saida) {
+      saida = ctx.createDynamicsCompressor();
+      saida.threshold.value = -8; saida.knee.value = 4; saida.ratio.value = 20;
+      saida.attack.value = 0.002; saida.release.value = 0.1;
+      saida.connect(ctx.destination);
+      ruido = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = ruido.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    let n;
+    do { n = Math.floor(Math.random() * ESTOUROS.length); } while (n === anterior);
+    anterior = n;
+    const [dur, corte, grave, efeito] = ESTOUROS[n], t = ctx.currentTime;
+    const tom = 0.9 + Math.random() * 0.2; // nunca soa exactamente igual
+    const tocar = (fonte, volume, fim, filtro) => {
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(volume, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + fim);
+      if (filtro) { fonte.connect(filtro); filtro.connect(g); } else fonte.connect(g);
+      g.connect(saida);
+      fonte.start(t); fonte.stop(t + fim);
+    };
+    const estalo = ctx.createBufferSource(), filtro = ctx.createBiquadFilter();
+    estalo.buffer = ruido;
+    filtro.type = "bandpass"; filtro.frequency.value = corte * tom; filtro.Q.value = 0.6;
+    tocar(estalo, 2.2, dur, filtro);
+    const pancada = ctx.createOscillator();
+    pancada.frequency.setValueAtTime(grave * tom, t);
+    pancada.frequency.exponentialRampToValueAtTime(45, t + 0.14);
+    tocar(pancada, 1.0, 0.16);
+    if (efeito) {
+      const [onda, de, para, d] = efeito, o = ctx.createOscillator();
+      o.type = onda;
+      o.frequency.setValueAtTime(de * tom, t + 0.02);
+      o.frequency.exponentialRampToValueAtTime(para * tom, t + d);
+      tocar(o, onda === "square" ? 0.18 : 0.4, d);
+    }
+  }
+
   function tocarSom(tipo) {
     if (!SOM) return;
     try {
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
       ctx.resume();
+      if (tipo === "pop") { estouro(); return; }
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.connect(gain);
       gain.connect(ctx.destination);
       gain.gain.setValueAtTime(0.25, ctx.currentTime);
 
-      if (tipo === "pop") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(280, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.09);
-        gain.gain.setValueAtTime(0.7, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.1);
-      } else if (tipo === "vitoria") {
+      if (tipo === "vitoria") {
         osc.type = "triangle";
         osc.frequency.setValueAtTime(523.25, ctx.currentTime);
         osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
