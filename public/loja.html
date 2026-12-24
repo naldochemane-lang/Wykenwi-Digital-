@@ -39,7 +39,7 @@ h1{font-size:23px;color:#0F172A;margin:4px 0 14px;text-align:center}
 </head>
 <body>
 <div class="topo">
-  <a href="jogos-novos.html" class="btn-voltar">← Voltar</a>
+  <a href="./" class="btn-voltar" id="voltar">← Voltar</a>
   <div class="saldos-topo">
     <div class="pill-estrela">⭐ <span id="estrelas-count">0</span></div>
     <div class="pill-mt">💵 <span id="saldo-mt-count">0 MT</span></div>
@@ -112,6 +112,12 @@ function renderizarLoja() {
   }).join("");
 }
 window.addEventListener("DOMContentLoaded", renderizarLoja);
+</script>
+<script>
+/* Voltar: dentro da app avisa a app (que fecha a loja); fora da app abre a app. */
+document.getElementById("voltar").addEventListener("click",function(e){
+  if(window.parent!==window){e.preventDefault();parent.postMessage({tipo:"wk-sair"},location.origin)}
+});
 </script>
 </body>
 </html>
