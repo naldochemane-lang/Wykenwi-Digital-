@@ -49,24 +49,6 @@ function useMovel() {
     return movel;
 }
 
-// Estrelas da Loja: os jogos com níveis próprios (jogo-*.html) já gravam as suas estrelas.
-// Todos os outros dão 1 estrela da Loja a cada ACERTOS_POR_ESTRELA acertos.
-const ESTRELAS_PROPRIAS = ['baloes', 'animais', 'frutos', 'sombras', 'mesa', 'musica', 'pontos', 'ze', 'corrida', 'letras'];
-const ACERTOS_POR_ESTRELA = 5;
-function creditarAcerto(idPerfil) {
-    try {
-        const k = n => `p:${idPerfil}:${n}`;
-        const c = (Number(localStorage.getItem(k('wk-acertos-estrela'))) || 0) + 1;
-        if (c >= ACERTOS_POR_ESTRELA) {
-            localStorage.setItem(k('wk-acertos-estrela'), '0');
-            localStorage.setItem(k('wykenwi_estrelas'), String((Number(localStorage.getItem(k('wykenwi_estrelas'))) || 0) + 1));
-            return true;
-        }
-        localStorage.setItem(k('wk-acertos-estrela'), String(c));
-    } catch (e) { /* sem armazenamento */ }
-    return false;
-}
-
 export default function GameScreen({ perfilSelecionado, onLogout }) {
     const movel = useMovel();
     const storageKey = `lerbem_v1_${perfilSelecionado.id}`;
@@ -121,7 +103,6 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
     }, [faixa]);
     const [showXp, setShowXp] = useState(false);
     const [xpVal, setXpVal] = useState(0);
-    const [estrelaLoja, setEstrelaLoja] = useState(false);
     const [combo, setCombo] = useState(0);
     const [showCombo, setShowCombo] = useState(false);
     const [parts, setParts] = useState(false);
@@ -202,10 +183,6 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         }
     }, [xp]);
     const ganharXp = useCallback((val) => {
-        if (jogoAtual && !ESTRELAS_PROPRIAS.includes(jogoAtual) && creditarAcerto(perfilSelecionado.id)) {
-            setEstrelaLoja(true);
-            setTimeout(() => setEstrelaLoja(false), 1700);
-        }
         Som.xp();
         Mascote.acerto();
         setXp(x => {
@@ -247,7 +224,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
                 const novo = Object.assign(Object.assign({}, md), { [mundoAtual.id]: (md[mundoAtual.id] || 0) + 1 });
                 return novo;
             });
-    }, [mundoAtual, jogoAtual, streak, perfil, avatar, faixa]);
+    }, [mundoAtual, streak, perfil, avatar, faixa]);
     const terminarJogo = () => {
         setDaily(d => ({ ...d, activities: Math.min((d.activities || 0) + 1, 3), lastPlayed: Date.now() }));
         if (faixa === 'young') {
@@ -286,6 +263,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         diferente: () => React.createElement(JogoDiferente_Older, Object.assign({}, props)),
         memoria2: () => React.createElement(JogoMemoria_Older, Object.assign({}, props)),
         tabuada: () => React.createElement(ContaComigo, Object.assign({}, props, { ficheiro: 'numeros-tabuada.html' })),
+        voo: () => React.createElement(ContaComigo, Object.assign({}, props, { ficheiro: 'jogo-voo.html' })),
         ze: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'ze' })),
         corrida: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'corrida' })),
         frases: () => React.createElement(JogoFrases_Older, Object.assign({}, props)),
@@ -327,8 +305,6 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
       `),
         React.createElement(Particulas, { ativo: parts }),
         React.createElement(XpBurst, { val: xpVal, show: showXp }),
-        estrelaLoja && React.createElement("div", { role: 'status', style: { position: 'fixed', top: 64, left: '50%', transform: 'translateX(-50%)', zIndex: 60,
-            background: '#FBBF24', color: '#713F12', borderRadius: 999, padding: '6px 16px', fontWeight: 900, fontSize: 15, boxShadow: '0 3px 0 rgba(0,0,0,.2)', pointerEvents: 'none' } }, "\u2B50 +1 para a Loja!"),
         showCombo && React.createElement(ComboBadge, { count: combo, faixa: faixa }),
         React.createElement("div", { style: movel
                 ? { flex: 1, minHeight: 0, width: '100%', display: 'flex', flexDirection: 'column', background: '#0F172A',
