@@ -9,6 +9,9 @@ import { useEffect } from 'react';
 export default function App() {
   const [activeProfile, setActiveProfile] = useState(null);
   useInstallPrompt();
+  // Os jogos em /public usam este perfil para separar estrelas, MT e compras
+  if (activeProfile) sessionStorage.setItem('wk-perfil', activeProfile.id);
+  else sessionStorage.removeItem('wk-perfil');
   useEffect(() => { initPwa(); }, []);
   return (
     <>
