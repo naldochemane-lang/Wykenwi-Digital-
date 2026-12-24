@@ -298,7 +298,7 @@
   }
 
   const cartaoEl = document.querySelector(".missao-card");
-  const estrelasNivel = (n) => "⭐".repeat(n) + "☆".repeat(3 - n);
+  const estrelasNivel = (n) => "⭐".repeat(n) + "☆".repeat(5 - n);
 
   function parar() {
     jogando = false;
@@ -342,7 +342,7 @@
     atualizarCombo();
     mostrarMenu("O que vamos aprender?", TEMAS.map((T, i) => {
       const soma = (lerProg()["Balões " + T.nome] || []).reduce((a, b) => a + b, 0);
-      return [`${T.icone ? "" : T.emoji + " "}${T.nome} · ⭐ ${soma}/9`, () => { tema = i; menuNiveis(); }, false, T.icone];
+      return [`${T.icone ? "" : T.emoji + " "}${T.nome} · ⭐ ${soma}/15`, () => { tema = i; menuNiveis(); }, false, T.icone];
     }));
     noTema = false;
   }
@@ -376,7 +376,7 @@
 
   // Estrelas do nível pelos balões errados: até 1 = 3, até 4 = 2, até 8 = 1; mais de 8 não passa
   function fimDoNivel() {
-    const ganhas = erros <= 1 ? 3 : erros <= 4 ? 2 : erros <= 8 ? 1 : 0;
+    const ganhas = erros <= 8 ? 5 : 0;
     const prog = lerProg();
     const feitos = prog[chave()] || [0, 0, 0];
     feitos[nivel] = Math.max(feitos[nivel], ganhas);

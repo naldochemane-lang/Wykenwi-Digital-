@@ -31,7 +31,7 @@
   const estrelasEl = document.getElementById("estrelas-count");
   const comboEl = document.getElementById("combo-badge");
 
-  // 3 níveis; 5 rondas; passa com 3 certas à primeira (3, 4, 5 certas = 1, 2, 3 estrelas)
+  // 3 níveis; 5 rondas; passa com 3 certas à primeira (nível concluído = 5 estrelas)
   const NIVEIS = [{ itens: 3, ms: 4500 }, { itens: 4, ms: 4000 }, { itens: 5, ms: 3500 }];
   const CHAVE = "O que falta na mesa?";
   let nivel = 0;
@@ -306,7 +306,7 @@
   function lerNiveis() {
     try { return JSON.parse(localStorage.getItem("wk-niveis")) || {}; } catch (e) { return {}; }
   }
-  const estrelasNivel = (n) => "⭐".repeat(n) + "☆".repeat(3 - n);
+  const estrelasNivel = (n) => "⭐".repeat(n) + "☆".repeat(5 - n);
 
   function limpar() {
     esperas.forEach(clearTimeout);
@@ -360,7 +360,7 @@
   function fimDoNivel() {
     limpar();
     const passou = certas >= 3;
-    const ganhas = passou ? certas - 2 : 0;
+    const ganhas = passou ? 5 : 0;
     const prog = lerNiveis();
     const feitos = prog[CHAVE] || [0, 0, 0];
     feitos[nivel] = Math.max(feitos[nivel], ganhas);
