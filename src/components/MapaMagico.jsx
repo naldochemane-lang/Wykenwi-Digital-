@@ -82,6 +82,13 @@ export default function MapaMagico({
     window.addEventListener('storage', ler);
     return () => { window.removeEventListener('focus', ler); window.removeEventListener('storage', ler); };
   }, [pagina]);
+  // "← Voltar" dentro da Loja / Hora de brincar fecha a janela e volta ao mapa.
+  useEffect(() => {
+    if (!pagina) return undefined;
+    const ouvir = e => { if (e.data && e.data.tipo === 'wk-sair') setPagina(null); };
+    window.addEventListener('message', ouvir);
+    return () => window.removeEventListener('message', ouvir);
+  }, [pagina]);
   const mundoRef = useRef(null);
   const raizRef = useRef(null);
   const timers = useRef([]);
