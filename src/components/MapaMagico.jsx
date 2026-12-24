@@ -41,6 +41,18 @@ function beep(freq, dur = 0.13) {
   } catch (e) { /* sem som */ }
 }
 
+// Estrelas e meticais da carteira da criança: os mesmos valores que a Loja mostra.
+// Ficam guardados por perfil (ver economia.js): p:<id do perfil>:<chave>.
+function lerCarteira() {
+  try {
+    const id = sessionStorage.getItem('wk-perfil') || '_';
+    const n = k => Number(localStorage.getItem(`p:${id}:${k}`)) || 0;
+    return { estrelas: n('wykenwi_estrelas'), mt: n('wykenwi_saldo_mt') };
+  } catch (e) {
+    return { estrelas: 0, mt: 0 };
+  }
+}
+
 export default function MapaMagico({
   perfil, avatar, faixa = 'young', mundosData = {}, mundosYoung = [], mundosOlder = [],
   onStartAbc, onMundo, onParent, onLogout, onOpenSettings,
@@ -61,6 +73,15 @@ export default function MapaMagico({
   const [pulo, setPulo] = useState(0);
   const [menu, setMenu] = useState(false);
   const [pagina, setPagina] = useState(null); // 'loja' | 'brincar'
+  const [carteira, setCarteira] = useState(lerCarteira);
+  // Actualiza ao fechar a Loja/Hora de brincar, ao voltar à app e quando um jogo grava estrelas.
+  useEffect(() => {
+    const ler = () => setCarteira(lerCarteira());
+    ler();
+    window.addEventListener('focus', ler);
+    window.addEventListener('storage', ler);
+    return () => { window.removeEventListener('focus', ler); window.removeEventListener('storage', ler); };
+  }, [pagina]);
   const mundoRef = useRef(null);
   const raizRef = useRef(null);
   const timers = useRef([]);
@@ -83,7 +104,6 @@ export default function MapaMagico({
     on: older || DISPONIVEIS_YOUNG.includes(m.id),
   })), [lista, older]);
   const altura = TOPO + Math.max(0, nos.length - 1) * PASSO + 300;
-  const total = Object.values(mundosData).reduce((t, v) => t + (Number(v) || 0), 0);
 
   let d = '';
   nos.forEach((n, i) => {
@@ -171,12 +191,12 @@ export default function MapaMagico({
             <span className="mp-pill mp-nome">{nome}</span>
           </div>
           <div className="mp-atalhos">
-            <button type="button" className="mp-atalho mp-loja" onClick={() => setPagina('loja')}>🛍️ Loja</button>
+            <button type="button" className="mp-atalho mp-loja" onClick={() => setPagina('loja')}>🛍️ Loja{carteira.mt > 0 ? ` · ${carteira.mt} MT` : ''}</button>
             <button type="button" className="mp-atalho mp-brincar" onClick={() => setPagina('brincar')}>⚽ Hora de brincar</button>
           </div>
         </div>
         <div className="mp-who">
-          <span className="mp-pill" aria-label={`${total} estrelas`}>⭐ {total}</span>
+          <span className="mp-pill" aria-label={`${carteira.estrelas} estrelas`}>⭐ {carteira.estrelas}</span>
           <button type="button" className="mp-ib" aria-label="Abrir definições de som e animação" onClick={onOpenSettings}>⚙️</button>
           <button type="button" className="mp-ib" aria-label="Menu dos pais" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(m => !m)}>👪</button>
         </div>
