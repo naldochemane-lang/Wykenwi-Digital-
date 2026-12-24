@@ -26,7 +26,8 @@ svg{display:block;width:100%;border-radius:20px}#opc{display:grid;gap:10px}.topo
 <image id="foto" x="-10" width="140"/></g>
 <text id="alt" x="10" y="22" font-size="14" font-weight="700" fill="#fff" stroke="#0F172A" stroke-width="3" paint-order="stroke">Altitude: 0 m</text></svg>
 <div id="q" aria-live="polite"></div><div id="opc"></div></main>
-<script>
+<script src="jogos/comum.js"></script>
+<script>(()=>{
 const NATUREZA={
 older:[[
 "🧠|Que órgão fica dentro do crânio?|Cérebro|Coração|Fígado","❤️|Onde fica o coração?|No peito|Na cabeça|Na perna","🦵|Que articulação dobra a perna?|Joelho|Cotovelo|Pulso",
@@ -52,7 +53,8 @@ let nivel=0,certas=0,fila=[],preso=false,ac,som,primeiras=0,falhou=false,espera=
 const CHAVE="O Voo da Natureza",APP=window.parent!==window,SOM=new URLSearchParams(location.search).get("som")!=="0";
 try{prog=JSON.parse(localStorage.getItem("wk-niveis"))||{}}catch(e){}
 const est=()=>prog[CHAVE]||[0,0,0];
-const total=()=>{$("#estrelas").textContent=Object.values(prog).flat().reduce((a,b)=>a+b,0)};
+const total=()=>{$("#estrelas").textContent=window.WykenwiEconomia?WykenwiEconomia.getEstrelas():Number(localStorage.getItem("wykenwi_estrelas"))||0};
+window.addEventListener("load",()=>setTimeout(total,600));
 const enviar=(tipo,valor)=>{if(APP)parent.postMessage({tipo,valor},location.origin==="null"?"*":location.origin)};
 const depois=(f,ms)=>espera.push(setTimeout(f,ms));
 /* motor a jacto: sopro (ruído filtrado) + assobio da turbina; f=0 desliga */
@@ -109,7 +111,7 @@ function fim(){
   const seguir=n&&nivel<2;
   botoes("#opc",seguir?["Nível "+(nivel+2)+" ▶","Voar outra vez"]:["Voar outra vez"],0,i=>{if(seguir&&i===0)nivel++;comecar()});
 }
-$("#voltar").onclick=()=>{motor(0);if(APP)enviar("wk-sair");else history.back()};
+$("#voltar").onclick=()=>{motor(0);if(APP)enviar("wk-sair");else location.href="./"};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)motor(0)});
 comecar();
-</script></body></html>
+})();</script></body></html>
