@@ -1,3 +1,62 @@
+/* PERFIS SEPARADOS: estrelas, MT, compras e níveis são de cada criança. */
+window.WkPerfil = window.WkPerfil || (function () {
+  const CHAVES = ["wykenwi_estrelas", "wykenwi_saldo_mt", "wykenwi_itens_comprados", "wykenwi_estrelas_contadas", "wk-niveis", "wk-dia", "bola-loja"];
+  const P = Storage.prototype, ler = P.getItem, por = P.setItem, tirar = P.removeItem;
+  let perfis = [];
+  try { perfis = JSON.parse(ler.call(localStorage, "lerbem_perfis_v2")) || []; } catch (e) {}
+  if (!perfis.length) perfis = [{ id: "kenny_4_6", nome: "Kenny", avatar: "🐣" }, { id: "wyston_7_8", nome: "Wyston", avatar: "🦅" }];
+  let id = null;
+  try { id = sessionStorage.getItem("wk-perfil"); } catch (e) {}
+  const activo = perfis.find(p => p.id === id);
+  const chave = (store, k) => store === localStorage && CHAVES.includes(k) ? "p:" + (activo ? activo.id : "_") + ":" + k : k;
+  P.getItem = function (k) { return ler.call(this, chave(this, k)); };
+  P.setItem = function (k, v) { if (!activo && chave(this, k) !== k) return; por.call(this, chave(this, k), v); };
+  P.removeItem = function (k) { tirar.call(this, chave(this, k)); };
+
+  const hash = pin => { let h = 0; for (const c of pin) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(16); };
+  function escolher() {
+    const fundo = document.createElement("div");
+    fundo.id = "wk-escolher";
+    fundo.style.cssText = "position:fixed;inset:0;z-index:100000;background:#4F46E5;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;font:800 20px system-ui;text-align:center";
+    const mostrar = (titulo, opcoes) => {
+      fundo.innerHTML = "<div>" + titulo + "</div>";
+      opcoes.forEach(([texto, fazer]) => {
+        const b = document.createElement("button");
+        b.textContent = texto; b.onclick = fazer;
+        b.style.cssText = "font:inherit;border:0;border-radius:20px;padding:16px;width:100%;max-width:320px;background:#fff;color:#1E293B";
+        fundo.appendChild(b);
+      });
+    };
+    const entrar = p => {
+      if (p.pinHash) { const pin = prompt("PIN de " + p.nome); if (pin === null || hash(pin) !== p.pinHash) return; }
+      sessionStorage.setItem("wk-perfil", p.id); location.reload();
+    };
+    const quem = () => mostrar("Quem vai jogar?", perfis.map(p => [(p.avatar || "🙂") + " " + p.nome, () => entrar(p)]));
+    // Uma só vez: o que já existia no aparelho passa para uma criança (ou apaga-se)
+    const antigos = CHAVES.filter(k => ler.call(localStorage, k) !== null);
+    if (antigos.length && !ler.call(localStorage, "wk-migrado")) {
+      const dar = p => {
+        antigos.forEach(k => { if (p) por.call(localStorage, "p:" + p.id + ":" + k, ler.call(localStorage, k)); tirar.call(localStorage, k); });
+        por.call(localStorage, "wk-migrado", "1"); quem();
+      };
+      mostrar("Para os pais: de quem são as ⭐ e os MT que já estão neste aparelho?<br><br>⭐ " + (ler.call(localStorage, "wykenwi_estrelas") || 0) + " · 💵 " + (ler.call(localStorage, "wykenwi_saldo_mt") || 0) + " MT",
+        perfis.map(p => ["De " + p.nome, () => dar(p)]).concat([["Começar os dois do zero", () => confirm("Apagar as ⭐ e os MT antigos?") && dar(null)]]));
+    } else quem();
+    document.body.appendChild(fundo);
+  }
+  function iniciar() {
+    if (!activo) return escolher();
+    if (window.parent !== window || /bola-baliza/.test(location.pathname)) return;
+    const b = document.createElement("button");
+    b.textContent = (activo.avatar || "🙂") + " " + activo.nome + " · trocar";
+    b.style.cssText = "position:fixed;left:10px;bottom:10px;z-index:9999;font:800 14px system-ui;border:2px solid #6366F1;border-radius:20px;padding:8px 12px;background:#fff;color:#312E81";
+    b.onclick = () => { sessionStorage.removeItem("wk-perfil"); location.reload(); };
+    document.body.appendChild(b);
+  }
+  if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", iniciar); else setTimeout(iniciar, 0);
+  return { activo };
+})();
+
 /* =========================================================
    SISTEMA DE PONTOS, CÂMBIO E CARTEIRA (Wykenwi School)
    ========================================================= */
