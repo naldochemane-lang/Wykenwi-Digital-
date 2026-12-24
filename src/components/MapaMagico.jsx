@@ -60,6 +60,7 @@ export default function MapaMagico({
   const [conf, setConf] = useState([]);
   const [pulo, setPulo] = useState(0);
   const [menu, setMenu] = useState(false);
+  const [pagina, setPagina] = useState(null); // 'loja' | 'brincar'
   const mundoRef = useRef(null);
   const raizRef = useRef(null);
   const timers = useRef([]);
@@ -139,6 +140,12 @@ export default function MapaMagico({
     if (label === 'Trocar criança' && onLogout) onLogout();
   };
 
+  // Loja e Hora de brincar abrem por cima do mapa, dentro da app.
+  const PAGINAS = { loja: ['🛍️ Loja', 'loja.html'], brincar: ['⚽ Hora de brincar', 'bola-baliza.html?recreio=1'] };
+  const aoCarregarPagina = e => {
+    try { e.currentTarget.contentDocument.querySelectorAll('.btn-voltar').forEach(x => { x.style.display = 'none'; }); } catch (err) { /* sem acesso */ }
+  };
+
   const cur = nos[sel];
   const classe = `mp-root ${older ? 'mp-w-older mp-t-espaco' : `mp-t-${CEU[ceu]}`}${animationsEnabled ? '' : ' mp-noanim'}`;
 
@@ -158,9 +165,15 @@ export default function MapaMagico({
       </div>
 
       <header className="mp-hud">
-        <div className="mp-who">
-          <b aria-hidden="true">{avatar || MASCOTE[tipo]}</b>
-          <span className="mp-pill mp-nome">{nome}</span>
+        <div className="mp-esq">
+          <div className="mp-who">
+            <b aria-hidden="true">{avatar || MASCOTE[tipo]}</b>
+            <span className="mp-pill mp-nome">{nome}</span>
+          </div>
+          <div className="mp-atalhos">
+            <button type="button" className="mp-atalho mp-loja" onClick={() => setPagina('loja')}>🛍️ Loja</button>
+            <button type="button" className="mp-atalho mp-brincar" onClick={() => setPagina('brincar')}>⚽ Hora de brincar</button>
+          </div>
         </div>
         <div className="mp-who">
           <span className="mp-pill" aria-label={`${total} estrelas`}>⭐ {total}</span>
@@ -234,6 +247,17 @@ export default function MapaMagico({
       ))}
 
       <BotaoInstalar posicao="absolute" zIndex={11} />
+
+      {pagina && (
+        <div className="mp-pagina" role="dialog" aria-label={PAGINAS[pagina][0]}>
+          <div className="mp-pagina-top">
+            <button type="button" onClick={() => setPagina(null)}>← Voltar ao mapa</button>
+            <b>{PAGINAS[pagina][0]}</b>
+          </div>
+          <iframe key={pagina} title={PAGINAS[pagina][0]} src={`${import.meta.env.BASE_URL}${PAGINAS[pagina][1]}`}
+            allow="autoplay" onLoad={aoCarregarPagina} />
+        </div>
+      )}
 
       <AdultGateDialog open={Boolean(gate)} label={gate} onClose={() => setGate(null)} onSuccess={confirmar} />
     </main>

@@ -88,3 +88,15 @@
 .mp-root .mp-ib{width:34px;height:34px;font-size:16px;flex:none}
 .mp-menu{position:absolute;top:56px;right:10px;z-index:11;display:flex;flex-direction:column;gap:4px;padding:6px;background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
 .mp-menu button{min-height:44px;padding:10px 14px;border:0;border-radius:12px;background:#F1F5F9;color:#1C1917;font-size:15px;text-align:left;white-space:nowrap}
+
+/* Loja e Hora de brincar: canto superior esquerdo, por baixo do nome */
+.mp-hud{align-items:flex-start}
+.mp-esq{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.mp-atalhos{display:flex;gap:6px;flex-wrap:wrap}
+.mp-root .mp-atalho{border:0;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.mp-loja{background:#DCFCE7;color:#15803D}
+.mp-brincar{background:#FFEDD5;color:#C2410C}
+.mp-pagina{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;background:#fff}
+.mp-pagina-top{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#F97316;color:#fff;font-size:16px}
+.mp-pagina-top button{border:0;border-radius:999px;padding:8px 14px;font-weight:800;background:#fff;color:#C2410C}
+.mp-pagina iframe{flex:1;min-height:0;width:100%;border:0}
