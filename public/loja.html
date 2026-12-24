@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Banco e Lojinha · Wykenwi School</title>
+<style>
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#F8FAFC;color:#0F172A;margin:0;padding:0 0 36px;user-select:none}
+.topo{max-width:500px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
+.btn-voltar{background:#fff;border:2px solid #CBD5E1;border-radius:16px;padding:8px 14px;font-weight:800;color:#334155;text-decoration:none;box-shadow:0 3px 0 #CBD5E1}
+.saldos-topo{display:flex;gap:8px}
+.pill-estrela,.pill-mt{border-radius:20px;padding:6px 13px;font-weight:800;font-size:15px;white-space:nowrap}
+.pill-estrela{background:#FEF9C3;border:2px solid #FACC15;color:#854D0E}
+.pill-mt{background:#DCFCE7;border:2px solid #22C55E;color:#15803D}
+.container{max-width:480px;margin:0 auto;padding:0 16px}
+h1{font-size:23px;color:#0F172A;margin:4px 0 14px;text-align:center}
+.banco-card{background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:2px solid #93C5FD;border-radius:24px;padding:16px;margin-bottom:22px;box-shadow:0 6px 14px rgba(37,99,235,.08)}
+.banco-card h2{margin:0 0 4px;font-size:18px;color:#1E3A8A}
+.banco-card p{margin:0 0 12px;font-size:13px;color:#1D4ED8;font-weight:600}
+.cambio-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.btn-cambio{background:#fff;border:2px solid #60A5FA;border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;box-shadow:0 4px 0 #3B82F6}
+.btn-cambio:active{transform:translateY(3px);box-shadow:none}
+.btn-cambio:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn-cambio img{height:44px;max-width:100%;object-fit:contain}
+.btn-cambio span{font-size:13px;font-weight:800;color:#1E293B}
+.btn-cambio small{font-size:11px;font-weight:700;color:#16A34A}
+.vitrine-titulo{font-size:18px;margin:0 0 12px}
+.loja-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.item-card{background:#fff;border:2px solid #E2E8F0;border-radius:20px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;box-shadow:0 4px 0 #E2E8F0}
+.item-card.comprado{border-color:#22C55E;background:#F0FDF4}
+.item-card img{width:68px;height:68px;object-fit:contain;margin-bottom:8px}
+.item-card strong{font-size:15px;color:#1E293B;margin-bottom:8px}
+.btn-comprar{width:100%;border:none;border-radius:12px;padding:9px;font-weight:800;font-size:14px;background:#16A34A;color:#fff;cursor:pointer;box-shadow:0 3px 0 #15803D}
+.btn-comprar:disabled{background:#CBD5E1;color:#64748B;box-shadow:none;cursor:not-allowed}
+.btn-ouvir{width:100%;border:2px solid #22C55E;border-radius:12px;padding:7px;font-weight:800;font-size:13px;background:#fff;color:#15803D;cursor:pointer}
+.toast-msg{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 18px;border-radius:20px;font-weight:700;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast-msg.visivel{opacity:1}
+</style>
+</head>
+<body>
+<div class="topo">
+  <a href="jogos-novos.html" class="btn-voltar">← Voltar</a>
+  <div class="saldos-topo">
+    <div class="pill-estrela">⭐ <span id="estrelas-count">0</span></div>
+    <div class="pill-mt">💵 <span id="saldo-mt-count">0 MT</span></div>
+  </div>
+</div>
+<div class="container">
+  <h1>Banco &amp; Lojinha</h1>
+  <div class="banco-card">
+    <h2>🏦 Trocar Pontos por Dinheiro</h2>
+    <p>Cada 1 ⭐ vale 5 MT na tua carteira!</p>
+    <div class="cambio-grid" id="cambio-grid"></div>
+  </div>
+  <h2 class="vitrine-titulo">🎁 Comprar Figurinhas e Itens</h2>
+  <div class="loja-grid" id="loja-grid"></div>
+</div>
+<div class="toast-msg" id="toast" role="status"></div>
+<script src="jogos/economia.js"></script>
+<script>
+const CATALOGO = [
+  { id: "cesto", nome: "Cesto de Frutas", preco: 10, img: "cesto.webp" },
+  { id: "gato", nome: "Figurinha Gato", preco: 15, img: "animais/gato.webp", som: "sons/gato.mp3" },
+  { id: "ovelha", nome: "Figurinha Ovelha", preco: 20, img: "animais/ovelha.webp", som: "sons/ovelha.mp3" },
+  { id: "macaco", nome: "Figurinha Macaco", preco: 25, img: "animais/macaco.webp", som: "sons/macaco.mp3" },
+  { id: "carro", nome: "Carro de Corrida", preco: 35, img: "carro.webp" },
+  { id: "leao", nome: "Rei Leão", preco: 50, img: "animais/leao.webp", som: "sons/leao.mp3" },
+  { id: "elefante", nome: "Elefante Gigante", preco: 60, img: "animais/elefante.webp", som: "sons/elefante.mp3" },
+  { id: "crocodilo", nome: "Crocodilo do Rio", preco: 75, img: "animais/crocodilo.webp", som: "sons/crocodilo.mp3" }
+];
+let tempoAviso, somAtual;
+function mostrarAviso(texto) {
+  const t = document.getElementById("toast");
+  t.textContent = texto; t.classList.add("visivel");
+  clearTimeout(tempoAviso);
+  tempoAviso = setTimeout(() => t.classList.remove("visivel"), 2000);
+}
+function fazerCambio(qtd) {
+  if (WykenwiEconomia.trocarEstrelasPorMT(qtd)) {
+    mostrarAviso(`💵 Trocado! +${qtd * 5} MT na tua carteira!`);
+    renderizarLoja();
+  } else mostrarAviso("⭐ Ainda não tens estrelas suficientes!");
+}
+function adquirirItem(id, preco, nome) {
+  if (WykenwiEconomia.comprarItem(id, preco)) {
+    mostrarAviso(`🎉 Compraste: ${nome}!`);
+    renderizarLoja();
+  } else mostrarAviso("💵 Troca mais estrelas por MT para comprar!");
+}
+function ouvir(src) {
+  if (somAtual) somAtual.pause();
+  somAtual = new Audio(src);
+  somAtual.play().catch(() => {});
+}
+function renderizarLoja() {
+  const estrelas = WykenwiEconomia.getEstrelas(), saldo = WykenwiEconomia.getSaldoMT(), comprados = WykenwiEconomia.getComprados();
+  document.getElementById("cambio-grid").innerHTML = [10, 20, 50, 100].map(mt => {
+    const n = mt / 5;
+    return `<button class="btn-cambio" ${estrelas < n ? "disabled" : ""} onclick="fazerCambio(${n})">
+      <img src="dinheiro/${mt}.webp" alt="${mt} MT"><span>${n} ⭐</span><small>= ${mt} MT</small></button>`;
+  }).join("");
+  document.getElementById("loja-grid").innerHTML = CATALOGO.map(item => {
+    const jaTem = comprados.includes(item.id);
+    const botao = jaTem
+      ? (item.som ? `<button class="btn-ouvir" onclick="ouvir('${item.som}')">🔊 Ouvir Som</button>`
+                  : `<button class="btn-ouvir" disabled>✓ Na tua coleção</button>`)
+      : `<button class="btn-comprar" ${saldo >= item.preco ? "" : "disabled"} onclick="adquirirItem('${item.id}', ${item.preco}, '${item.nome}')">Comprar · ${item.preco} MT</button>`;
+    return `<div class="item-card${jaTem ? " comprado" : ""}"><img src="${item.img}" alt="${item.nome}"><strong>${item.nome}</strong>${botao}</div>`;
+  }).join("");
+}
+window.addEventListener("DOMContentLoaded", renderizarLoja);
+</script>
+</body>
+</html>
