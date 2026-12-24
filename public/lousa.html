@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lousa Mágica · Wykenwi School</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#FFF4DE;font:800 15px system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+.topo{max-width:480px;margin:0 auto;padding:8px 14px 0;display:flex;justify-content:space-between;gap:8px}
+.topo button{font:inherit;color:#334155;background:#fff;border:2px solid #CBD5E1;border-radius:14px;padding:10px 12px}
+.lousa-wrapper{max-width:480px;margin:0 auto;padding:8px 14px 20px;display:flex;flex-direction:column;gap:10px}
+.ferramentas-topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;background:#fff;padding:8px 12px;border-radius:18px;border:2px solid #E2E8F0;gap:8px}
+.paleta-cores{display:flex;gap:6px;flex-wrap:wrap}
+.cor-btn{width:28px;height:28px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #CBD5E1;cursor:pointer;transition:transform .15s}
+.cor-btn.ativa{transform:scale(1.2);box-shadow:0 0 0 3px #0F172A}
+.tamanhos-pincel{display:flex;gap:4px}
+.tam-btn{width:30px;height:30px;padding:0;border-radius:10px;border:2px solid #E2E8F0;background:#F8FAFC;color:#334155;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.tam-btn.ativa{background:#FEF08A;border-color:#EAB308}
+.quadro-moldura{background:#fff;border:6px solid #F59E0B;border-radius:24px;box-shadow:0 8px 0 #B45309,0 12px 24px rgba(0,0,0,.12);overflow:hidden;height:58vh;min-height:320px;margin-bottom:8px}
+#canvas-lousa{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.carimbos-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;background:#fff;padding:8px 12px;border-radius:18px;border:2px solid #E2E8F0;font-size:13px;color:#475569}
+.carimbo-btn{font-size:22px;background:#F8FAFC;border:2px solid #E2E8F0;border-radius:12px;padding:4px 8px;cursor:pointer;transition:transform .12s}
+.carimbo-btn.ativa{background:#DBEAFE;border-color:#3B82F6;transform:scale(1.15)}
+</style>
+</head>
+<body>
+<div class="topo">
+  <button id="voltar" type="button">← Voltar</button>
+  <span style="flex:1"></span>
+  <button type="button">↩ Desfazer</button>
+  <button type="button">🗑️ Limpar</button>
+</div>
+<div class="lousa-wrapper">
+  <div class="ferramentas-topo">
+    <div class="paleta-cores"></div>
+    <div class="tamanhos-pincel">
+      <button class="tam-btn" data-tam="4" title="Fino">•</button>
+      <button class="tam-btn ativa" data-tam="9" title="Médio">●</button>
+      <button class="tam-btn" data-tam="18" title="Grosso">⬤</button>
+    </div>
+  </div>
+  <div class="quadro-moldura"><canvas id="canvas-lousa"></canvas></div>
+  <div class="carimbos-barra"><span>Carimbos:</span></div>
+</div>
+<script>
+(function () {
+  const canvas = document.getElementById("canvas-lousa");
+  const ctx = canvas.getContext("2d");
+  const todos = s => document.querySelectorAll(s);
+  let corAtual = "#0F172A", espessuraAtual = 9, carimboAtivo = null, desenhando = false, historico = [];
+
+  ["#0F172A","#EF4444","#F59E0B","#22C55E","#3B82F6","#A855F7","#EC4899"].forEach((cor, i) => {
+    const b = document.createElement("button");
+    b.className = "cor-btn" + (i ? "" : " ativa"); b.dataset.cor = cor; b.style.background = cor;
+    document.querySelector(".paleta-cores").appendChild(b);
+  });
+  ["⭐","❤️","🦁","🚀","🌈","⚽"].forEach(e => {
+    const b = document.createElement("button");
+    b.className = "carimbo-btn"; b.dataset.emoji = e; b.textContent = e;
+    document.querySelector(".carimbos-barra").appendChild(b);
+  });
+
+  function salvarEstado() {
+    if (historico.length > 20) historico.shift();
+    historico.push(canvas.toDataURL());
+  }
+  function repor(src) {
+    const img = new Image();
+    img.onload = () => {
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+    };
+    img.src = src;
+  }
+  function ajustarTamanhoCanvas() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width === w && canvas.height === h) return;
+    canvas.width = w; canvas.height = h;
+    ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, w, h);
+    if (historico.length) repor(historico[historico.length - 1]);
+    else salvarEstado();
+  }
+  function obterPosicao(e) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left - canvas.clientLeft, y: e.clientY - rect.top - canvas.clientTop };
+  }
+
+  canvas.addEventListener("pointerdown", e => {
+    const pos = obterPosicao(e);
+    if (carimboAtivo) {
+      ctx.font = "42px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "#000";
+      ctx.fillText(carimboAtivo, pos.x, pos.y);
+      salvarEstado();
+      return;
+    }
+    desenhando = true;
+    canvas.setPointerCapture(e.pointerId);
+    ctx.beginPath(); ctx.moveTo(pos.x, pos.y);
+    ctx.strokeStyle = corAtual; ctx.lineWidth = espessuraAtual;
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.lineTo(pos.x + 0.1, pos.y + 0.1); ctx.stroke();
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!desenhando || carimboAtivo) return;
+    const pos = obterPosicao(e);
+    ctx.lineTo(pos.x, pos.y); ctx.stroke();
+  });
+  ["pointerup", "pointercancel"].forEach(n => window.addEventListener(n, () => {
+    if (desenhando) { desenhando = false; salvarEstado(); }
+  }));
+
+  todos(".cor-btn").forEach(btn => btn.addEventListener("click", () => {
+    carimboAtivo = null;
+    todos(".carimbo-btn, .cor-btn").forEach(b => b.classList.remove("ativa"));
+    btn.classList.add("ativa");
+    corAtual = btn.dataset.cor;
+  }));
+  todos(".tam-btn").forEach(btn => btn.addEventListener("click", () => {
+    todos(".tam-btn").forEach(b => b.classList.remove("ativa"));
+    btn.classList.add("ativa");
+    espessuraAtual = parseInt(btn.dataset.tam, 10);
+  }));
+  todos(".carimbo-btn").forEach(btn => btn.addEventListener("click", () => {
+    const mesmo = carimboAtivo === btn.dataset.emoji;
+    todos(".carimbo-btn").forEach(b => b.classList.remove("ativa"));
+    carimboAtivo = mesmo ? null : btn.dataset.emoji;
+    if (!mesmo) btn.classList.add("ativa");
+  }));
+  todos("button, a").forEach(el => {
+    const txt = el.textContent.toLowerCase();
+    if (txt.includes("desfazer")) el.addEventListener("click", () => {
+      if (historico.length <= 1) return;
+      historico.pop();
+      repor(historico[historico.length - 1]);
+    });
+    else if (txt.includes("limpar")) el.addEventListener("click", () => {
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      salvarEstado();
+    });
+  });
+  document.getElementById("voltar").onclick = () => location.href = "loja.html";
+  window.addEventListener("load", ajustarTamanhoCanvas);
+  window.addEventListener("resize", ajustarTamanhoCanvas);
+})();
+</script>
+</body>
+</html>
