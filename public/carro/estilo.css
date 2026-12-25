@@ -21,3 +21,10 @@ body{background:#FFF4DE;font:800 15px system-ui,sans-serif;user-select:none;-web
 button{font:inherit;border:0;border-radius:16px;height:54px;touch-action:none;box-shadow:0 4px 0 #0006;cursor:pointer}
 button.press{transform:translateY(4px);box-shadow:none}
 #voltar{height:auto;padding:8px 14px;align-self:flex-start;background:#fff;border:2px solid #CBD5E1;color:#334155}
+/* pista no ecrã todo, sem cartões; os comandos ficam por cima */
+.rc{max-width:none;padding:0;gap:0}
+.rc>div:first-child{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:8px;right:8px;z-index:25}
+.pista{position:fixed;inset:0;border:0;border-radius:0}
+.placar{top:56px}#mapa,#dica{top:100px}
+.painel{position:fixed;left:0;right:0;bottom:12px;z-index:22;background:none;border-radius:0;padding:4px 8px}
+.painel svg circle{fill-opacity:.7}

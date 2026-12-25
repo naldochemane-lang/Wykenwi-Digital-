@@ -301,6 +301,8 @@
     g.restore();
   }
 
+  /* o carro fica logo acima dos comandos */
+  function chaoCarro(W, H) { const p = document.querySelector(".painel"); return Math.min(H * 0.9, H - (p.offsetHeight + 24) * (W / pista.clientWidth)); }
   function desenhar(dt) {
     const W = cv.width, H = cv.height, cy = H * 0.4;
     const base = segDe(pos), pBase = (pos % SEG) / SEG, segJ = segDe(pos + PLAYERZ), pJ = ((pos + PLAYERZ) % SEG) / SEG;
@@ -331,7 +333,7 @@
       if (s === segJ) {                                                                 // o carro fica no meio da cena
         const alt = Math.sin(salto * Math.PI) * W * 0.11, vib = (vel > 0 ? Math.sin(tempoAnim * 40) * (vel / MAXV) * W * 0.002 : 0);
         const inc = corpo * 0.05 * Math.min(1, vel / MAXV * 2) + (batida > 0 ? Math.sin(tempoAnim * 60) * 0.12 : 0);
-        riscos(W, H, Math.max(0, vel / MAXV)); carroTraseiro(W / 2, H * 0.9 + vib, W * 0.3, inc, alt, !!teclas.re); rasto(W / 2, H * 0.9 + vib, W * 0.3, alt, vel / MAXV);
+        riscos(W, H, Math.max(0, vel / MAXV)); carroTraseiro(W / 2, chaoCarro(W, H) + vib, W * 0.3, inc, alt, !!teclas.re); rasto(W / 2, chaoCarro(W, H) + vib, W * 0.3, alt, vel / MAXV);
       }
     }
     // faísca de batida
