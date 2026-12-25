@@ -169,7 +169,9 @@ export default function MapaMagico({
 
   // Loja e Hora de brincar abrem por cima do mapa, dentro da app.
   const PAGINAS = { loja: ['🛍️ Loja', 'loja.html'], brincar: ['⚽ Hora de brincar', 'bola-baliza.html?recreio=1'] };
+  const [ecraCheio, setEcraCheio] = useState(false); // no carro, sem a barra laranja
   const aoCarregarPagina = e => {
+    try { setEcraCheio(e.currentTarget.contentWindow.location.pathname.includes('carro')); } catch (err) { setEcraCheio(false); }
     try { e.currentTarget.contentDocument.querySelectorAll('.btn-voltar').forEach(x => { x.style.display = 'none'; }); } catch (err) { /* sem acesso */ }
   };
 
@@ -277,7 +279,7 @@ export default function MapaMagico({
 
       {pagina && (
         <div className="mp-pagina" role="dialog" aria-label={PAGINAS[pagina][0]}>
-          <div className="mp-pagina-top">
+          <div className="mp-pagina-top" style={ecraCheio ? { display: 'none' } : undefined}>
             <button type="button" onClick={() => setPagina(null)}>← Voltar ao mapa</button>
             <b>{PAGINAS[pagina][0]}</b>
           </div>
