@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Carrinho de Controlo Remoto</title>
+<link rel="stylesheet" href="carro/estilo.css">
+</head>
+<body>
+<div class="rc">
+  <div style="display:flex;justify-content:space-between"><button id="voltar">← Voltar</button><button id="modo" style="height:auto;padding:8px 14px;background:#38BDF8"></button><button id="abrir" style="height:auto;padding:8px 14px;background:#FACC15">🚗 Garagem</button></div>
+  <div class="pista" id="pista">
+    <canvas id="cv"></canvas>
+    <canvas id="mapa" width="84" height="84"></canvas>
+    <div class="placar"><span>⭐ <b id="pts">0</b></span><span>⏱️ <b id="tempo">60</b></span><span>🏆 <b id="rec">0</b></span><span><b id="vel">0</b> km/h</span></div>
+    <div id="dica"></div>
+    <div class="aviso" id="aviso"><div id="texto">Vira com o movimento 📱 ou o volante 🛞<br>Apanha as ⭐<br>Cuidado com cones e barreiras<br>⤴️ salta por cima deles<br>Segue as setas nas curvas ➡️⬅️</div><button id="comecar" style="padding:0 30px;background:#22C55E;color:#fff">▶ Começar</button></div>
+  </div>
+  <div class="painel">
+    <div class="lado"><button id="esq" style="background:#38BDF8">◀</button><button id="dir" style="background:#38BDF8">▶</button><div id="vol" role="slider" aria-label="Volante" style="display:none;width:128px;height:128px;touch-action:none;user-select:none"><svg viewBox="-50 -50 100 100" width="128" height="128" style="pointer-events:none"><circle r="43" fill="none" stroke="#0B0F19" stroke-width="13"/><circle r="47" fill="none" stroke="#64748B" stroke-width="1.5"/><circle r="37.5" fill="none" stroke="#94A3B8" stroke-width="1.5"/><path d="M-39 -6Q-20 -13 0 -13T39 -6L37 9Q18 11 13 39H-13Q-18 11 -37 9Z" fill="#1F2937" stroke="#64748B" stroke-width="1.5"/><circle cy="3" r="13" fill="#111827" stroke="#CBD5E1" stroke-width="2"/><path d="M0 -6L2.6 0H9L4 4L6 11L0 7L-6 11L-4 4L-9 0H-2.6Z" fill="#FACC15"/><g fill="#CBD5E1"><circle cx="-27" cy="-1" r="3"/><circle cx="-21" cy="6" r="3"/><circle cx="27" cy="-1" r="3"/><circle cx="21" cy="6" r="3"/></g><rect x="-3" y="-49" width="6" height="11" rx="2" fill="#EF4444"/></svg></div></div>
+    <div class="meio"><svg viewBox="-48 -48 96 84" width="100%" style="max-width:104px" aria-label="Velocímetro"><circle r="44" fill="#0B0F19" stroke="#22C55E" stroke-width="5"/><line x1="0" y1="-37" x2="0" y2="-31" stroke="#E2E8F0" stroke-width="2" transform="rotate(-120)"/><line x1="0" y1="-37" x2="0" y2="-31" stroke="#E2E8F0" stroke-width="2" transform="rotate(-90)"/><line x1="0" y1="-37" x2="0" y2="-31" stroke="#E2E8F0" stroke-width="2" transform="rotate(-60)"/><line x1="0" y1="-37" x2="0" y2="-31" stroke="#E2E8F0" stroke-width="2" transform="rotate(-30)"/><line x1="0" y1="-37" x2="0" y2="-31" stroke="#E2E8F0" stroke-width="2" transform="rotate(0)"/><line x1="0" y1="-37" x2="0" y2="-31" stroke="#E2E8F0" stroke-width="2" transform="rotate(30)"/><line x1="0" y1="-37" x2="0" y2="-31" stroke="#E2E8F0" stroke-width="2" transform="rotate(60)"/><line x1="0" y1="-37" x2="0" y2="-31" stroke="#E2E8F0" stroke-width="2" transform="rotate(90)"/><line x1="0" y1="-37" x2="0" y2="-31" stroke="#E2E8F0" stroke-width="2" transform="rotate(120)"/><line id="agulha" x1="0" y1="6" x2="0" y2="-32" stroke="#EF4444" stroke-width="4" stroke-linecap="round" style="transform:rotate(-120deg)"/><circle r="6" fill="#CBD5E1"/><text id="kmh" y="28" text-anchor="middle" fill="#4ADE80" font-size="14" font-weight="900">0</text></svg>
+      <div class="luzes"><button id="buzina" aria-label="Buzina" style="background:#FACC15">📣</button><button id="saltar" aria-label="Saltar" style="background:#F97316">⤴️</button><button id="turbo" aria-label="Turbo" style="background:#EF4444;display:none">🚀</button></div></div>
+    <div class="pedais"><button id="re" class="pedal" aria-label="Travar ou marcha atrás"><small>TRAVÃO</small></button><button id="gas" class="pedal" aria-label="Acelerar"><small>ACEL.</small></button></div>
+  </div>
+</div>
+
+<div id="garagem"></div>
+<i id="badge-carteira-global" hidden></i><style>body>button{display:none!important}.luzes{gap:3px}.luzes button{width:36px;height:40px}</style>
+<script src="jogos/economia.js"></script>
+<script src="carro/dados3d.js"></script>
+<script src="carro/motor3d.js"></script>
+<script src="carro/media.js"></script>
+<script src="carro/jogo.js"></script>
+<div style="position:fixed;bottom:0;left:0;right:0;font:9px/11px sans-serif;text-align:center;color:#475569;pointer-events:none">Carros 3D: Comrade1280 · CC BY 4.0 · sketchfab.com/comrade1280</div>
+</body>
+</html>
