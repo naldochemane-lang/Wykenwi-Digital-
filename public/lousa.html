@@ -11,15 +11,16 @@ body{margin:0;background:#FFF4DE;font:800 15px system-ui,sans-serif;user-select:
 .topo button{font:inherit;color:#334155;background:#fff;border:2px solid #CBD5E1;border-radius:14px;padding:10px 12px}
 .lousa-wrapper{max-width:480px;margin:0 auto;padding:8px 14px 20px;display:flex;flex-direction:column;gap:10px}
 .ferramentas-topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;background:#fff;padding:8px 12px;border-radius:18px;border:2px solid #E2E8F0;gap:8px}
-.paleta-cores{display:flex;gap:6px;flex-wrap:wrap}
+.paleta-cores{display:flex;gap:8px;flex-wrap:wrap;padding:4px}
 .cor-btn{width:28px;height:28px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #CBD5E1;cursor:pointer;transition:transform .15s}
 .cor-btn.ativa{transform:scale(1.2);box-shadow:0 0 0 3px #0F172A}
 .tamanhos-pincel{display:flex;gap:4px}
 .tam-btn{width:30px;height:30px;padding:0;border-radius:10px;border:2px solid #E2E8F0;background:#F8FAFC;color:#334155;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .tam-btn.ativa{background:#FEF08A;border-color:#EAB308}
-.quadro-moldura{background:#fff;border:6px solid #F59E0B;border-radius:24px;box-shadow:0 8px 0 #B45309,0 12px 24px rgba(0,0,0,.12);overflow:hidden;height:58vh;min-height:320px;margin-bottom:8px}
+.quadro-moldura{background:#fff;border:6px solid #F59E0B;border-radius:24px;box-shadow:0 8px 0 #B45309,0 12px 24px rgba(0,0,0,.12);overflow:hidden;height:58vh;height:58dvh;min-height:320px;margin-bottom:8px}
 #canvas-lousa{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-.carimbos-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;background:#fff;padding:8px 12px;border-radius:18px;border:2px solid #E2E8F0;font-size:13px;color:#475569}
+.carimbos-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;background:#fff;padding:8px 12px;border-radius:18px;border:2px solid #E2E8F0;font-size:13px;color:#475569}
+.carimbos-barra span{flex:0 0 100%;text-align:center}
 .carimbo-btn{font-size:22px;background:#F8FAFC;border:2px solid #E2E8F0;border-radius:12px;padding:4px 8px;cursor:pointer;transition:transform .12s}
 .carimbo-btn.ativa{background:#DBEAFE;border-color:#3B82F6;transform:scale(1.15)}
 </style>
@@ -65,18 +66,22 @@ body{margin:0;background:#FFF4DE;font:800 15px system-ui,sans-serif;user-select:
     if (historico.length > 20) historico.shift();
     historico.push(canvas.toDataURL());
   }
+  let cssW = 0, cssH = 0; /* tamanho em píxeis CSS; o canvas tem mais píxeis (devicePixelRatio) */
   function repor(src) {
     const img = new Image();
     img.onload = () => {
-      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0);
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, cssW, cssH);
+      ctx.drawImage(img, 0, 0, cssW, cssH);
     };
     img.src = src;
   }
   function ajustarTamanhoCanvas() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (canvas.width === w && canvas.height === h) return;
-    canvas.width = w; canvas.height = h;
+    if (!w || !h || (cssW === w && cssH === h)) return;
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    cssW = w; cssH = h;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, w, h);
     if (historico.length) repor(historico[historico.length - 1]);
     else salvarEstado();
@@ -136,11 +141,15 @@ body{margin:0;background:#FFF4DE;font:800 15px system-ui,sans-serif;user-select:
       repor(historico[historico.length - 1]);
     });
     else if (txt.includes("limpar")) el.addEventListener("click", () => {
-      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, cssW, cssH);
       salvarEstado();
     });
   });
-  document.getElementById("voltar").onclick = () => location.href = "loja.html";
+  document.getElementById("voltar").onclick = () => {
+    const daLoja = /loja\.html/.test(document.referrer || "");
+    if (window.parent !== window && !daLoja) parent.postMessage({ tipo: "wk-sair" }, location.origin);
+    else location.href = "loja.html";
+  };
   window.addEventListener("load", ajustarTamanhoCanvas);
   window.addEventListener("resize", ajustarTamanhoCanvas);
 })();
