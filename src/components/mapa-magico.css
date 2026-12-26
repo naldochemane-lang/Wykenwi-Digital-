@@ -100,3 +100,9 @@
 .mp-pagina-top{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#F97316;color:#fff;font-size:16px}
 .mp-pagina-top button{border:0;border-radius:999px;padding:8px 14px;font-weight:800;background:#fff;color:#C2410C}
 .mp-pagina iframe{flex:1;min-height:0;width:100%;border:0}
+
+/* Ecrã inteiro sem moldura: o céu ocupa tudo; só os botões respeitam a câmara e a barra de baixo */
+.mp-hud{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.mp-sheet{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.mp-pagina-top{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.mp-menu{top:calc(56px + env(safe-area-inset-top,0px))}
