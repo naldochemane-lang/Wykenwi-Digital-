@@ -138,9 +138,7 @@
     for (let n = 2; n < segs.length; n += 3) {
       const lado = Math.random() < 0.5 ? -1 : 1;
       addSprite(n, pick(["palma", "arvore", "alta", "redonda"]), lado * R(2.2, 4.2));
-      if (Math.random() < 0.07) addSprite(n + 3, pick(["casa", "loja", "predio"]), -lado * R(3.4, 4.6));
       if (Math.random() < 0.08) addSprite(n + 1, "poste", -lado * 1.6);
-      if (Math.random() < 0.18) addSprite(n, "flor", -lado * R(1.6, 2.6));
     }
     // sinais: setas antes das curvas, aviso antes dos ganchos
     for (const s of info) {
@@ -152,12 +150,11 @@
         addSprite(s.ini + Math.round(s.n * 0.5), "barreira", lado * 1.45, { decor: 1 }); // protecção no lado de fora da curva
       }
     }
-    addSprite(6, "stop", 1.5); addSprite(6, "semaforo", -1.55); addSprite(2, "entrada", -1.6);
+    addSprite(6, "semaforo", -1.55); addSprite(2, "entrada", -1.6);
     // estrelas (em fila) e obstáculos
     for (let n = 28; n < segs.length - 10; n += 20) {
       const f = pick([-0.55, 0, 0.55]);
       for (let k = 0; k < 4; k++) addSprite(n + k * 3, "estrela", f);
-      if (Math.random() < 0.25) addSprite(n + 11 + Math.floor(R(0, 5)), pick(["cone", "cone", "barreira"]), pick([-0.55, 0, 0.55].filter(v => v !== f)));
     }
   }
 
@@ -166,8 +163,28 @@
   let volante = 0, corpo = 0, pos = 0, vel = 0, px = 0, salto = 0, pontos = 0, resta = 60, ceuX = 0, batida = 0, ultimaSeg = 0, antes = 0, tempoAnim = 0;
   try { recorde = +localStorage.getItem("rc-recorde") || 0; } catch (e) {}
   $("rec").textContent = recorde;
-  const motor = new Audio(MEDIA[0]); motor.loop = true; motor.volume = 0.45;
-  motor.preservesPitch = motor.webkitPreservesPitch = false;   // o tom sobe com a velocidade
+  /* motor com Web Audio: repete sem falhas e não pára enquanto a corrida dura */
+  const motor = (() => {
+    let ctx, ganho, amostra, fonte = null, ligado = false, ritmo = 0.7;
+    function preparar() {
+      if (ctx) return;
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      ganho = ctx.createGain(); ganho.gain.value = 0.45; ganho.connect(ctx.destination);
+      const bytes = Uint8Array.from(atob(MEDIA[0].split(",")[1]), c => c.charCodeAt(0));
+      ctx.decodeAudioData(bytes.buffer, b => { amostra = b; iniciar(); }, () => {});
+    }
+    function iniciar() {
+      if (!ligado || !amostra || fonte) return;
+      fonte = ctx.createBufferSource(); fonte.buffer = amostra; fonte.loop = true;
+      fonte.playbackRate.value = ritmo; fonte.connect(ganho); fonte.start();
+    }
+    return {
+      get paused() { return !ligado; },
+      set playbackRate(r) { ritmo = r; if (fonte) fonte.playbackRate.value = r; },
+      play() { try { ligado = true; preparar(); ctx.resume(); iniciar(); } catch (e) {} return Promise.resolve(); },
+      pause() { ligado = false; if (fonte) { fonte.stop(); fonte = null; } }
+    };
+  })();
   const arranque = new Audio(SOM_ARRANQUE), rugido = new Audio(SOM_TURBO), choque = new Audio(SOM_CHOQUE), buzinaCarro = new Audio(SOM_BUZINA), buzinaCamiao = new Audio(SOM_CAMIAO);
   const tocar = s => { s.currentTime = 0; s.play().catch(() => {}); };
   let ac;
@@ -196,6 +213,12 @@
     p.screen.x = Math.round(W / 2 + e * p.camera.x * W / 2);
     p.screen.y = Math.round(cy - e * p.camera.y * H / 2);
     p.screen.w = Math.round(e * LARG * W / 2);
+  }
+  function meta(a, b, linha) {                       // linha de partida e chegada
+    for (let i = 0; i < 12; i++) {
+      const u = -1 + i / 6, v = u + 1 / 6;
+      pol(a.x + a.w * u, a.y, a.x + a.w * v, a.y, b.x + b.w * v, b.y, b.x + b.w * u, b.y, (i + linha) % 2 ? "#111827" : "#F8FAFC");
+    }
   }
   function segmento(W, x1, y1, w1, x2, y2, w2, nevoa, cor) {
     const r1 = w1 / Math.max(6, 2 * LANES), r2 = w2 / Math.max(6, 2 * LANES);
@@ -329,6 +352,7 @@
       x += dx; dx += s.curva;
       if (s.p1.camera.z <= DEPTH || s.p2.screen.y >= s.p1.screen.y || s.p2.screen.y >= maxy) continue;
       segmento(W, s.p1.screen.x, s.p1.screen.y, s.p1.screen.w, s.p2.screen.x, s.p2.screen.y, s.p2.screen.w, s.nevoa, s.cor);
+      if (s.index >= 6 && s.index < 9) meta(s.p1.screen, s.p2.screen, s.index);
       maxy = s.p1.screen.y;
     }
     for (let n = VER - 1; n > 0; n--) {
@@ -475,7 +499,7 @@
   /* ---------- jogo ---------- */
   function comecar() {
     aplicarCarro(escolhido); pintar(); povoar(); bateu = false; turbo = 0; recarga = 0; mostrarTurbo(); pos = 0; vel = 0; px = 0; volante = 0; corpo = 0; salto = 0; pontos = 0; resta = 60; comb = 100; mostrarComb(); pausar(false); batida = 0; ultimaSeg = 0;
-    $("pts").textContent = 0; $("aviso").style.display = "none"; jogando = true; tocar(arranque);
+    $("pts").textContent = 0; $("aviso").style.display = "none"; jogando = true; volta = 1; motor.play(); tocar(arranque);
   }
   function acabar() {
     jogando = false; motor.pause();
@@ -576,10 +600,16 @@
   const mostrarComb = () => { nivel.style.width = comb + "%"; nivel.style.background = comb > 25 ? "#22C55E" : "#EF4444"; };
   document.addEventListener("visibilitychange", () => { if (document.hidden && jogando) pausar(true); });
 
+  let volta = 1;
+  function aviso(t) {
+    emPausa.textContent = t; emPausa.style.display = "block";
+    setTimeout(() => { emPausa.textContent = "⏸ Em pausa"; if (!pausado) emPausa.style.display = "none"; }, 1500);
+  }
   function logica(dt) {
     resta -= dt; $("tempo").textContent = Math.max(0, Math.ceil(resta));
     if (resta <= 0) return acabar();
     const cabeca = segDe(pos + PLAYERZ), vp = vel / MAXV, dxm = dt * 2 * Math.max(0.35, vp);
+    if (pos + dt * vel >= tamanho) { volta++; aviso("🏁 Volta " + volta); }
     pos = ((pos + dt * vel) % tamanho + tamanho) % tamanho;
     ceuX += cabeca.curva * (dt * vel / SEG) * 0.9;
     const alvoDir = ((teclas.dir ? 1 : 0) - (teclas.esq ? 1 : 0)) || (modo === "volante" ? rodado / 90 : inclinacao);
@@ -597,7 +627,7 @@
     if (turbo) vel += ACEL * 3 * dt;
     px = Math.max(-1.55, Math.min(1.55, px)); vel = Math.max(RE, Math.min(turbo ? MAXV * 1.3 : Math.max(MAXV, vel - ACEL * dt), vel));
     if (Math.abs(vel) < 40 && !teclas.gas && !teclas.re) vel = 0;
-    if (Math.abs(vel) < 1) motor.pause(); else { motor.playbackRate = 0.8 + Math.abs(vel / MAXV) * 0.9; if (motor.paused) motor.play().catch(() => {}); }
+    motor.playbackRate = 0.7 + Math.abs(vel / MAXV); if (motor.paused) motor.play();   // ao ralenti quando parado
     if (salto) { salto += dt / 0.85; if (salto >= 1) salto = 0; }
     if (batida > 0) batida = Math.max(0, batida - dt * 2.2);
     { const k = Math.round(Math.abs(vel) / BASEV * 120); $("vel").textContent = k; $("kmh").textContent = k; $("agulha").style.transform = "rotate(" + (-120 + Math.min(k, 270) / 270 * 240) + "deg)"; }
@@ -611,7 +641,7 @@
         if (!sp.vivo) continue;
         const d = SP[sp.tipo]; if (!d.item && !d.obst) continue;
         if (Math.abs(px - sp.off) > (0.3 + d.w / LARG) / 2) continue;
-        if (d.item) { sp.vivo = false; comb = Math.min(100, comb + 6); $("pts").textContent = ++pontos; som(587, 880, 0.25); reposicionar("estrela"); if (pontos % 5 === 0) reposicionar(pick(["cone", "barreira"])); }
+        if (d.item) { sp.vivo = false; comb = Math.min(100, comb + 6); $("pts").textContent = ++pontos; som(587, 880, 0.25); reposicionar("estrela"); }
         else if (!(salto > 0.08 && salto < 0.9)) { sp.vivo = false; tocar(choque); vel = 0; turbo = 0; bateu = true; resta -= 3; batida = 1; reposicionar(sp.tipo); }
       }
     }
