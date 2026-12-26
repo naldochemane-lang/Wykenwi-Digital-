@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { ligarTelaInteira } from './services/telaInteira.js';
 
 // Embebe um jogo HTML (em public/) dentro do LerBem.
 // Props iguais às dos outros jogos: onFim (sair), onXp (dar pontos), soundEnabled.
@@ -34,6 +35,7 @@ export default function ContaComigo({ onFim, onXp, soundEnabled = true, ficheiro
         ← Voltar
       </button>
       <iframe
+        onLoad={e => ligarTelaInteira(e.currentTarget)}
         key={src}
         title="Jogo"
         src={src}
