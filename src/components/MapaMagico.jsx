@@ -74,6 +74,8 @@ export default function MapaMagico({
   const [pulo, setPulo] = useState(0);
   const [menu, setMenu] = useState(false);
   const [pagina, setPagina] = useState(null); // 'loja' | 'brincar'
+  const [fundoPagina, setFundoPagina] = useState('#FFF7ED');
+  const [semVoltar, setSemVoltar] = useState(false);
   const [carteira, setCarteira] = useState(lerCarteira);
   // Actualiza ao fechar a Loja/Hora de brincar, ao voltar à app e quando um jogo grava estrelas.
   useEffect(() => {
@@ -170,9 +172,29 @@ export default function MapaMagico({
 
   // Loja e Hora de brincar abrem por cima do mapa, dentro da app.
   const PAGINAS = { loja: ['🛍️ Loja', 'loja.html'], brincar: ['⚽ Hora de brincar', 'brincar.html'] };
+  // A página ocupa o ecrã todo, com a cor do próprio jogo. O "← Voltar" do jogo faz o resto:
+  // se veio da Loja volta à Loja; se veio do mapa volta ao mapa.
   const aoCarregarPagina = e => {
-    ligarTelaInteira(e.currentTarget);
-    try { e.currentTarget.contentDocument.querySelectorAll('.btn-voltar').forEach(x => { x.style.display = 'none'; }); } catch (err) { /* sem acesso */ }
+    const f = e.currentTarget;
+    ligarTelaInteira(f);
+    try {
+      const d = f.contentDocument;
+      const cor = d.defaultView.getComputedStyle(d.body).backgroundColor;
+      if (cor && cor !== 'rgba(0, 0, 0, 0)') setFundoPagina(cor);
+      const eLoja = /loja\.html/.test(d.location.pathname);
+      const daLoja = /loja\.html/.test(d.referrer || '');
+      let achou = false;
+      d.querySelectorAll('a, button').forEach(x => {
+        if (!/voltar/i.test(x.textContent)) return;
+        achou = true;
+        x.addEventListener('click', ev => {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          if (!eLoja && daLoja) d.location.href = 'loja.html'; else setPagina(null);
+        }, true);
+      });
+      setSemVoltar(!achou);
+    } catch (err) { setSemVoltar(true); }
   };
 
   const cur = nos[sel];
@@ -278,13 +300,10 @@ export default function MapaMagico({
       <BotaoInstalar posicao="absolute" zIndex={11} />
 
       {pagina && (
-        <div className="mp-pagina" role="dialog" aria-label={PAGINAS[pagina][0]}>
-          <div className="mp-pagina-top">
-            <button type="button" onClick={() => setPagina(null)}>← Voltar ao mapa</button>
-            <b>{PAGINAS[pagina][0]}</b>
-          </div>
+        <div className="mp-pagina" role="dialog" aria-label={PAGINAS[pagina][0]} style={{ background: fundoPagina }}>
           <iframe key={pagina} title={PAGINAS[pagina][0]} src={`${import.meta.env.BASE_URL}${PAGINAS[pagina][1]}`}
             allow="autoplay" onLoad={aoCarregarPagina} />
+          {semVoltar && <button type="button" className="mp-fechar" aria-label="Voltar ao mapa" onClick={() => setPagina(null)}>✕</button>}
         </div>
       )}
 
