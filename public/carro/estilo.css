@@ -37,3 +37,31 @@ button.press{transform:translateY(4px);box-shadow:none}
 .barra em{width:100%;font-style:normal;font-size:11px;font-weight:900;background:#db2763;padding:3px 0}.barra em.meu{background:#16a34a}.barra span{font-size:11px;font-weight:800;text-transform:uppercase}
 #garagem #fechar{width:auto;max-width:none;margin:0 6px 8px;height:54px;font-size:22px;font-weight:900;background:#a3e635;color:#10210a}
 #garagem .tintas i{width:28px;height:28px;border-radius:50%;border:2px solid #CBD5E1}#garagem .tintas button.visto i{outline:3px solid #fff;outline-offset:2px}
+
+/* ---------- ecrã inteiro: comandos sem moldura, a flutuar sobre a pista ---------- */
+.rc{position:relative;max-width:none;padding:0;gap:0}
+.pista{border:0;border-radius:0}
+.painel,.meio{display:contents}
+/* topo: botões, placar, mapa à esquerda e velocímetro à direita */
+#voltar,#modo,#abrir{position:absolute;top:8px;z-index:25;height:38px;margin:0;padding:0 12px;font-size:13px;opacity:.92}
+#voltar{left:8px}#modo{left:50%;transform:translateX(-50%)}#abrir{right:8px}
+.placar{top:54px;left:8px;right:8px;background:#0F172A99}
+#mapa{left:10px;right:auto;top:100px;border-radius:50%;border:3px solid #111827}
+.meio>:not(.luzes){position:absolute;right:10px;top:100px;width:92px;z-index:15;pointer-events:none}
+.meio>:not(.luzes) svg{width:100%;height:auto}
+#dica{top:200px;left:50%;transform:translateX(-50%);max-width:90%;white-space:nowrap}
+/* em baixo: volante à esquerda, pedais à direita, buzina e salto por cima dos pedais */
+.lado{position:absolute;left:8px;bottom:18px;z-index:15;width:132px;min-height:132px}
+.pedais{position:absolute;right:10px;bottom:18px;z-index:15}
+.luzes{position:absolute;right:10px;bottom:150px;z-index:15;flex-direction:column}
+.luzes button{width:52px;height:52px;border:3px solid #111827}
+.painel .pedal{box-shadow:0 4px 10px #0008}
+#dir,#esq{opacity:.85}
+/* ---------- pausa, câmara e combustível ---------- */
+#pausa,#camara{position:absolute;top:196px;left:10px;z-index:11;width:44px;height:44px;padding:0;border-radius:50%;background:#0F172Acc;color:#fff;border:2px solid #ffffff66;font-size:18px}#camara{left:60px}
+#fuel{position:absolute;right:10px;top:198px;width:92px;z-index:11;color:#fff;font-size:10px;font-weight:900;text-align:center;text-shadow:0 1px 3px #000;pointer-events:none}#fuel i{display:block;height:10px;background:#0F172A;border:2px solid #fff;border-radius:6px;overflow:hidden}#fuel b{display:block;height:100%;width:100%;background:#22C55E}
+#empausa{display:none;position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:12;background:#0F172Ae6;color:#fff;font-size:22px;padding:14px 22px;border-radius:18px;white-space:nowrap}
+#dica{top:250px}
+#pista #turbo{position:absolute;right:10px;bottom:268px;z-index:11;width:52px;height:52px;padding:0;margin:0;border-radius:50%;border:3px solid #111827;background:#DB2763;color:#fff;font-size:22px}
+#pista #turbo.fechado{background:#475569;font-size:15px}#pista #turbo:disabled{opacity:.45}
+#garagem .credito{font-size:9px;text-align:center;background:#1f2430;color:#cbd5e1;padding:2px}
