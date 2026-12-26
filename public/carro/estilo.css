@@ -85,3 +85,6 @@ button.press{transform:translateY(4px);box-shadow:none}
 /* garagem: topo transparente e sem riscas */
 #garagem .topo{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:3;background:transparent}
 #garagem .palco{background:radial-gradient(ellipse 62% 15% at 50% 72%,#8b909b 0 68%,#e5e7eb 70% 72%,#6b7280 74% 98%,transparent 100%),linear-gradient(#c9ccd3 0 60%,#565c68 60%,#353a46)}
+
+/* o carro assenta na plataforma (centro em 72% da altura do salão) */
+#garagem .palco .exposto{position:absolute;top:72%;left:50%;margin:0;transform:translate(-50%,-66%)}
