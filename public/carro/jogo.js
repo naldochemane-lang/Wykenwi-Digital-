@@ -268,7 +268,7 @@
 
   /* ---------- efeitos de movimento ---------- */
   /* posição dos escapes em cada foto: [x1, x2] em fracção da largura, y em fracção da altura */
-  const ESCAPES = { goblin: [-0.1, 0.1, -0.28], "": [-0.14, 0.14, -0.46], hatch: [-0.14, 0.14, -0.46], sedan: [-0.14, 0.14, -0.46], wagon: [-0.14, 0.14, -0.46], mini: [-0.14, 0.14, -0.46], suv: [-0.14, 0.14, -0.46], offroad: [-0.14, 0.14, -0.46], pickup: [-0.14, 0.14, -0.46], coupe: [-0.14, 0.14, -0.46], sport: [-0.14, 0.14, -0.46], vermelho: [-0.19, 0.19, -0.37], azul: [-0.23, 0.23, -0.39], roxo: [-0.2, 0.2, -0.37], branco: [-0.38, 0.38, -0.1] };
+  const ESCAPES = { goblin: [-0.14, 0.14, -0.4], "": [-0.14, 0.14, -0.46], hatch: [-0.14, 0.14, -0.46], sedan: [-0.14, 0.14, -0.46], wagon: [-0.14, 0.14, -0.46], mini: [-0.14, 0.14, -0.46], suv: [-0.14, 0.14, -0.46], offroad: [-0.14, 0.14, -0.46], pickup: [-0.14, 0.14, -0.46], coupe: [-0.14, 0.14, -0.46], sport: [-0.14, 0.14, -0.46], vermelho: [-0.19, 0.19, -0.37], azul: [-0.23, 0.23, -0.39], roxo: [-0.2, 0.2, -0.37], branco: [-0.38, 0.38, -0.1] };
   function riscos(W, H, vp) {                       // linhas de velocidade a fugir do horizonte
     if (vp < 0.25) return;
     g.save(); g.lineCap = "round"; g.lineWidth = Math.max(1, W * 0.005);
@@ -301,8 +301,6 @@
     g.restore();
   }
 
-  /* o carro fica logo acima dos comandos */
-  function chaoCarro(W, H) { const p = document.querySelector(".painel"); return Math.min(H * 0.9, H - (p.offsetHeight + 24) * (W / pista.clientWidth)); }
   function desenhar(dt) {
     const W = cv.width, H = cv.height, cy = H * 0.4;
     const base = segDe(pos), pBase = (pos % SEG) / SEG, segJ = segDe(pos + PLAYERZ), pJ = ((pos + PLAYERZ) % SEG) / SEG;
@@ -333,7 +331,7 @@
       if (s === segJ) {                                                                 // o carro fica no meio da cena
         const alt = Math.sin(salto * Math.PI) * W * 0.11, vib = (vel > 0 ? Math.sin(tempoAnim * 40) * (vel / MAXV) * W * 0.002 : 0);
         const inc = corpo * 0.05 * Math.min(1, vel / MAXV * 2) + (batida > 0 ? Math.sin(tempoAnim * 60) * 0.12 : 0);
-        riscos(W, H, Math.max(0, vel / MAXV)); carroTraseiro(W / 2, chaoCarro(W, H) + vib, W * 0.3, inc, alt, !!teclas.re); rasto(W / 2, chaoCarro(W, H) + vib, W * 0.3, alt, vel / MAXV);
+        riscos(W, H, Math.max(0, vel / MAXV)); carroTraseiro(W / 2, H * 0.9 + vib, W * 0.3, inc, alt, !!teclas.re); rasto(W / 2, H * 0.9 + vib, W * 0.3, alt, vel / MAXV);
       }
     }
     // faísca de batida
@@ -389,50 +387,77 @@
   const equipado = id => E.getComprados().includes("rc_" + id) && !rc.off[id];
   const pintar = () => { const c = CORES.find(c => c[0] === rc.cor && c[0] && E.getComprados().includes("rc_cor_" + c[0])); M3D.pintar(c ? [1, 3, 5].map(i => parseInt(c[2].slice(i, i + 2), 16) / 255) : null); };
   function medalha(id) { if (rc.med[id]) return ""; rc.med[id] = 1; guardar(); const m = MEDALHAS.find(m => m[0] === id); return "<br>Nova medalha: " + m[1] + " " + m[2]; }
+  /* ---------- garagem em salão de exposição ---------- */
+  let ver = null, painel = "", anguloMontra = Math.PI + 0.75;
   function mostrarGaragem() {
     jogando = false; motor.pause(); $("dica").style.opacity = 0;
     const saldo = E.getSaldoMT(), meus = E.getComprados(); pintar();
-    garagem.style.display = "flex";
-    garagem.innerHTML = "<h2 style='margin:4px;color:#1E293B'>🚗 Garagem · " + saldo + " MT</h2>";
-    const caixa = titulo => { const d = document.createElement("div"); d.className = "cartao"; d.innerHTML = "<div>" + titulo + "</div>"; garagem.appendChild(d); return d; };
-    const botao = (pai, texto, fazer, fora, estilo) => { const b = document.createElement("button"); b.innerHTML = texto; b.disabled = fora; b.onclick = fazer; b.style.cssText = estilo || "flex:none;background:#2563EB;color:#fff;padding:0 14px"; pai.appendChild(b); return b; };
-    const tintas = caixa("🎨 Cor do carro"); const fila = document.createElement("div"); fila.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;justify-content:center"; tintas.appendChild(fila);
-    CORES.forEach(([id, nome, hex, preco]) => {
-      const tem = !id || meus.includes("rc_cor_" + id);
-      botao(fila, (rc.cor === id ? "✅ " : "") + nome + (tem ? "" : "<br><small>" + preco + " MT</small>"), () => { if (!tem && !E.comprarItem("rc_cor_" + id, preco)) return; rc.cor = id; guardar(); som(523, 880, 0.3); mostrarGaragem(); },
-        !tem && saldo < preco, "min-width:88px;border:3px solid " + hex + ";background:#fff;color:#1E293B");
-    });
-    if (escolhido === "goblin") tintas.insertAdjacentHTML("beforeend", "<small>O V12 Goblin não muda de cor.</small>");
-    const mel = caixa("🔧 Melhorias");
-    EXTRAS.forEach(([id, nome, preco, desc]) => {
-      const tem = meus.includes("rc_" + id);
-      botao(mel, nome + " · " + (!tem ? preco + " MT" : rc.off[id] ? "Equipar" : "✅ Equipado") + "<br><small>" + desc + "</small>", () => {
-        if (!tem) { if (!E.comprarItem("rc_" + id, preco)) return; delete rc.off[id]; } else rc.off[id] = !rc.off[id];
-        guardar(); som(523, 880, 0.3); mostrarGaragem();
-      }, !tem && saldo < preco);
-    });
-    const med = caixa("🏅 Medalhas · " + Object.keys(rc.med).length + " de " + MEDALHAS.length);
-    med.insertAdjacentHTML("beforeend", MEDALHAS.map(([id, e, n]) => "<div style='opacity:" + (rc.med[id] ? 1 : 0.35) + "'>" + (rc.med[id] ? e : "🔒") + " " + n + "</div>").join(""));
-    CARROS.forEach(([id, nome, preco]) => {
-      const tem = meus.includes("carro_" + id), d = document.createElement("div");
-      d.className = "cartao";
-      d.innerHTML = '<img src="' + (id !== "goblin" && M3D.foto(id) || FOTO(id)) + '" alt="' + nome + '"><div>' + nome + " · ⚡ " + VMAX[id] + " km/h</div>" + (id === "goblin" ? "<small>Modelo 3D de ollitei (Sketchfab), CC BY 4.0</small>" : "");
-      const b = document.createElement("button");
-      b.textContent = !tem ? "Comprar · " + preco + " MT" : escolhido === id ? "✅ Na pista" : "Usar";
-      b.disabled = !tem && saldo < preco;
-      b.onclick = () => {
-        if (!tem && !E.comprarItem("carro_" + id, preco)) return;
+    if (garagem.style.display !== "flex") { ver = escolhido; painel = ""; }
+    garagem.style.display = "flex"; garagem.innerHTML = "";
+    const novo = (pai, tag, classe, html) => { const d = document.createElement(tag); if (classe) d.className = classe; if (html) d.innerHTML = html; pai.appendChild(d); return d; };
+    const botao = (pai, html, fazer, classe, fora, rotulo) => { const b = novo(pai, "button", classe, html); b.onclick = fazer; b.disabled = !!fora; if (rotulo) b.setAttribute("aria-label", rotulo); return b; };
+    const feito = () => { som(523, 880, 0.3); mostrarGaragem(); };
+    const jogar = () => { garagem.style.display = "none"; $("aviso").style.display = "flex"; };
+    const todos = [["compact", "Compacto", 0], ...CARROS];
+    let n = Math.max(0, todos.findIndex(c => c[0] === (ver || "compact")));
+    const [id, nome, preco] = todos[n], tem = !preco || meus.includes("carro_" + id);
+    const mudar = d => { ver = todos[(n + d + todos.length) % todos.length][0]; mostrarGaragem(); };
+
+    const topo = novo(garagem, "div", "topo");
+    botao(topo, "↩", jogar, "", false, "Voltar");
+    botao(topo, "🏅 " + Object.keys(rc.med).length + "/" + MEDALHAS.length, () => { painel = painel === "medalhas" ? "" : "medalhas"; mostrarGaragem(); }, "", false, "Medalhas");
+    novo(topo, "div", "saldo", "🪙 " + saldo + " MT");
+
+    const palco = novo(garagem, "div", "palco");
+    novo(palco, "div", "nome", "<b>" + nome + "</b><br>⚡ " + VMAX[id === "compact" ? "" : id] + " km/h" + (tem ? "" : " · " + preco + " MT"));
+    {
+      const tela = novo(palco, "canvas", "exposto"); tela.width = tela.height = 640;
+      const ctx = tela.getContext("2d");
+      const desenharCarro = () => { if (tela.isConnected && !M3D.expor(ctx, id, anguloMontra)) setTimeout(desenharCarro, 200); };
+      desenharCarro();
+      let x0 = null;                       // arrastar com o dedo roda o carro
+      tela.onpointerdown = e => { x0 = e.clientX; tela.setPointerCapture(e.pointerId); };
+      tela.onpointermove = e => { if (x0 === null) return; anguloMontra -= (e.clientX - x0) * 0.012; x0 = e.clientX; desenharCarro(); };
+      tela.onpointerup = tela.onpointercancel = () => { x0 = null; };
+      if (id === "goblin") novo(palco, "small", "", "Modelo 3D de ollitei (Sketchfab), CC BY 4.0");
+    }
+    botao(palco, "❮", () => mudar(-1), "seta esquerda", false, "Carro anterior");
+    botao(palco, "❯", () => mudar(1), "seta direita", false, "Carro seguinte");
+
+    if (painel === "medalhas") novo(garagem, "div", "gaveta", MEDALHAS.map(([m, e, t]) => "<div style='opacity:" + (rc.med[m] ? 1 : 0.4) + "'>" + (rc.med[m] ? e : "🔒") + " " + t + "</div>").join(""));
+    if (painel === "cor") {
+      const g_ = novo(garagem, "div", "gaveta tintas");
+      if (id === "goblin") novo(g_, "div", "", "O V12 Goblin não muda de cor.");
+      else for (const [cid, cnome, hex, pc] of CORES) {
+        const minha = !cid || meus.includes("rc_cor_" + cid);
+        botao(g_, "<i style='background:" + hex + "'></i>" + (minha ? "&nbsp;" : pc + " MT"), () => {
+          if (!minha && !E.comprarItem("rc_cor_" + cid, pc)) return;
+          rc.cor = cid; guardar(); feito();
+        }, rc.cor === cid ? "visto" : "", !minha && saldo < pc, cnome);
+      }
+    }
+
+    const barra = novo(garagem, "div", "barra");
+    botao(barra, "<em>CORES</em>🎨<span>Cor</span>", () => { painel = painel === "cor" ? "" : "cor"; mostrarGaragem(); }, painel === "cor" ? "visto" : "", false, "Cor");
+    for (const [x, rotulo, pc] of EXTRAS) {
+      const meu = meus.includes("rc_" + x), [icone, ...resto] = rotulo.split(" ");
+      botao(barra, "<em" + (meu ? " class='meu'" : "") + ">" + (!meu ? pc + " MT" : rc.off[x] ? "EQUIPAR" : "✅ ATIVO") + "</em>" + icone + "<span>" + resto[0] + "</span>", () => {
+        if (!meu) { if (!E.comprarItem("rc_" + x, pc)) return; delete rc.off[x]; } else rc.off[x] = !rc.off[x];
+        guardar(); feito();
+      }, "", !meu && saldo < pc, resto.join(" "));
+    }
+
+    const f = botao(garagem, tem ? "▶ JOGAR" : "COMPRAR · " + preco + " MT", () => {
+      if (!tem) {
+        if (!E.comprarItem("carro_" + id, preco)) return;
         if (E.getComprados().filter(x => x.indexOf("carro_") === 0).length >= 3) medalha("colec");
-        escolhido = id;
-        try { localStorage.setItem("rc-carro", id); } catch (e) {}
-        som(523, 880, 0.3); mostrarGaragem();
-      };
-      d.appendChild(b); garagem.appendChild(d);
-    });
-    const f = document.createElement("button");
-    f.id = "fechar"; f.textContent = "🏁 Ir para a pista";
-    f.onclick = () => { garagem.style.display = "none"; $("aviso").style.display = "flex"; };
-    garagem.appendChild(f);
+        feito(); return;
+      }
+      escolhido = id === "compact" ? "" : id;
+      try { localStorage.setItem("rc-carro", escolhido); } catch (e) {}
+      jogar();
+    }, "", !tem && saldo < preco);
+    f.id = "fechar";
   }
   $("abrir").onclick = mostrarGaragem;
 

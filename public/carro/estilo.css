@@ -21,10 +21,19 @@ body{background:#FFF4DE;font:800 15px system-ui,sans-serif;user-select:none;-web
 button{font:inherit;border:0;border-radius:16px;height:54px;touch-action:none;box-shadow:0 4px 0 #0006;cursor:pointer}
 button.press{transform:translateY(4px);box-shadow:none}
 #voltar{height:auto;padding:8px 14px;align-self:flex-start;background:#fff;border:2px solid #CBD5E1;color:#334155}
-/* pista no ecrã todo, sem cartões; os comandos ficam por cima */
-.rc{max-width:none;padding:0;gap:0}
-.rc>div:first-child{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:8px;right:8px;z-index:25}
-.pista{position:fixed;inset:0;border:0;border-radius:0}
-.placar{top:56px}#mapa,#dica{top:100px}
-.painel{position:fixed;left:0;right:0;bottom:12px;z-index:22;background:none;border-radius:0;padding:4px 8px}
-.painel svg circle{fill-opacity:.7}
+
+/* ---------- garagem em salão ---------- */
+#garagem{overflow:hidden;padding:0;gap:0;align-items:stretch;background:#3f4552;color:#fff}
+#garagem button{min-height:0;box-shadow:none}
+#garagem .topo{display:flex;gap:6px;padding:8px;background:#1f2430}.topo button{height:36px;padding:0 14px;background:#db2763;color:#fff;font-size:15px}.topo .saldo{margin-left:auto;align-self:center;background:#000a;border-radius:99px;padding:7px 14px;font-weight:800}
+#garagem .palco{flex:1;min-height:180px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse 62% 15% at 50% 72%,#8b909b 0 68%,#e5e7eb 70% 72%,#6b7280 74% 98%,transparent 100%),repeating-linear-gradient(115deg,transparent 0 46px,#ffffffb0 46px 52px) top/100% 22% no-repeat,linear-gradient(#4b5262 0 22%,#c9ccd3 22% 60%,#565c68 60%,#353a46)}
+.palco .nome{position:absolute;top:24%;left:0;right:0;text-align:center;color:#111827;pointer-events:none}.palco .nome b{font-size:22px}
+.palco .exposto{width:min(100%,56vh);aspect-ratio:1;object-fit:contain;touch-action:none;margin-top:8%}.palco small{position:absolute;bottom:4px;font-size:10px}
+#garagem .seta{position:absolute;top:50%;width:40px;height:64px;padding:0;background:#0008;color:#fff;font-size:26px;border-radius:10px}.seta.esquerda{left:6px}.seta.direita{right:6px}
+#garagem .gaveta{background:#1f2430;padding:8px;font-size:13px;text-align:center;max-height:30%;overflow:auto}
+#garagem .tintas{display:flex;justify-content:center;gap:4px}#garagem .tintas button{width:44px;padding:0;background:none;color:#fff;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px}
+#garagem .barra{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;background:#1f2430}
+#garagem .barra button{height:78px;padding:0 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#2f3646;color:#fff;font-size:22px;border-radius:8px;overflow:hidden}#garagem .barra button.visto{outline:2px solid #fff;outline-offset:-2px}
+.barra em{width:100%;font-style:normal;font-size:11px;font-weight:900;background:#db2763;padding:3px 0}.barra em.meu{background:#16a34a}.barra span{font-size:11px;font-weight:800;text-transform:uppercase}
+#garagem #fechar{width:auto;max-width:none;margin:0 6px 8px;height:54px;font-size:22px;font-weight:900;background:#a3e635;color:#10210a}
+#garagem .tintas i{width:28px;height:28px;border-radius:50%;border:2px solid #CBD5E1}#garagem .tintas button.visto i{outline:3px solid #fff;outline-offset:2px}
