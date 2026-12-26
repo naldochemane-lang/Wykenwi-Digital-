@@ -205,7 +205,7 @@
       pause() { ligado = false; v = 0; ajustar(); }   // baixa o volume; a fonte nunca é parada
     };
   })();
-  const arranque = new Audio(SOM_ARRANQUE), rugido = new Audio(SOM_TURBO), choque = new Audio(SOM_CHOQUE), buzinaCarro = new Audio(SOM_BUZINA), buzinaCamiao = new Audio(SOM_CAMIAO);
+  const arranque = new Audio(SOM_ARRANQUE), rugido = new Audio(SOM_TURBO), choque = new Audio(SOM_CHOQUE), partida = new Audio(SOM_PARTIDA), estouro = new Audio(SOM_EXPLOSAO), bomba = new Audio(SOM_BOMBA), vitoria = new Audio(SOM_VITORIA), aplausos = new Audio(SOM_APLAUSOS), buzinaCarro = new Audio(SOM_BUZINA), buzinaCamiao = new Audio(SOM_CAMIAO);
   const tocar = s => { s.currentTime = 0; s.play().catch(() => {}); };
   let ac;
   function som(f1, f2, dur, tipo = "triangle") {
@@ -389,7 +389,7 @@
       r.off = Math.max(-LIM, Math.min(LIM, r.off));
       r.choque = Math.max(0, r.choque - dt);
       if (!r.choque && Math.abs(dif) < SEG * 1.6 && Math.abs(px - r.off) < 0.3 && !(salto > 0.08 && salto < 0.9)) {
-        r.choque = 1.2; bateu = true; batida = 0.7; tocar(choque);
+        r.choque = 1.2; bateu = true; batida = 0.7; tocar(choque); explosao = { t: 0, lado: px < r.off ? 1 : -1 };
         if (dif > 0) { vel *= 0.55; turbo = 0; } else r.v *= 0.55;
         px = Math.max(-limJogador(), Math.min(limJogador(), px + (px < r.off ? -0.18 : 0.18)));
       }
@@ -427,6 +427,16 @@
     }
   }
 
+  /* explosão das batidas: lado -1 = esquerda do carro, 1 = direita, 0 = à frente */
+  let explosao = null;
+  function desenharExplosao(W, H, dt) {
+    const im = IMG.explosao; if (!explosao || !im || !im.naturalWidth) return;
+    explosao.t += dt;
+    const q = Math.floor(explosao.t * 40);             // 50 quadros em 1,25 s
+    if (q >= 50) { explosao = null; return; }
+    const s = W * 0.75, x = W / 2 + explosao.lado * W * 0.13 - s / 2, y = H * 0.8 - s * 0.9;
+    g.drawImage(im, (q % 10) * 100, Math.floor(q / 10) * 100, 100, 100, x, y, s, s);
+  }
   function desenhar(dt) {
     const W = cv.width, H = cv.height, cy = H * CAMARAS[camara].h;
     const base = segDe(pos), pBase = (pos % SEG) / SEG, segJ = segDe(pos + PLAYERZ), pJ = ((pos + PLAYERZ) % SEG) / SEG;
@@ -463,6 +473,7 @@
       }
     }
     desenharAtras(W, H);
+    desenharExplosao(W, H, dt);
     // faísca de batida
     if (batida > 0) { g.fillStyle = `rgba(255,60,60,${batida * 0.35})`; g.fillRect(0, 0, W, H); }
     // mapa
@@ -505,6 +516,7 @@
   const PISTA = {};
   for (const id in PISTA) carregar("pista_" + id, PISTA[id]);
   carregar("tras", MEDIA[5]);
+  carregar("explosao", IMG_EXPLOSAO);
   /* cada perfil guarda o que equipou e as suas medalhas */
   const PF = k => k + ":" + ((window.WkPerfil && window.WkPerfil.activo && window.WkPerfil.activo.id) || "");
   let rc = { cor: "", off: {}, med: {}, dia: "", seguidos: 0 };
@@ -592,9 +604,17 @@
   $("abrir").onclick = mostrarGaragem;
 
   /* ---------- jogo ---------- */
+  /* contagem da partida, ao ritmo dos bipes: 3, 2, 1, vai! */
+  let contagem = 0, marca = 0;
+  function contar() {
+    const agora = performance.now();            // relógio real, para não se atrasar dos bipes
+    contagem -= Math.min(0.5, (agora - marca) / 1000); marca = agora;
+    if (contagem > 0) { emPausa.textContent = Math.ceil(contagem); emPausa.style.display = "block"; }
+    else { tocar(arranque); aviso("🏁 VAI!"); }
+  }
   function comecar() {
-    aplicarCarro(escolhido); pintar(); povoar(); volta = 1; prepararRivais(); bateu = false; turbo = 0; recarga = 0; mostrarTurbo(); pos = 0; vel = 0; px = 0; volante = 0; corpo = 0; salto = 0; pontos = 0; comb = 100; mostrarComb(); pausar(false); batida = 0; ultimaSeg = 0;
-    $("pts").textContent = 0; $("aviso").style.display = "none"; jogando = true; volta = 1; mostrarCorrida(); motor.play(); tocar(arranque);
+    aplicarCarro(escolhido); pintar(); povoar(); volta = 1; prepararRivais(); bateu = false; turbo = 0; recarga = 0; explosao = null; mostrarTurbo(); pos = 0; vel = 0; px = 0; volante = 0; corpo = 0; salto = 0; pontos = 0; comb = 100; mostrarComb(); pausar(false); batida = 0; ultimaSeg = 0;
+    $("pts").textContent = 0; $("aviso").style.display = "none"; jogando = true; volta = 1; mostrarCorrida(); motor.play(); vitoria.pause(); aplausos.pause(); contagem = 3; marca = performance.now(); tocar(partida);
   }
   function acabar(terminou) {
     jogando = false; motor.pause();
@@ -603,6 +623,7 @@
     const ganhas = medalha("primeira") + (pontos >= 10 ? medalha("dez") : "") + (pontos >= 25 ? medalha("vinte") : "") + (!bateu && pontos >= 5 ? medalha("limpa") : "") + (rc.seguidos >= 3 ? medalha("dias") : "");
     const posicao = lugar(), cumpriu = terminou === true && MISSOES[missao].feita(posicao);
     const fimCorrida = (terminou === true ? "<br>🏁 Ficaste em " + posicao + ".º<br>" : "<br>⛽ Sem combustível: não terminaste.<br>") + (cumpriu ? "🎯 Missão cumprida!" : "🎯 Missão: " + MISSOES[missao].txt + ". Tenta outra vez!");
+    if (terminou === true) { tocar(aplausos); if (posicao === 1) tocar(vitoria); }   // fanfarra só para o 1.º lugar
     if (cumpriu) missao = (missao + 1) % MISSOES.length;
     const novo = pontos > recorde;
     if (novo) { recorde = pontos; $("rec").textContent = recorde; try { localStorage.setItem("rc-recorde", recorde); } catch (e) {} }
@@ -707,8 +728,9 @@
   const emPausa = extra("div", "empausa", "⏸ Em pausa"), nivel = $("pista").querySelector("#fuel b");
   bPausa.setAttribute("aria-label", "Pausa"); bCam.setAttribute("aria-label", "Câmara");
   function pausar(sim) {
+    if (typeof partida !== "undefined" && contagem > 0) { if (sim) partida.pause(); else { marca = performance.now(); partida.play().catch(() => {}); } }
     pausado = sim; bPausa.textContent = sim ? "▶" : "⏸"; emPausa.style.display = sim ? "block" : "none";
-    if (sim) { motor.pause(); arranque.pause(); rugido.pause(); choque.pause(); buzinaCarro.pause(); buzinaCamiao.pause(); }
+    if (sim) { motor.pause(); arranque.pause(); rugido.pause(); choque.pause(); estouro.pause(); bomba.pause(); buzinaCarro.pause(); buzinaCamiao.pause(); }
   }
   bPausa.onclick = () => { if (jogando) pausar(!pausado); };
   bCam.onclick = () => { camara = (camara + 1) % CAMARAS.length; try { localStorage.setItem("rc-camara", camara); } catch (e) {} };
@@ -756,9 +778,9 @@
         if (!sp.vivo) continue;
         const d = SP[sp.tipo]; if (!d.item && !d.obst) continue;
         if (Math.abs(px - sp.off) > (0.3 + d.w / LARG) / 2) continue;
-        if (sp.tipo === "gasolina") { if (sp.usado === volta) continue; sp.usado = volta; comb = Math.min(100, comb + 35); mostrarComb(); som(392, 784, 0.35); aviso("⛽ Abastecido!"); }   // fica no sítio para a volta seguinte
+        if (sp.tipo === "gasolina") { if (sp.usado === volta) continue; sp.usado = volta; comb = Math.min(100, comb + 35); mostrarComb(); tocar(bomba); aviso("⛽ Abastecido!"); }   // fica no sítio para a volta seguinte
         else if (d.item) { sp.vivo = false; $("pts").textContent = ++pontos; som(587, 880, 0.25); reposicionar("estrela"); }
-        else if (!(salto > 0.08 && salto < 0.9)) { sp.vivo = false; tocar(choque); vel = 0; turbo = 0; bateu = true; batida = 1; reposicionar(sp.tipo); }
+        else if (!(salto > 0.08 && salto < 0.9)) { sp.vivo = false; tocar(choque); explosao = { t: 0, lado: 0 }; vel = 0; turbo = 0; bateu = true; batida = 1; reposicionar(sp.tipo); }
       }
     }
     ultimaSeg = atual;
@@ -767,7 +789,8 @@
   function ciclo(agora) {
     const dt = Math.min(0.05, (agora - (antes || agora)) / 1000); antes = agora; if (!pausado) tempoAnim += dt;
     requestAnimationFrame(ciclo);
-    if (jogando && !pausado) logica(dt);
+    if (jogando && !pausado) { if (contagem > 0) contar(); else logica(dt); }
+    else if (!jogando && contagem > 0) { contagem = 0; partida.pause(); emPausa.style.display = "none"; }
     desenhar(pausado ? 0 : dt);
   }
   povoar(); requestAnimationFrame(ciclo);
