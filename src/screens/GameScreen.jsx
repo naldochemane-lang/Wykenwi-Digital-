@@ -51,7 +51,7 @@ function useMovel() {
 
 // Estrelas da Loja: os jogos com níveis próprios (jogo-*.html) já gravam as suas estrelas.
 // Todos os outros dão 1 estrela da Loja a cada ACERTOS_POR_ESTRELA acertos.
-const ESTRELAS_PROPRIAS = ['baloes', 'animais', 'frutos', 'sombras', 'mesa', 'musica', 'pontos', 'ze', 'corrida', 'letras'];
+const ESTRELAS_PROPRIAS = ['baloes', 'animais', 'frutos', 'sombras', 'mesa', 'musica', 'pontos', 'ze', 'corrida', 'letras', 'voo'];
 const ACERTOS_POR_ESTRELA = 5;
 function creditarAcerto(idPerfil) {
     try {
@@ -287,6 +287,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         memoria2: () => React.createElement(JogoMemoria_Older, Object.assign({}, props)),
         tabuada: () => React.createElement(ContaComigo, Object.assign({}, props, { ficheiro: 'numeros-tabuada.html' })),
         ze: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'ze' })),
+        voo: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'voo' })),
         corrida: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'corrida' })),
         frases: () => React.createElement(JogoFrases_Older, Object.assign({}, props)),
         quiz: () => React.createElement(JogoQuiz_Older, Object.assign({}, props)),
