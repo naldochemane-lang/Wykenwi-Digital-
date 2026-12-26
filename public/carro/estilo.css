@@ -61,7 +61,7 @@ button.press{transform:translateY(4px);box-shadow:none}
 #pausa,#camara{position:absolute;top:196px;left:10px;z-index:11;width:44px;height:44px;padding:0;border-radius:50%;background:#0F172Acc;color:#fff;border:2px solid #ffffff66;font-size:18px}#camara{left:60px}
 #fuel{position:absolute;right:10px;top:198px;width:92px;z-index:11;color:#fff;font-size:10px;font-weight:900;text-align:center;text-shadow:0 1px 3px #000;pointer-events:none}#fuel i{display:block;height:10px;background:#0F172A;border:2px solid #fff;border-radius:6px;overflow:hidden}#fuel b{display:block;height:100%;width:100%;background:#22C55E}
 #empausa{display:none;position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);z-index:12;background:#0F172Ae6;color:#fff;font-size:22px;padding:14px 22px;border-radius:18px;white-space:nowrap}
-#dica{top:250px}
+#dica{top:300px}
 #pista #turbo{position:absolute;right:10px;bottom:268px;z-index:11;width:52px;height:52px;padding:0;margin:0;border-radius:50%;border:3px solid #111827;background:#DB2763;color:#fff;font-size:22px}
 #pista #turbo.fechado{background:#475569;font-size:15px}#pista #turbo:disabled{opacity:.45}
 #garagem .credito{font-size:9px;text-align:center;background:#1f2430;color:#cbd5e1;padding:2px}

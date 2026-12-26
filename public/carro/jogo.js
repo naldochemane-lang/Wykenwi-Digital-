@@ -163,26 +163,43 @@
   let volante = 0, corpo = 0, pos = 0, vel = 0, px = 0, salto = 0, pontos = 0, resta = 60, ceuX = 0, batida = 0, ultimaSeg = 0, antes = 0, tempoAnim = 0;
   try { recorde = +localStorage.getItem("rc-recorde") || 0; } catch (e) {}
   $("rec").textContent = recorde;
-  /* motor com Web Audio: repete sem falhas e não pára enquanto a corrida dura */
+  /* motor com Web Audio: uma só fonte, sempre a rodar; a velocidade muda o tom e o volume */
   const motor = (() => {
-    let ctx, ganho, amostra, fonte = null, ligado = false, ritmo = 0.7;
+    let ctx, ganho, filtro, fonte = null, ligado = false, v = 0;   // v: 0 = parado, 1 = velocidade máxima
+    // funde o fim com o início da gravação, para não se ouvir a emenda
+    function semEmenda(b) {
+      const n = Math.floor(b.sampleRate * 0.12), novo = ctx.createBuffer(b.numberOfChannels, b.length - n, b.sampleRate);
+      for (let c = 0; c < b.numberOfChannels; c++) {
+        const d = b.getChannelData(c), o = novo.getChannelData(c);
+        o.set(d.subarray(0, o.length));
+        for (let i = 0; i < n; i++) { const t = i / n * Math.PI / 2; o[i] = d[i] * Math.sin(t) + d[o.length + i] * Math.cos(t); }
+      }
+      return novo;
+    }
+    // muda os valores suavemente, sem estalos
+    function ajustar() {
+      if (!fonte) return;
+      const t = ctx.currentTime;
+      fonte.playbackRate.setTargetAtTime(0.7 + v, t, 0.08);
+      filtro.frequency.setTargetAtTime(900 + v * 5000, t, 0.08);                 // mais rugido a alta velocidade
+      ganho.gain.setTargetAtTime(ligado ? 0.18 + Math.min(v, 1.3) * 0.55 : 0, t, ligado ? 0.1 : 0.04);
+    }
     function preparar() {
       if (ctx) return;
       ctx = new (window.AudioContext || window.webkitAudioContext)();
-      ganho = ctx.createGain(); ganho.gain.value = 0.45; ganho.connect(ctx.destination);
+      ganho = ctx.createGain(); ganho.gain.value = 0; ganho.connect(ctx.destination);
+      filtro = ctx.createBiquadFilter(); filtro.type = "lowpass"; filtro.connect(ganho);
       const bytes = Uint8Array.from(atob(MEDIA[0].split(",")[1]), c => c.charCodeAt(0));
-      ctx.decodeAudioData(bytes.buffer, b => { amostra = b; iniciar(); }, () => {});
-    }
-    function iniciar() {
-      if (!ligado || !amostra || fonte) return;
-      fonte = ctx.createBufferSource(); fonte.buffer = amostra; fonte.loop = true;
-      fonte.playbackRate.value = ritmo; fonte.connect(ganho); fonte.start();
+      ctx.decodeAudioData(bytes.buffer, b => {
+        fonte = ctx.createBufferSource(); fonte.buffer = semEmenda(b); fonte.loop = true;
+        fonte.connect(filtro); fonte.start(); ajustar();
+      }, () => {});
     }
     return {
       get paused() { return !ligado; },
-      set playbackRate(r) { ritmo = r; if (fonte) fonte.playbackRate.value = r; },
-      play() { try { ligado = true; preparar(); ctx.resume(); iniciar(); } catch (e) {} return Promise.resolve(); },
-      pause() { ligado = false; if (fonte) { fonte.stop(); fonte = null; } }
+      set playbackRate(r) { v = Math.max(0, r - 0.7); if (ctx && ligado && ctx.state !== "running") ctx.resume(); ajustar(); },
+      play() { try { ligado = true; preparar(); ctx.resume(); ajustar(); } catch (e) {} return Promise.resolve(); },
+      pause() { ligado = false; v = 0; ajustar(); }   // baixa o volume; a fonte nunca é parada
     };
   })();
   const arranque = new Audio(SOM_ARRANQUE), rugido = new Audio(SOM_TURBO), choque = new Audio(SOM_CHOQUE), buzinaCarro = new Audio(SOM_BUZINA), buzinaCamiao = new Audio(SOM_CAMIAO);
@@ -334,6 +351,77 @@
     g.restore();
   }
 
+  /* ---------- adversários e missão ---------- */
+  const LIM = 0.72;                      // adversários: o carro inteiro fica dentro das linhas amarelas
+  // o teu carro é desenhado maior e muda com a câmara, por isso o limite é calculado
+  const limJogador = () => 0.9 - 0.077 * CAMARAS[camara].zoom / (0.8 - CAMARAS[camara].h);
+  const MISSOES = [
+    { txt: "Termina em 1.º lugar", feita: l => l === 1 },
+    { txt: "Apanha 10 ⭐ e fica no pódio", feita: l => l <= 3 && pontos >= 10 },
+    { txt: "Fica em 1.º ou 2.º sem bater", feita: l => l <= 2 && !bateu }];
+  let rivais = [], percorrido = 0, missao = 0, placaCorrida = null;
+  const lugar = () => 1 + rivais.filter(r => r.d > percorrido).length;
+  function prepararRivais() {
+    const ids = CARROS.map(c => c[0]).filter(id => id !== escolhido).sort(() => Math.random() - 0.5).slice(0, 3);
+    rivais = ids.map((id, i) => ({ id, d: SEG * (5 + i * 5), faixa: [-0.55, 0.55, 0][i], off: [-0.55, 0.55, 0][i], ritmo: [0.74, 0.8, 0.86][i], v: 0, choque: 0 }));
+    percorrido = 0;
+    if (!placaCorrida) {
+      placaCorrida = document.createElement("div");
+      placaCorrida.style.cssText = "position:absolute;left:8px;top:248px;z-index:14;background:#0F172Acc;color:#fff;border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px;max-width:62%;pointer-events:none";
+      $("pista").appendChild(placaCorrida);
+    }
+    mostrarCorrida();
+  }
+  function mostrarCorrida() { placaCorrida.innerHTML = "🏁 " + lugar() + ".º de " + (rivais.length + 1) + "<br>🎯 " + MISSOES[missao].txt; }
+  function moverRivais(dt) {
+    percorrido += dt * vel;
+    for (const r of rivais) {
+      const dif = r.d - percorrido;                                      // + quer dizer à tua frente
+      const ajuda = dif > SEG * 45 ? 0.8 : dif < -SEG * 30 ? 1.15 : 1;   // ninguém foge para sempre
+      r.v += (MAXV * r.ritmo * ajuda - r.v) * Math.min(1, dt * 0.7);
+      r.d += r.v * dt;
+      r.d = Math.min(r.d, percorrido + SEG * 60);                        // nunca foge para fora da vista
+      r.off += (r.faixa + Math.sin(tempoAnim * 0.7 + r.ritmo * 20) * 0.12 - r.off) * Math.min(1, dt * 2);
+      r.off = Math.max(-LIM, Math.min(LIM, r.off));
+      r.choque = Math.max(0, r.choque - dt);
+      if (!r.choque && Math.abs(dif) < SEG * 1.6 && Math.abs(px - r.off) < 0.3 && !(salto > 0.08 && salto < 0.9)) {
+        r.choque = 1.2; bateu = true; batida = 0.7; tocar(choque);
+        if (dif > 0) { vel *= 0.55; turbo = 0; } else r.v *= 0.55;
+        px = Math.max(-limJogador(), Math.min(limJogador(), px + (px < r.off ? -0.18 : 0.18)));
+      }
+    }
+    mostrarCorrida();
+  }
+  // desenha os adversários que estão neste troço da estrada
+  function desenharRivais(W, s) {
+    for (const r of rivais) {
+      const z = pos + PLAYERZ + (r.d - percorrido), dist = z - pos;
+      if (dist < PLAYERZ * 0.55 || dist > VER * SEG * 0.8) continue;
+      if (segDe(z % tamanho) !== s) continue;
+      const k = ((z % SEG) + SEG) % SEG / SEG, a = s.p1.screen, b = s.p2.screen;
+      const meia = interp(a.w, b.w, k), x = interp(a.x, b.x, k) + r.off * meia, y = Math.min(interp(a.y, b.y, k), s.clip), larg = Math.max(meia * 0.34, W * 0.05);   // tamanho mínimo: vê-se sempre ao longe
+      if (M3D.desenhar(g, r.id, x, y, larg * 1.15, 0, 0, r.v / MAXV, tempoAnim, 0)) continue;
+      const foto = IMG["hd_" + r.id] || IMG["pista_" + r.id];
+      if (foto && foto.naturalWidth) { const fh = larg * foto.naturalHeight / foto.naturalWidth; g.drawImage(foto, x - larg / 2, y - fh * 0.92, larg, fh); }
+    }
+  }
+
+  // quem ficou para trás aparece em baixo, com a distância
+  function desenharAtras(W, H) {
+    for (const r of rivais) {
+      const dif = r.d - percorrido;
+      if (dif >= -PLAYERZ * 0.45) continue;                              // ainda se vê na estrada
+      const x = W * (0.54 + r.off * 0.19), y = H * 0.93, larg = W * 0.1;
+      if (!M3D.desenhar(g, r.id, x, y, larg * 1.15, 0, 0, r.v / MAXV, tempoAnim, 0)) {
+        g.fillStyle = "#F97316"; g.fillRect(x - larg / 2, y - larg * 0.6, larg, larg * 0.6);
+      }
+      g.save(); g.font = `800 ${W * 0.03}px system-ui,sans-serif`; g.textAlign = "center"; g.textBaseline = "top";
+      g.lineWidth = W * 0.008; g.strokeStyle = "#000"; g.fillStyle = "#FDE047";
+      const t = "▼ " + Math.max(1, Math.round(-dif / SEG)) + " m";
+      g.strokeText(t, x, y + H * 0.008); g.fillText(t, x, y + H * 0.008); g.restore();
+    }
+  }
+
   function desenhar(dt) {
     const W = cv.width, H = cv.height, cy = H * CAMARAS[camara].h;
     const base = segDe(pos), pBase = (pos % SEG) / SEG, segJ = segDe(pos + PLAYERZ), pJ = ((pos + PLAYERZ) % SEG) / SEG;
@@ -362,12 +450,14 @@
         const e = s.p1.screen.scale, sx = s.p1.screen.x + (e * sp.off * LARG * W / 2);
         desenharSprite(W, sp, e, sx, s.p1.screen.y, s.clip, tempoAnim);
       }
+      desenharRivais(W, s);
       if (s === segJ) {                                                                 // o carro fica no meio da cena
         const alt = Math.sin(salto * Math.PI) * W * 0.11, vib = (vel > 0 ? Math.sin(tempoAnim * 40) * (vel / MAXV) * W * 0.002 : 0);
         const inc = corpo * 0.05 * Math.min(1, vel / MAXV * 2) + (batida > 0 ? Math.sin(tempoAnim * 60) * 0.12 : 0);
         riscos(W, H, Math.max(0, vel / MAXV)); carroTraseiro(W / 2, H * 0.8 + vib, W * 0.3 * CAMARAS[camara].zoom, inc, alt, !!teclas.re); rasto(W / 2, H * 0.8 + vib, W * 0.3 * CAMARAS[camara].zoom, alt, vel / MAXV);
       }
     }
+    desenharAtras(W, H);
     // faísca de batida
     if (batida > 0) { g.fillStyle = `rgba(255,60,60,${batida * 0.35})`; g.fillRect(0, 0, W, H); }
     // mapa
@@ -498,7 +588,7 @@
 
   /* ---------- jogo ---------- */
   function comecar() {
-    aplicarCarro(escolhido); pintar(); povoar(); bateu = false; turbo = 0; recarga = 0; mostrarTurbo(); pos = 0; vel = 0; px = 0; volante = 0; corpo = 0; salto = 0; pontos = 0; resta = 60; comb = 100; mostrarComb(); pausar(false); batida = 0; ultimaSeg = 0;
+    aplicarCarro(escolhido); pintar(); povoar(); prepararRivais(); bateu = false; turbo = 0; recarga = 0; mostrarTurbo(); pos = 0; vel = 0; px = 0; volante = 0; corpo = 0; salto = 0; pontos = 0; resta = 60; comb = 100; mostrarComb(); pausar(false); batida = 0; ultimaSeg = 0;
     $("pts").textContent = 0; $("aviso").style.display = "none"; jogando = true; volta = 1; motor.play(); tocar(arranque);
   }
   function acabar() {
@@ -506,9 +596,12 @@
     const hoje = new Date().toDateString(), ontem = new Date(Date.now() - 864e5).toDateString();
     if (rc.dia !== hoje) { rc.seguidos = rc.dia === ontem ? rc.seguidos + 1 : 1; rc.dia = hoje; guardar(); }
     const ganhas = medalha("primeira") + (pontos >= 10 ? medalha("dez") : "") + (pontos >= 25 ? medalha("vinte") : "") + (!bateu && pontos >= 5 ? medalha("limpa") : "") + (rc.seguidos >= 3 ? medalha("dias") : "");
+    const posicao = lugar(), cumpriu = MISSOES[missao].feita(posicao);
+    const fimCorrida = "<br>🏁 Ficaste em " + posicao + ".º<br>" + (cumpriu ? "🎯 Missão cumprida!" : "🎯 Missão: " + MISSOES[missao].txt + ". Tenta outra vez!");
+    if (cumpriu) missao = (missao + 1) % MISSOES.length;
     const novo = pontos > recorde;
     if (novo) { recorde = pontos; $("rec").textContent = recorde; try { localStorage.setItem("rc-recorde", recorde); } catch (e) {} }
-    $("texto").innerHTML = (novo ? "🏆 Novo recorde!" : "🏁 Muito bem!") + "<br>Apanhaste " + pontos + " ⭐" + ganhas;
+    $("texto").innerHTML = (novo ? "🏆 Novo recorde!" : "🏁 Muito bem!") + "<br>Apanhaste " + pontos + " ⭐" + fimCorrida + ganhas;
     $("comecar").textContent = "↻ Jogar outra vez"; $("aviso").style.display = "flex"; $("dica").style.opacity = 0;
   }
   function ligar(id) {
@@ -625,7 +718,7 @@
     else { const f = -DESAC * dt; vel = vel > 0 ? Math.max(0, vel - f) : Math.min(0, vel + f); }   // o atrito só trava: nunca muda o sentido
     if ((px < -1 || px > 1) && vel > FORALIM) vel += FORA * dt;
     if (turbo) vel += ACEL * 3 * dt;
-    px = Math.max(-1.55, Math.min(1.55, px)); vel = Math.max(RE, Math.min(turbo ? MAXV * 1.3 : Math.max(MAXV, vel - ACEL * dt), vel));
+    px = Math.max(-limJogador(), Math.min(limJogador(), px)); moverRivais(dt); vel = Math.max(RE, Math.min(turbo ? MAXV * 1.3 : Math.max(MAXV, vel - ACEL * dt), vel));
     if (Math.abs(vel) < 40 && !teclas.gas && !teclas.re) vel = 0;
     motor.playbackRate = 0.7 + Math.abs(vel / MAXV); if (motor.paused) motor.play();   // ao ralenti quando parado
     if (salto) { salto += dt / 0.85; if (salto >= 1) salto = 0; }
