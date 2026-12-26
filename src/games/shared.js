@@ -181,7 +181,7 @@ export const FAIXAS = {
         tag: 'Fácil',
     },
     older: {
-        id: 'older', label: '7–8 anos', emoji: '🚀', nome: 'Exploradores',
+        id: 'older', label: '7–9 anos', emoji: '🚀', nome: 'Exploradores',
         cor: '#6366F1', sombra: '#3730A3', light: '#EEF2FF',
         desc: 'Palavras, frases, cálculo e calendário',
         mascote: '🦅', mascoteNome: 'Águia',
@@ -336,7 +336,7 @@ export function Resultado({ pontos, total, xpGanho, cor, sombra, faixa, onRepeti
 }
 
 /* ====================================================================
-   NÍVEIS (7–8 anos): 3 níveis × 5 perguntas. Passa com 3 certas.
+   NÍVEIS (7–9 anos): 3 níveis × 5 perguntas. Passa com 3 certas.
    ==================================================================== */
 export const NIVEIS_OLDER = [
     { id: 1, label: 'Nível 1', nome: 'Fácil', emoji: '🌱' },
