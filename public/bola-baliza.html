@@ -41,7 +41,12 @@ function bola(a,info,placar){info("Arrasta para apontar e larga para chutar!");
  /* confetti de golo */
  let conf=[],ct0=0;
  function confete(){for(let i=0;i<70;i++)conf.push({x:W/2+R(-gw*.3,gw*.3),y:gy+gh*.5,vx:R(-170,170),vy:R(-340,-90),c:"hsl("+R(0,360)+",90%,60%)",t:0})}
- function campo(){g.drawImage(fundo,0,0,W,H);
+ let golo=-9;
+ function publico(){const festa=t-golo<1.8,n=11,p=gw*.86/n,r=p*.24;g.save();g.globalAlpha=.85;
+  for(let i=0;i<n;i++){const x=gx+gw*.07+p*(i+.5),salto=Math.abs(Math.sin(t*(festa?10:2)+i*1.7))*(festa?r*1.8:r*.35),y=chao-gh*.2-salto-(i%2)*r,cor="hsl("+i*67%360+",75%,55%)";
+   linha([[x,y+r*1.6],[x,y+r*3]],cor,r*1.9);const br=festa?-r*.6:r*2.4;linha([[x-r*1.5,y+br],[x-r*.7,y+r*1.6],[x+r*.7,y+r*1.6],[x+r*1.5,y+br]],cor,r*.5);circ(x,y,r,["#8D5524","#5C3317","#C68642"][i%3])}
+  g.restore()}
+ function campo(){const a=Math.max(0,.6-(t-golo)),dx=Math.sin(t*60)*a*9;g.drawImage(fundo,dx,0,W,H);publico();
   const dtc=ct0?Math.min(t-ct0,.05):0;ct0=t;
   conf=conf.filter(p=>p.t<1.7);conf.forEach(p=>{p.t+=dtc;p.vy+=520*dtc;p.x+=p.vx*dtc;p.y+=p.vy*dtc;ret(p.x,p.y,5,8,p.c)})}
  /* 4 poses de defesa, conforme o lado e a altura do chute; dura o salto e um instante com a bola */
@@ -82,10 +87,12 @@ function bola(a,info,placar){info("Arrasta para apontar e larga para chutar!");
   if(tiro){tiro.t+=dt;const k=Math.min(tiro.t/.6,1);const kg=Math.min(tiro.t/.28,1);kx=tiro.de+(tiro.palpite-tiro.de)*kg;ang=Math.max(-1.3,Math.min(1.3,(tiro.palpite-tiro.de)/(gw*.3)))*kg;
    if(tiro.y<gy+gh*.4)ky-=gh*.2*kg;bx=p0[0]+(tiro.x-p0[0])*k;by=p0[1]+(tiro.y-p0[1])*k-Math.sin(k*3.14)*30;r=rb*(1-.41*k);
    if(k==1&&!tiro.fim){tiro.fim=true;const apanha=tiro.dentro&&Math.abs(tiro.x-kx)<gh0*.48&&tiro.y>ky-gh0*.48;
-    if(apanha){placar.def++;tiro.apanhou=true;msg="DEFENDEU! 🧤";som(220,.3,"sawtooth",90)}else if(tiro.dentro){placar.golos++;msg="GOLOOO! 🎉";adeptos(1.6);confete();[523,659,784].forEach((n,i)=>setTimeout(()=>som(n,.25),i*110))}else{placar.fora++;msg="Para fora! 😅";som(150,.4,"sine",70)}}
+    if(apanha){placar.def++;tiro.apanhou=true;msg="DEFENDEU! 🧤";som(220,.3,"sawtooth",90)}else if(tiro.dentro){placar.golos++;golo=t;msg="GOLOOO! 🎉";adeptos(1.6);confete();[523,659,784].forEach((n,i)=>setTimeout(()=>som(n,.25),i*110))}else{placar.fora++;msg="Para fora! 😅";som(150,.4,"sine",70)}}
    if(tiro.apanhou){const P=MENINO[LOJA.guarda]&&pose();bx=P?Math.max(gx+rb,Math.min(gx+gw-rb,Math.max(gx+gh*.36,Math.min(gx+gw-gh*.36,kx))+P.bx*gh)):kx;by=ky+(P?P.dy+P.by*gh:0)}if(tiro.t>1.8){tiro=null;msg=""}}
   else kx=W/2+Math.sin(t*3.4)*gw*.26;
-  guarda(kx,ky,ang);if(mira)seta(mira[0],mira[1],1);else if(tiro&&!tiro.fim)seta(tiro.x,tiro.y,.5);sombra(bx,tiro?p0[1]+rb+(chao+4-p0[1]-rb)*Math.min(tiro.t/.6,1):p0[1]+rb,r*.9);g.save();g.translate(bx,by);g.rotate(tiro?tiro.t*9:0);g.drawImage(FIG.bola,-r,-r,r*2,r*2);g.restore();
+  const od=t-golo;if(od<.7&&tiro){g.strokeStyle="rgba(255,255,255,"+(1-od/.7)+")";g.lineWidth=4;[1,2,3].forEach(i=>{g.beginPath();g.arc(tiro.x,tiro.y,od*i*70,0,7);g.stroke()})}
+  if(!tiro&&!mira)by-=Math.abs(Math.sin(t*3))*9;
+  guarda(kx,ky,ang);if(mira)seta(mira[0],mira[1],1);else if(tiro&&!tiro.fim)seta(tiro.x,tiro.y,.5);sombra(bx,tiro?p0[1]+rb+(chao+4-p0[1]-rb)*Math.min(tiro.t/.6,1):p0[1]+rb,r*.9);g.save();g.translate(bx,by);g.rotate(tiro?tiro.t*9:Math.sin(t*3)*.25);g.drawImage(FIG.bola,-r,-r,r*2,r*2);g.restore();
   g.textAlign="center";g.font="900 16px system-ui";ret(W/2-130,H-32,260,26,"#000a");g.fillStyle="#fff";g.fillText("Golos "+placar.golos+"  ·  Defesas "+placar.def+"  ·  Fora "+placar.fora,W/2,H-14);
   if(msg){g.font="900 34px system-ui";g.lineWidth=6;g.strokeStyle="#000";g.strokeText(msg,W/2,chao+50);g.fillStyle="#FACC15";g.fillText(msg,W/2,chao+50)}
   raf=requestAnimationFrame(f)})(performance.now())}
