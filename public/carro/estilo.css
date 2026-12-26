@@ -65,3 +65,13 @@ button.press{transform:translateY(4px);box-shadow:none}
 #pista #turbo{position:absolute;right:10px;bottom:268px;z-index:11;width:52px;height:52px;padding:0;margin:0;border-radius:50%;border:3px solid #111827;background:#DB2763;color:#fff;font-size:22px}
 #pista #turbo.fechado{background:#475569;font-size:15px}#pista #turbo:disabled{opacity:.45}
 #garagem .credito{font-size:9px;text-align:center;background:#1f2430;color:#cbd5e1;padding:2px}
+
+/* ---------- topo compacto e transparente ---------- */
+#voltar,#modo,#abrir{top:6px;height:32px;font-size:12px;background:#0F172A55!important;color:#fff;border:1px solid #ffffff55;box-shadow:none;text-shadow:0 1px 3px #000}
+.placar{top:42px;background:transparent;padding:2px 6px;text-shadow:0 1px 4px #000,0 0 2px #000}
+#mapa{top:68px;left:8px;width:68px;height:68px;background:#0F172A44;border:1px solid #ffffff66}
+.meio>:not(.luzes){top:68px;right:8px;width:72px;opacity:.75}
+#fuel{top:142px;right:8px;width:72px;font-size:8px}
+#pausa,#camara{top:70px;left:84px;width:34px;height:34px;font-size:14px;background:#0F172A44;border-width:1px}#camara{left:122px}
+#corrida{left:6px!important;top:140px!important;background:transparent!important;padding:2px!important;font-size:12px!important;max-width:74%!important;text-shadow:0 1px 4px #000,0 0 2px #000}
+#dica{top:184px;background:#0F172A66}

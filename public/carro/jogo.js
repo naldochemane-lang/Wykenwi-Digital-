@@ -372,6 +372,7 @@
     percorrido = 0;
     if (!placaCorrida) {
       placaCorrida = document.createElement("div");
+      placaCorrida.id = "corrida";
       placaCorrida.style.cssText = "position:absolute;left:8px;top:248px;z-index:14;background:#0F172Acc;color:#fff;border-radius:12px;padding:6px 10px;font-weight:800;font-size:13px;max-width:62%;pointer-events:none";
       $("pista").appendChild(placaCorrida);
     }
