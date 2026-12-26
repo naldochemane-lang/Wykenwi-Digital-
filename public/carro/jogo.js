@@ -175,16 +175,6 @@
   /* motor com Web Audio: uma só fonte, sempre a rodar; a velocidade muda o tom e o volume */
   const motor = (() => {
     let ctx, ganho, filtro, fonte = null, ligado = false, v = 0;   // v: 0 = parado, 1 = velocidade máxima
-    // funde o fim com o início da gravação, para não se ouvir a emenda
-    function semEmenda(b) {
-      const n = Math.floor(b.sampleRate * 0.12), novo = ctx.createBuffer(b.numberOfChannels, b.length - n, b.sampleRate);
-      for (let c = 0; c < b.numberOfChannels; c++) {
-        const d = b.getChannelData(c), o = novo.getChannelData(c);
-        o.set(d.subarray(0, o.length));
-        for (let i = 0; i < n; i++) { const t = i / n * Math.PI / 2; o[i] = d[i] * Math.sin(t) + d[o.length + i] * Math.cos(t); }
-      }
-      return novo;
-    }
     // muda os valores suavemente, sem estalos
     function ajustar() {
       if (!fonte) return;
@@ -200,7 +190,7 @@
       filtro = ctx.createBiquadFilter(); filtro.type = "lowpass"; filtro.connect(ganho);
       const bytes = Uint8Array.from(atob(MEDIA[0].split(",")[1]), c => c.charCodeAt(0));
       ctx.decodeAudioData(bytes.buffer, b => {
-        fonte = ctx.createBufferSource(); fonte.buffer = semEmenda(b); fonte.loop = true;
+        fonte = ctx.createBufferSource(); fonte.buffer = b; fonte.loop = true;
         fonte.connect(filtro); fonte.start(); ajustar();
       }, () => {});
     }
@@ -540,7 +530,6 @@
   let ver = null, painel = "", anguloMontra = Math.PI + 0.75;
   const CREDITO = '<small style="color:#64748B">Público: “Background People add-on for Blender” (sketchfab.com/3d-models/background-people-add-on-for-blender-90c6afc1f0374bed98ecf404d9ce228c), de Jungle Jim, CC BY 4.0 (creativecommons.org/licenses/by/4.0). Convertido em imagens.</small>';
   function mostrarGaragem() {
-    setTimeout(() => garagem.insertAdjacentHTML("beforeend", CREDITO));
     jogando = false; motor.pause(); $("dica").style.opacity = 0;
     const saldo = E.getSaldoMT(), meus = E.getComprados(); pintar();
     if (garagem.style.display !== "flex") { ver = escolhido; painel = ""; }
@@ -556,9 +545,9 @@
 
     const topo = novo(garagem, "div", "topo");
     botao(topo, "↩", jogar, "", false, "Voltar");
+    botao(topo, "ℹ️", () => { painel = painel === "creditos" ? "" : "creditos"; mostrarGaragem(); }, "", false, "Créditos");
     botao(topo, "🏅 " + Object.keys(rc.med).length + "/" + MEDALHAS.length, () => { painel = painel === "medalhas" ? "" : "medalhas"; mostrarGaragem(); }, "", false, "Medalhas");
     novo(topo, "div", "saldo", "🪙 " + saldo + " MT");
-    novo(garagem, "small", "credito", "Cenário: Low Poly City-Pack de medmgames (Sketchfab), CC BY 4.0");
 
     const palco = novo(garagem, "div", "palco");
     novo(palco, "div", "nome", "<b>" + nome + "</b><br>⚡ " + VMAX[id === "compact" ? "" : id] + " km/h" + (tem ? "" : " · " + preco + " MT"));
@@ -567,6 +556,13 @@
       const ctx = tela.getContext("2d");
       const desenharCarro = () => { if (tela.isConnected && !M3D.expor(ctx, id, anguloMontra)) setTimeout(desenharCarro, 200); };
       desenharCarro();
+      let antesG = 0;                      // o carro gira sozinho na plataforma
+      const girar = agora => {
+        if (!tela.isConnected || garagem.style.display !== "flex") return;
+        if (x0 === null && antesG) { anguloMontra += Math.min(0.05, (agora - antesG) / 1000) * 0.7; M3D.expor(ctx, id, anguloMontra); }
+        antesG = agora; requestAnimationFrame(girar);
+      };
+      requestAnimationFrame(girar);
       let x0 = null;                       // arrastar com o dedo roda o carro
       tela.onpointerdown = e => { x0 = e.clientX; tela.setPointerCapture(e.pointerId); };
       tela.onpointermove = e => { if (x0 === null) return; anguloMontra -= (e.clientX - x0) * 0.012; x0 = e.clientX; desenharCarro(); };
@@ -576,6 +572,7 @@
     botao(palco, "❮", () => mudar(-1), "seta esquerda", false, "Carro anterior");
     botao(palco, "❯", () => mudar(1), "seta direita", false, "Carro seguinte");
 
+    if (painel === "creditos") novo(garagem, "div", "gaveta", "Cenário: Low Poly City-Pack de medmgames (Sketchfab), CC BY 4.0<br>" + CREDITO);
     if (painel === "medalhas") novo(garagem, "div", "gaveta", MEDALHAS.map(([m, e, t]) => "<div style='opacity:" + (rc.med[m] ? 1 : 0.4) + "'>" + (rc.med[m] ? e : "🔒") + " " + t + "</div>").join(""));
     if (painel === "cor") {
       const g_ = novo(garagem, "div", "gaveta tintas");
@@ -876,4 +873,17 @@
     desenhar(pausado ? 0 : dt);
   }
   povoar(); requestAnimationFrame(ciclo);
+})();
+
+/* Ecrã inteiro: ao primeiro toque esconde a barra do telemóvel; enquanto não der, fica escura em vez de laranja. */
+(function () {
+  try {
+    const meta = window.parent.document.querySelector('meta[name="theme-color"]');
+    if (meta) { const antes = meta.content; meta.content = "#0F172A"; window.addEventListener("pagehide", () => { meta.content = antes; }); }
+  } catch (e) { /* sem acesso à página de fora */ }
+  document.addEventListener("click", e => {
+    if (document.fullscreenElement || e.target.closest("#voltar")) return;
+    const pedir = document.documentElement.requestFullscreen;
+    if (pedir) pedir.call(document.documentElement, { navigationUI: "hide" }).catch(() => {});
+  }, true);
 })();
