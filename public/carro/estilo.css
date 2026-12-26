@@ -75,3 +75,9 @@ button.press{transform:translateY(4px);box-shadow:none}
 #pausa,#camara{top:70px;left:84px;width:34px;height:34px;font-size:14px;background:#0F172A44;border-width:1px}#camara{left:122px}
 #corrida{left:6px!important;top:140px!important;background:transparent!important;padding:2px!important;font-size:12px!important;max-width:74%!important;text-shadow:0 1px 4px #000,0 0 2px #000}
 #dica{top:184px;background:#0F172A66}
+/* ---------- recepção ---------- */
+#recepcao{display:none;position:fixed;inset:0;z-index:40;flex-direction:column;background:#0F172A;color:#fff}
+#recepcao canvas{flex:1;min-height:0;width:100%}
+#recepcao .quadro{flex:none;max-height:45%;overflow:auto;padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px;text-align:center;font-size:13px}
+#recepcao h2{margin:0 0 4px;font-size:24px;color:#FDE047}
+#recepcao button{flex:none;min-height:44px;border:0;border-radius:14px;font:900 16px system-ui,sans-serif;background:#A3E635;color:#10210A}#recepcao #ir-garagem{background:#38BDF8}
