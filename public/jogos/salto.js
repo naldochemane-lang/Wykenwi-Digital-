@@ -19,16 +19,18 @@
   let aberto = 1;
   try { aberto = Number(localStorage.getItem(CHAVE)) || 1; } catch (e) {}
 
-  let nivel = 1, lista = [], n = 0, pos = 0, certas = 0, errou = false, faixa = 1, ondas = [], correr = false, antes = 0, espera = 0, proxima = 0;
+  let nivel = 1, lista = [], n = 0, pos = 0, certas = 0, errou = false, carX = .5, alvo = .5, carY = 0, carW = 56, carH = 120, inclBase = null, incl = 0, dedo = false, ondas = [], correr = false, antes = 0, espera = 0, proxima = 0;
 
   // o carro escolhido por cada criança
+  let carro = null;
   const CARROS = window.CARROS_SALTO || [];
   let meuCarro = 'compact';
   try { meuCarro = localStorage.getItem(CHAVE + '-carro') || 'compact'; } catch (e) {}
   function usarCarro(id) {
     const c = CARROS.find(c => c[0] === id) || CARROS[0];
     if (!c) return;
-    meuCarro = c[0]; $('carro').src = c[2]; $('carro').alt = c[1];
+    meuCarro = c[0]; const img = $('carro').querySelector('img'); img.src = c[3]; img.alt = c[1];
+    carro = c; medir();
     try { localStorage.setItem(CHAVE + '-carro', meuCarro); } catch (e) {}
   }
   function garagem() {
@@ -47,8 +49,25 @@
     if (P.get('som') === '0') return;
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-PT'; u.rate = .8; speechSynthesis.speak(u); } catch (e) {}
   }
-  const altura = i => $('pista').clientHeight * (i + .5) / 3;
-  function irPara(i) { faixa = Math.max(0, Math.min(2, i)); $('carro').style.top = altura(faixa) + 'px'; }
+  const faixaX = i => $('pista').clientWidth * (i + .5) / 3;
+  function medir() {                                             // tamanho e lugar do carro
+    const W = $('pista').clientWidth, H = $('pista').clientHeight;
+    if (!carro || !W || !H) return;
+    carH = Math.min(128, H * .34); carW = carH / 2.1; carY = H - carH - 14;
+    const c = $('carro'); c.style.width = carW + 'px'; c.style.height = carH + 'px';
+    c.querySelectorAll('i').forEach((r, i) => { r.style.top = carro[4][i < 2 ? 0 : 1] * 100 + '%'; });
+    mover();
+  }
+  function mover(virar) {                                        // carX e alvo vão de 0 a 1 na estrada
+    const W = $('pista').clientWidth, min = (carW * .6 + 6) / W;
+    alvo = Math.max(min, Math.min(1 - min, alvo)); carX = Math.max(min, Math.min(1 - min, carX));
+    $('carro').style.transform = 'translate(' + (carX * W - carW / 2) + 'px,' + carY + 'px) rotate(' + (virar || 0) + 'deg)';
+  }
+  function inclinar(e) {                                         // inclinar o telefone também desvia
+    if (e.gamma == null) return;
+    if (inclBase === null) inclBase = e.gamma;
+    incl = e.gamma - inclBase;
+  }
   const limpar = () => { ondas.forEach(o => o.els.forEach(e => e.el.remove())); ondas = []; };
 
   function mostrarPalavra() {
@@ -65,13 +84,14 @@
   function lancarOnda() {                                        // a letra certa vem sempre numa das faixas
     const certa = lista[n][0][pos];
     const outras = baralhar([...ALFABETO].filter(l => l !== certa)).slice(0, 2);
-    const letras = baralhar([certa, ...outras]);
+    const letras = baralhar([certa, ...outras.slice(0, nivel === 1 ? 1 : 2), ...(nivel === 1 ? [''] : [])]);
     const els = letras.map((l, i) => {
       const el = document.createElement('div'); el.className = 'letra'; el.textContent = l;
-      el.style.top = altura(i) + 'px'; $('pista').appendChild(el);
-      return { el, l };
+      if (!l) el.hidden = true; else $('pista').appendChild(el);
+      return { el, l, x: faixaX(i) };
     });
-    ondas.push({ x: $('pista').clientWidth + 10, els, vista: false });
+    ondas.push({ y: -40, els, vista: false });
+    desenharOnda(ondas[ondas.length - 1]);
   }
   function apanhar(letra) {
     const t = lista[n][0];
@@ -97,23 +117,33 @@
       if (espera <= 0) { if (++n >= lista.length) fim(); else novaPalavra(); }
       return;
     }
-    const largura = $('pista').clientWidth, vel = largura * (.3 + nivel * .05);
+    const H = $('pista').clientHeight, vel = H * (.3 + nivel * .05);
+    const antigo = carX;
+    if (!dedo && Math.abs(incl) > 3) alvo += Math.max(-1, Math.min(1, incl / 20)) * 1.3 * dt;
+    carX += (alvo - carX) * Math.min(1, dt * 14);
+    mover(Math.max(-14, Math.min(14, (carX - antigo) / dt * 14)));
     proxima -= dt;
     if (proxima <= 0 && !ondas.some(o => !o.vista)) lancarOnda();
+    const x = carX * $('pista').clientWidth;
     for (const o of [...ondas]) {
-      o.x -= vel * dt;
-      o.els.forEach(e => { e.el.style.transform = 'translateX(' + o.x + 'px)'; });
-      if (!o.vista && o.x <= 100) {                              // chegou ao carro
-        o.vista = true; proxima = .35;
-        const e = o.els[faixa]; e.el.style.visibility = 'hidden';
-        apanhar(e.l);
+      o.y += vel * dt; desenharOnda(o);
+      if (!o.vista && o.y >= carY - 18) {                        // a letra chegou ao carro
+        const e = o.els.find(e => e.l && Math.abs(e.x - x) < carW * .5 + 14);
+        if (e) { o.vista = true; proxima = .5; e.el.style.visibility = 'hidden'; apanhar(e.l); }
+        else if (o.y > carY + carH) { o.vista = true; proxima = .2; }   // desviou-se
       }
-      if (o.x < -70 && ondas.includes(o)) { o.els.forEach(e => e.el.remove()); ondas.splice(ondas.indexOf(o), 1); }
+      if (o.y > H + 40 && ondas.includes(o)) { o.els.forEach(e => e.el.remove()); ondas.splice(ondas.indexOf(o), 1); }
     }
+  }
+  const desenharOnda = o => o.els.forEach(e => { e.el.style.transform = 'translate(' + e.x + 'px,' + o.y + 'px)'; });
+  function ritmo() {                                             // a estrada corre à mesma velocidade das letras
+    const vel = $('pista').clientHeight * (.3 + nivel * .05), s = document.body.style;
+    s.setProperty('--t-faixa', 72 / vel + 's'); s.setProperty('--t-berma', 60 / vel + 's'); s.setProperty('--t-arvores', 348 / vel + 's');
   }
   function comecar(k) {
     nivel = k; n = 0; certas = 0; lista = baralhar(NIVEIS[k - 1]).slice(0, PALAVRAS);
-    $('painel').hidden = true; irPara(1); novaPalavra();
+    $('painel').hidden = true; carX = alvo = .5; inclBase = null; incl = 0; novaPalavra(); medir(); ritmo();
+    try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (e) {}
     correr = true; document.body.classList.add('anda'); antes = performance.now(); requestAnimationFrame(ciclo);
   }
   function botao(texto, fazer, fechado) {
@@ -122,12 +152,12 @@
   function menu(titulo) {
     correr = false; document.body.classList.remove('anda'); limpar();
     $('painel').hidden = false; $('estado').textContent = '🏎️ Salto das Letras';
-    $('painel').innerHTML = '<div style="font-size:56px">🏎️</div><div>' + (titulo || 'Muda de faixa e apanha as letras por ordem!') + '</div>';
+    $('painel').innerHTML = '<div style="font-size:56px">🏎️</div><div>' + (titulo || 'Desvia o carro com o dedo ou inclinando o telefone e apanha as letras por ordem!') + '</div>';
     $('painel').insertAdjacentHTML('beforeend', '<div>Escolhe o teu carro:</div>');
     garagem();
     NIVEIS.forEach((_, i) => botao((i + 1 > aberto ? '🔒 ' : '') + 'Nível ' + (i + 1), () => comecar(i + 1), i + 1 > aberto));
     botao('Sair', () => { if (APP) enviar('wk-sair'); else location.href = './'; });
-    $('painel').insertAdjacentHTML('beforeend', '<small>Carros: Comrade1280 e ollitei (Sketchfab), · Cenário: medmgames, CC BY 4.0</small>');
+    $('painel').insertAdjacentHTML('beforeend', '<small>Carros: Comrade1280 e ollitei (Sketchfab) · Cenário: medmgames, CC BY 4.0</small>');
     $('painel').scrollTop = 0;
   }
   function fim() {
@@ -135,11 +165,14 @@
     if (passou && nivel === aberto && aberto < NIVEIS.length) { aberto++; try { localStorage.setItem(CHAVE, aberto); } catch (e) {} }
     menu((passou ? '🏆 Passaste!' : '💪 Quase! Tenta outra vez.') + '<br>' + certas + ' palavras sem erros em ' + lista.length);
   }
-  $('cima').onpointerdown = () => irPara(faixa - 1);
-  $('baixo').onpointerdown = () => irPara(faixa + 1);
-  $('pista').onpointerdown = e => { const r = $('pista').getBoundingClientRect(); irPara(Math.floor((e.clientY - r.top) / r.height * 3)); };
-  addEventListener('keydown', e => { if (e.key === 'ArrowUp') irPara(faixa - 1); if (e.key === 'ArrowDown') irPara(faixa + 1); });
-  addEventListener('resize', () => { irPara(faixa); ondas.forEach(o => o.els.forEach((x, i) => { x.el.style.top = altura(i) + 'px'; })); });
+  const seguir = e => { const r = $('pista').getBoundingClientRect(); alvo = (e.clientX - r.left) / r.width; };
+  $('jogo').onpointerdown = e => { dedo = true; $('jogo').setPointerCapture(e.pointerId); seguir(e); };
+  $('jogo').onpointermove = e => { if (dedo) seguir(e); };
+  $('jogo').onpointerup = $('jogo').onpointercancel = () => { dedo = false; };
+  addEventListener('deviceorientation', inclinar);
+  if (window.ResizeObserver) new ResizeObserver(() => medir()).observe($('pista'));
+  addEventListener('keydown', e => { if (e.key === 'ArrowLeft') alvo -= .33; if (e.key === 'ArrowRight') alvo += .33; });
+  addEventListener('resize', () => { medir(); ritmo(); ondas.forEach(o => { o.els.forEach((e, i) => { e.x = faixaX(i); }); desenharOnda(o); }); });
   $('ouvir').onclick = () => { if (correr) falar(lista[n][0]); };
   $('voltar').onclick = () => { if (correr) menu(); else if (APP) enviar('wk-sair'); else location.href = './'; };
   usarCarro(meuCarro);
