@@ -1,6 +1,6 @@
 /* PERFIS SEPARADOS: estrelas, MT, compras e níveis são de cada criança. */
 window.WkPerfil = window.WkPerfil || (function () {
-  const CHAVES = ["wykenwi_estrelas", "wykenwi_saldo_mt", "wykenwi_itens_comprados", "wykenwi_estrelas_contadas", "wk-niveis", "wk-dia", "bola-loja"];
+  const CHAVES = ["wykenwi_estrelas", "wykenwi_saldo_mt", "wykenwi_itens_comprados", "wykenwi_estrelas_contadas", "wk-niveis", "wk-dia", "bola-loja", "wk-carteira-ts", "wk-acertos-estrela"];
   const P = Storage.prototype, ler = P.getItem, por = P.setItem, tirar = P.removeItem;
   let perfis = [];
   try { perfis = JSON.parse(ler.call(localStorage, "lerbem_perfis_v2")) || []; } catch (e) {}
@@ -70,7 +70,8 @@ window.WykenwiEconomia = window.WykenwiEconomia || (function () {
   const ler = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const numero = k => parseInt(ler(k) || "0", 10) || 0;
   const setItemOriginal = Storage.prototype.setItem;
-  const gravar = (k, v) => { try { setItemOriginal.call(localStorage, k, v); } catch (e) {} };
+  const CARTEIRA = [KEY_ESTRELAS, KEY_SALDO_MT, KEY_COMPRADOS, KEY_CONTADAS];
+  const gravar = (k, v) => { try { setItemOriginal.call(localStorage, k, v); if (CARTEIRA.includes(k)) setItemOriginal.call(localStorage, "wk-carteira-ts", String(Date.now())); } catch (e) {} };
 
   const getEstrelas = () => numero(KEY_ESTRELAS);
   const getSaldoMT = () => numero(KEY_SALDO_MT);
