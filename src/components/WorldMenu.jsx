@@ -24,7 +24,7 @@ export function MenuMundo({ mundo, onJogo, onVoltar, estrelas, faixa }) {
         musica: { nome: 'Sequência musical', emoji: '🎵', desc: 'Ouve a sequência e repete-a', dica: 'Olha e ouve com atenção!' },
         pontos: { nome: 'Liga os pontos', emoji: '✨', desc: 'Liga os números e descobre o desenho', dica: 'Conta pela ordem certa!' },
         leitura: { nome: 'Leitura', emoji: '📖', desc: 'Completa as frases com a palavra certa', dica: 'Lê com atenção!' },
-        soletrar: { nome: 'Soletrar', emoji: '🔡', desc: 'Ordena as letras para formar a palavra', dica: 'Arrasta as letras na ordem certa!' },
+        soletrar: { nome: 'Soletrar', emoji: '🔡', desc: 'Apanha as letras para formar a palavra', dica: 'Muda de faixa e apanha as letras por ordem!' },
         matematica: { nome: 'O Jacaré Guloso', emoji: '🐊', desc: 'Escolhe o número maior — o jacaré quer comer!', dica: 'O jacaré come sempre o maior!' },
         calendario: { nome: 'Calendário', emoji: '📅', desc: 'Aprende os dias da semana e os meses', dica: 'Qual é o dia ou mês correcto?' },
         diferente: { nome: 'O Intruso', emoji: '🔍', desc: 'Encontra o elemento que não pertence ao grupo', dica: 'Um destes não é como os outros!' },
