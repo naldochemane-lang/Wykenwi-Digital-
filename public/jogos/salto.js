@@ -66,6 +66,7 @@
     carW = Math.min(W / 3 * .88, H * .3 / carro[4]); carH = carW * carro[4]; carY = H - carH - 14;
     const c = $('carro'); c.style.width = carW + 'px'; c.style.height = carH + 'px';
     mover();
+    ESTRADA.desenhar(0);
   }
   function mover(virar) {                                        // carX e alvo vão de 0 a 1 na estrada
     const W = $('pista').clientWidth, min = (carW * .6 + 6) / W;
@@ -135,20 +136,25 @@
     rodar = (rodar + dt * 16) % 4;                               // rodas a girar
     quadro(virar < -.25 ? 0 : virar > .25 ? 2 : 1);
     mover(Math.max(-4, Math.min(4, virar * 4)));
+    ESTRADA.desenhar(vel * dt);
     proxima -= dt;
     if (proxima <= 0 && !ondas.some(o => !o.vista)) lancarOnda();
     const x = carX * $('pista').clientWidth;
     for (const o of [...ondas]) {
       o.y += vel * dt; desenharOnda(o);
-      if (!o.vista && o.y >= carY - 18) {                        // a letra chegou ao carro
+      const ecra = ESTRADA.ponto(o.els[0].x, o.y).y;
+      if (!o.vista && ecra >= carY - 18) {                        // a letra chegou ao carro
         const e = o.els.find(e => e.l && Math.abs(e.x - x) < $('pista').clientWidth * .15);
         if (e) { o.vista = true; proxima = .5; e.el.style.visibility = 'hidden'; apanhar(e.l); }
-        else if (o.y > carY + carH) { o.vista = true; proxima = .2; }   // desviou-se
+        else if (ecra > carY + carH) { o.vista = true; proxima = .2; }   // desviou-se
       }
-      if (o.y > H + 40 && ondas.includes(o)) { o.els.forEach(e => e.el.remove()); ondas.splice(ondas.indexOf(o), 1); }
+      if (ecra > H + 40 && ondas.includes(o)) { o.els.forEach(e => e.el.remove()); ondas.splice(ondas.indexOf(o), 1); }
     }
   }
-  const desenharOnda = o => o.els.forEach(e => { e.el.style.transform = 'translate(' + e.x + 'px,' + o.y + 'px)'; });
+  const desenharOnda = o => o.els.forEach(e => {
+    const p = ESTRADA.ponto(e.x, o.y);
+    e.el.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) scale(' + p.s + ')';
+  });
   function ritmo() {                                             // a estrada corre à mesma velocidade das letras
     const vel = $('pista').clientHeight * (.3 + nivel * .05), s = document.body.style;
     s.setProperty('--t-faixa', 72 / vel + 's'); s.setProperty('--t-berma', 60 / vel + 's'); s.setProperty('--t-arvores', 348 / vel + 's');

@@ -14,3 +14,9 @@ body.anda .berma::before, body.anda .berma::after, body.anda #pista .risco { ani
 @keyframes descer-arvores { to { transform: translateY(348px); } }
 @keyframes descer-berma { to { transform: translateY(60px); } }
 @keyframes descer-faixa { to { transform: translateY(72px); } }
+
+/* vista em perspectiva: o cenário é desenhado num canvas (perspectiva.js) */
+#jogo { position: relative; }
+.berma { visibility: hidden; }
+#pista { z-index: 1; background: none; box-shadow: none; }
+#pista .risco { display: none; }
