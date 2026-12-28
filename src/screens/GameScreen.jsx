@@ -8,6 +8,7 @@ import { FAIXAS, Mascote, Som, mostrarToastNivel, Particulas, XpBurst, ComboBadg
 import { MUNDOS_YOUNG, MUNDOS_OLDER } from '../data/worlds.js';
 import MenuMundo from '../components/WorldMenu.jsx';
 import ParentsScreen from './ParentsScreen.jsx';
+import { enviarAgendado } from '../services/sincronizacao.js';
 import JogoABC_Young from '../games/young/ABCGame.jsx';
 import JogoVogais_Young from '../games/young/VowelsGame.jsx';
 import JogoNumeros_Young from '../games/young/NumbersGame.jsx';
@@ -60,9 +61,11 @@ function creditarAcerto(idPerfil) {
         if (c >= ACERTOS_POR_ESTRELA) {
             localStorage.setItem(k('wk-acertos-estrela'), '0');
             localStorage.setItem(k('wykenwi_estrelas'), String((Number(localStorage.getItem(k('wykenwi_estrelas'))) || 0) + 1));
+            localStorage.setItem(k('wk-carteira-ts'), String(Date.now()));
             return true;
         }
         localStorage.setItem(k('wk-acertos-estrela'), String(c));
+        localStorage.setItem(k('wk-carteira-ts'), String(Date.now()));
     } catch (e) { /* sem armazenamento */ }
     return false;
 }
@@ -126,6 +129,14 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
     const [showCombo, setShowCombo] = useState(false);
     const [parts, setParts] = useState(false);
     const [syncStatus, setSyncStatus] = useState('idle'); // 'idle' | 'sync' | 'ok' | 'erro'
+    // Enviar para a nuvem ao voltar ao mapa e quando a app passa para segundo plano.
+    useEffect(() => {
+        const aoSair = () => { if (document.visibilityState === 'hidden') enviarAgendado(perfilSelecionado, 0); };
+        document.addEventListener('visibilitychange', aoSair);
+        window.addEventListener('pagehide', aoSair);
+        return () => { document.removeEventListener('visibilitychange', aoSair); window.removeEventListener('pagehide', aoSair); };
+    }, [perfilSelecionado.id]);
+    useEffect(() => { if (tela === 'hub') enviarAgendado(perfilSelecionado, 1500); }, [tela]);
     // ── Guardar sempre que XP ou mundos mudam ────────────────
     // Guardar por perfil individual
     const saveData = (overrides = {}) => {
@@ -133,6 +144,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         persistProgress(dados);
         // 🔥 Firebase sync automático (silencioso)
         if (typeof FB !== 'undefined') FB.salvar(perfilSelecionado.id, dados).catch(() => {});
+        enviarAgendado(perfilSelecionado); // código do perfil: leva o progresso para outros aparelhos
     };
     // ── Sincronização manual ─────────────────────────────────
     const sincronizar = async () => {

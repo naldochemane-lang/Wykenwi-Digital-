@@ -5,11 +5,15 @@ import { FAIXAS, rand } from '../games/shared.js';
 import { FB } from '../services/firebase.js';
 import { loadProfiles, saveProfiles } from '../services/storage.js';
 import { hashPin } from '../services/profiles.js';
+import { prepararPerfil, entrarComCodigo } from '../services/sincronizacao.js';
 
 const { useState } = React;
 
-function Cadastro({ onEntrar, onVoltar, onEncontrar, onSelect }) {
+function Cadastro({ onEntrar, onVoltar, onEncontrar, onSelect, onCodigo }) {
     const [passo, setPasso] = useState(1); // 1=nome+idade  2=avatar  3=PIN
+    const [verCodigo, setVerCodigo] = useState(false);
+    const [codigo, setCodigo] = useState('');
+    const [msgCodigo, setMsgCodigo] = useState('');
     const [nome, setNome] = useState('');
     const [faixaSel, setFaixaSel] = useState(''); // 'young' | 'older'
     const [avatar, setAvatar] = useState(0);
@@ -26,6 +30,11 @@ function Cadastro({ onEntrar, onVoltar, onEncontrar, onSelect }) {
     const avataresOlder = ['🦅', '🦁', '🐺', '🦋', '🦊', '🐬', '🦉', '🐉'];
     const avatares = faixaAuto === 'young' ? avataresYoung : avataresOlder;
     /* Validar passo 1 */
+    const usarCodigo = async () => {
+        setMsgCodigo('A procurar…');
+        const r = await onCodigo(codigo);
+        if (!r.ok) setMsgCodigo(r.erro);
+    };
     const avancar = () => {
         if (!nome.trim()) {
             setErroIdade('Escreve o teu nome!');
@@ -130,6 +139,20 @@ function Cadastro({ onEntrar, onVoltar, onEncontrar, onSelect }) {
                 style: { width: '100%', maxWidth: 300, minHeight: 58, border: 0, borderRadius: 20, background: '#fff', color: '#C2410C',
                     fontFamily: "'Baloo 2',cursive", fontWeight: 800, fontSize: 24, boxShadow: '0 5px 0 rgba(0,0,0,.25)',
                     opacity: (!nome.trim() || !faixaSel) ? .5 : 1, cursor: (!nome.trim() || !faixaSel) ? 'not-allowed' : 'pointer' } }, "Entrar \u25B6"),
+            verCodigo
+                ? React.createElement("div", { style: { width: '100%', maxWidth: 300, display: 'flex', flexDirection: 'column', gap: 8 } },
+                    React.createElement("input", { value: codigo, maxLength: 20, autoCapitalize: 'characters', autoComplete: 'off', placeholder: 'Ex.: KENNY', 'aria-label': 'Código do perfil',
+                        onChange: e => { setCodigo(e.target.value.toUpperCase()); setMsgCodigo(''); },
+                        onKeyDown: e => e.key === 'Enter' && usarCodigo(),
+                        style: { border: 0, borderRadius: 16, padding: 12, fontFamily: 'Nunito,sans-serif', fontWeight: 800, fontSize: 20, textAlign: 'center', letterSpacing: 2,
+                            color: '#1C1917', background: '#fff', outline: 'none', boxShadow: '0 4px 0 rgba(0,0,0,.2)' } }),
+                    React.createElement("button", { type: 'button', onClick: usarCodigo, disabled: !codigo.trim(),
+                        style: { minHeight: 50, border: 0, borderRadius: 16, background: '#FBBF24', color: '#78350F', fontFamily: "'Baloo 2',cursive", fontWeight: 800, fontSize: 18,
+                            boxShadow: '0 4px 0 rgba(0,0,0,.25)', opacity: codigo.trim() ? 1 : .5, cursor: codigo.trim() ? 'pointer' : 'not-allowed' } }, "Buscar o meu perfil"),
+                    msgCodigo && React.createElement("div", { style: { color: '#FEF3C7', fontFamily: 'Nunito,sans-serif', fontWeight: 800, fontSize: 14 } }, msgCodigo))
+                : React.createElement("button", { type: 'button', onClick: () => setVerCodigo(true),
+                    style: { background: 'rgba(255,255,255,.22)', border: '2px solid rgba(255,255,255,.6)', borderRadius: 14, color: '#fff', fontFamily: 'Nunito,sans-serif',
+                        fontWeight: 800, fontSize: 15, padding: '8px 16px', cursor: 'pointer' } }, "\uD83D\uDD11 Já tenho um código"),
             onVoltar && React.createElement("button", { type: 'button', onClick: onVoltar, style: { background: 'none', border: 'none', color: 'rgba(255,255,255,.85)',
                     fontFamily: 'Nunito,sans-serif', fontWeight: 800, fontSize: 15, cursor: 'pointer', padding: 6 } }, "\u2190 Voltar"))),
         passo === 2 && (React.createElement("div", { style: { width: '100%', maxWidth: 320, position: 'relative', zIndex: 1 } },
@@ -221,6 +244,13 @@ const normalizar = t => String(t || '').trim().toLowerCase().normalize('NFD').re
 // A app abre directamente no ecrã de nome + idade (sem lista de perfis).
 // Quem já tem perfil com o mesmo nome e faixa entra nele e mantém o progresso.
 export default function ProfilesScreen({ onSelect }) {
+  const [aEntrar, setAEntrar] = useState(false);
+  // Antes de entrar: garante o código do perfil e traz o progresso da nuvem (se houver rede).
+  const entrar = async perfil => {
+    setAEntrar(true);
+    const pronto = await prepararPerfil(perfil);
+    onSelect(pronto);
+  };
   const createProfile = (nome, avatarEmoji, faixa, pin) => {
     const id = nome.toLowerCase().replace(/\s+/g, '_') + '_' + Date.now();
     const profile = { id, nome, avatar: avatarEmoji, faixa, pinHash: hashPin(pin) };
@@ -228,10 +258,17 @@ export default function ProfilesScreen({ onSelect }) {
     list.push(profile);
     saveProfiles(list);
     FB.salvarPerfis(list).catch(() => {});
-    onSelect(profile);
+    entrar(profile);
   };
   const procurar = (nome, faixa) =>
     loadProfiles(DEFAULT_PROFILES).find(p => normalizar(p.nome) === normalizar(nome) && p.faixa === faixa) || null;
-  return React.createElement('div', { style: { minHeight: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' } },
-    React.createElement(Cadastro, { onEntrar: createProfile, onEncontrar: procurar, onSelect: onSelect }));
+  const comCodigo = async codigo => {
+    const r = await entrarComCodigo(codigo);
+    if (r.ok) onSelect(r.perfil);
+    return r;
+  };
+  return React.createElement('div', { style: { minHeight: '100vh', display: 'flex', flexDirection: 'column', overflow: 'hidden', position: 'relative' } },
+    React.createElement(Cadastro, { onEntrar: createProfile, onEncontrar: procurar, onSelect: entrar, onCodigo: comCodigo }),
+    aEntrar && React.createElement('div', { role: 'status', style: { position: 'absolute', inset: 0, zIndex: 20, display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: 'rgba(15,23,42,.55)', color: '#fff', fontFamily: "'Baloo 2',cursive", fontWeight: 800, fontSize: 22, textAlign: 'center', padding: 20 } }, '\u2601\uFE0F A buscar o teu progresso\u2026'));
 }

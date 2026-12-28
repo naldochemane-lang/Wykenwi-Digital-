@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { FAIXAS } from '../games/shared.js';
 import { MUNDOS_YOUNG, MUNDOS_OLDER } from '../data/worlds.js';
 import { hashPin } from '../services/profiles.js';
+import CartaoNuvem from '../components/CartaoNuvem.jsx';
 
 export function PainelParental({ perfil, faixa, xp, streak, mundosData, daily, onVoltar }) {
     const [fase, setFase] = useState('dados');
@@ -38,7 +39,8 @@ export function PainelParental({ perfil, faixa, xp, streak, mundosData, daily, o
             React.createElement('div',{style:card},React.createElement('b',null,streak+' dias'),React.createElement('div',{style:{fontSize:'.72rem',color:'#64748B'}},'sequência actual'))),
         React.createElement('div',{style:{...card,marginTop:10}},React.createElement('b',null,'Missão diária'),React.createElement('div',{style:{color:'#64748B',fontSize:'.8rem',marginTop:5}},`${Math.min(daily?.activities||0,3)}/3 actividades concluídas hoje`)),
         React.createElement('div',{style:{...card,marginTop:10}},React.createElement('b',null,'Áreas praticadas'),React.createElement('div',{style:{color:'#64748B',fontSize:'.8rem',marginTop:5}},total+' pontos acumulados.'),React.createElement('div',{style:{marginTop:8}},linhas)),
-        React.createElement('div',{style:{...card,marginTop:10,color:'#475569',fontSize:'.8rem'}},'Sugestão: praticar mais ',React.createElement('b',null,precisa?.nome||'uma actividade'),' e continuar a reforçar ',React.createElement('b',null,melhor?.nome||'as competências actuais'),'.'));
+        React.createElement('div',{style:{...card,marginTop:10,color:'#475569',fontSize:'.8rem'}},'Sugestão: praticar mais ',React.createElement('b',null,precisa?.nome||'uma actividade'),' e continuar a reforçar ',React.createElement('b',null,melhor?.nome||'as competências actuais'),'.'),
+        React.createElement(CartaoNuvem,{perfil}));
 }
 
 export default PainelParental;
