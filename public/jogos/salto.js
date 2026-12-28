@@ -22,7 +22,8 @@
   let nivel = 1, lista = [], n = 0, pos = 0, certas = 0, errou = false, carX = .5, alvo = .5, carY = 0, carW = 56, carH = 120, inclBase = null, incl = 0, dedo = false, ondas = [], correr = false, antes = 0, espera = 0, proxima = 0;
 
   // o carro escolhido por cada criança
-  let carro = null, rodar = 0;
+  let carro = null, rodar = 0, desvio = 0, sentido = 0;
+  $('carro').insertAdjacentHTML('beforeend', ['roda', 'pisca', 'fumo'].map(c => '<i class="' + c + ' e"></i><i class="' + c + ' d"></i>').join(''));
   // carros desbloqueados: 2 no início, mais 3 por cada nível concluído
   const LIBERTOS = [2, 5, 8, 11];
   let feitos = aberto - 1;
@@ -71,7 +72,10 @@
   function mover(virar) {                                        // carX e alvo vão de 0 a 1 na estrada
     const W = $('pista').clientWidth, min = (carW * .6 + 6) / W;
     alvo = Math.max(min, Math.min(1 - min, alvo)); carX = Math.max(min, Math.min(1 - min, carX));
-    $('carro').style.transform = 'translate(' + (carX * W - carW / 2) + 'px,' + carY + 'px) rotate(' + (virar || 0) + 'deg)';
+    // inclina o carro para o ponto de fuga, a acompanhar a faixa
+    const H = $('pista').clientHeight, fuga = H * .08 - H * .92 * .28 / .72;
+    const inc = -Math.atan((.5 - carX) * W / (carY + carH - fuga)) * 180 / Math.PI;
+    $('carro').style.transform = 'translate(' + (carX * W - carW / 2) + 'px,' + carY + 'px) rotate(' + (virar || 0) + 'deg) skewX(' + inc + 'deg)';
   }
   function quadro(lado) { $('carro').firstElementChild.style.backgroundPosition = (rodar | 0) * 100 / 3 + '% ' + lado * 50 + '%'; }
   function inclinar(e) {                                         // inclinar o telefone também desvia
@@ -134,8 +138,12 @@
     carX += (alvo - carX) * Math.min(1, dt * 14);
     const virar = (carX - antigo) / Math.max(dt, .001);
     rodar = (rodar + dt * 16) % 4;                               // rodas a girar
-    quadro(virar < -.25 ? 0 : virar > .25 ? 2 : 1);
-    mover(Math.max(-4, Math.min(4, virar * 4)));
+    if (Math.abs(virar) > .25) { sentido = Math.sign(virar); desvio = .35; }   // o desvio fica visível um instante
+    else desvio -= dt;
+    const lado = desvio > 0 ? sentido : 0;
+    quadro(lado + 1);
+    $('carro').classList.toggle('vira-e', lado < 0); $('carro').classList.toggle('vira-d', lado > 0);
+    mover(lado * 7);
     ESTRADA.desenhar(vel * dt);
     proxima -= dt;
     if (proxima <= 0 && !ondas.some(o => !o.vista)) lancarOnda();
