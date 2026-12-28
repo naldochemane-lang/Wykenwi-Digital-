@@ -21,6 +21,28 @@
 
   let nivel = 1, lista = [], n = 0, pos = 0, certas = 0, errou = false, faixa = 1, ondas = [], correr = false, antes = 0, espera = 0, proxima = 0;
 
+  // o carro escolhido por cada criança
+  const CARROS = window.CARROS_SALTO || [];
+  let meuCarro = 'compact';
+  try { meuCarro = localStorage.getItem(CHAVE + '-carro') || 'compact'; } catch (e) {}
+  function usarCarro(id) {
+    const c = CARROS.find(c => c[0] === id) || CARROS[0];
+    if (!c) return;
+    meuCarro = c[0]; $('carro').src = c[2]; $('carro').alt = c[1];
+    try { localStorage.setItem(CHAVE + '-carro', meuCarro); } catch (e) {}
+  }
+  function garagem() {
+    const g = document.createElement('div'); g.id = 'garagem';
+    CARROS.forEach(([id, nome, img]) => {
+      const b = document.createElement('button'); b.setAttribute('aria-label', nome);
+      if (id === meuCarro) b.className = 'meu';
+      b.innerHTML = '<img src="' + img + '" alt="">';
+      b.onclick = () => { usarCarro(id); [...g.children].forEach(x => x.classList.toggle('meu', x === b)); falar(nome); };
+      g.appendChild(b);
+    });
+    $('painel').appendChild(g);
+  }
+
   function falar(t) {
     if (P.get('som') === '0') return;
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-PT'; u.rate = .8; speechSynthesis.speak(u); } catch (e) {}
@@ -55,11 +77,12 @@
     const t = lista[n][0];
     if (letra !== t[pos]) {
       errou = true;
-      const c = $('carro'); c.classList.remove('erro'); void c.offsetWidth; c.classList.add('erro');
+      const c = $('carro'); c.classList.remove('erro', 'boa'); void c.offsetWidth; c.classList.add('erro');
       try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
       return;
     }
     pos++; mostrarPalavra();
+    const c = $('carro'); c.classList.remove('boa', 'erro'); void c.offsetWidth; c.classList.add('boa');
     if (pos < t.length) return;
     if (!errou) certas++;
     enviar('wk-acerto', 15);                                     // conta no Progresso (Soletrar)
@@ -91,17 +114,21 @@
   function comecar(k) {
     nivel = k; n = 0; certas = 0; lista = baralhar(NIVEIS[k - 1]).slice(0, PALAVRAS);
     $('painel').hidden = true; irPara(1); novaPalavra();
-    correr = true; antes = performance.now(); requestAnimationFrame(ciclo);
+    correr = true; document.body.classList.add('anda'); antes = performance.now(); requestAnimationFrame(ciclo);
   }
   function botao(texto, fazer, fechado) {
     const b = document.createElement('button'); b.textContent = texto; b.onclick = fazer; b.disabled = !!fechado; $('painel').appendChild(b);
   }
   function menu(titulo) {
-    correr = false; limpar();
+    correr = false; document.body.classList.remove('anda'); limpar();
     $('painel').hidden = false; $('estado').textContent = '🏎️ Salto das Letras';
     $('painel').innerHTML = '<div style="font-size:56px">🏎️</div><div>' + (titulo || 'Muda de faixa e apanha as letras por ordem!') + '</div>';
+    $('painel').insertAdjacentHTML('beforeend', '<div>Escolhe o teu carro:</div>');
+    garagem();
     NIVEIS.forEach((_, i) => botao((i + 1 > aberto ? '🔒 ' : '') + 'Nível ' + (i + 1), () => comecar(i + 1), i + 1 > aberto));
     botao('Sair', () => { if (APP) enviar('wk-sair'); else location.href = './'; });
+    $('painel').insertAdjacentHTML('beforeend', '<small>Carros: Comrade1280 e ollitei (Sketchfab), · Cenário: medmgames, CC BY 4.0</small>');
+    $('painel').scrollTop = 0;
   }
   function fim() {
     const passou = certas >= PARA_PASSAR;
@@ -115,5 +142,6 @@
   addEventListener('resize', () => { irPara(faixa); ondas.forEach(o => o.els.forEach((x, i) => { x.el.style.top = altura(i) + 'px'; })); });
   $('ouvir').onclick = () => { if (correr) falar(lista[n][0]); };
   $('voltar').onclick = () => { if (correr) menu(); else if (APP) enviar('wk-sair'); else location.href = './'; };
+  usarCarro(meuCarro);
   menu();
 })();
