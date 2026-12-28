@@ -13,7 +13,23 @@ export function juntarProgresso(a, b) {
 }
 
 // local / nuvem: { progresso, niveis, itens, bola, carteira: { estrelas, mt, contadas, resto, ts } }
-export function juntar(local, nuvem) {
+/* Carteira: a nuvem + o que ESTE aparelho ganhou ou gastou desde a última sincronização (base).
+   As estrelas dos níveis (contadas) só entram uma vez. Sem base (1.ª vez): fica o maior de cada. */
+export function juntarCarteira(local, nuvem, base) {
+  const l = local || {}, c = nuvem || {};
+  const contadas = Math.max(num(l.contadas), num(c.contadas));
+  let estrelas, mt;
+  if (base) {
+    const niveisAqui = num(l.contadas) - num(base.contadas);
+    estrelas = num(c.estrelas) + (num(l.estrelas) - num(base.estrelas) - niveisAqui) + Math.max(0, num(l.contadas) - num(c.contadas));
+    mt = num(c.mt) + num(l.mt) - num(base.mt);
+  } else {
+    estrelas = Math.max(num(l.estrelas), num(c.estrelas));
+    mt = Math.max(num(l.mt), num(c.mt));
+  }
+  return { estrelas: Math.max(0, estrelas), mt: Math.max(0, mt), contadas, resto: num(l.resto), ts: Math.max(num(l.ts), num(c.ts)) };
+}
+export function juntar(local, nuvem, base) {
   if (!nuvem) return local;
   const niveis = {};
   const jogos = new Set([...Object.keys(local.niveis || {}), ...Object.keys(nuvem.niveis || {})]);
@@ -28,8 +44,6 @@ export function juntar(local, nuvem) {
     niveis,
     itens,
     bola: maisNova.bola != null ? maisNova.bola : (local.bola != null ? local.bola : nuvem.bola),
-    // saldo (estrelas, MT): ganha o aparelho que mexeu na carteira por último;
-    // as estrelas de níveis de outro aparelho entram depois, pela conta "ganhas − contadas" do economia.js
-    carteira: { ...maisNova.carteira, ts: Math.max(num(local.carteira.ts), num((nuvem.carteira || {}).ts)) },
+    carteira: juntarCarteira(local.carteira, nuvem.carteira, base),
   };
 }

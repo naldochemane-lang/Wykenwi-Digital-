@@ -63,27 +63,26 @@ async function garantirCodigo(perfil) {
 }
 
 // ── sincronizar ──────────────────────────────────────────────
-// Ao entrar: descarrega, junta, grava neste aparelho e envia o resultado.
+// Junta este aparelho com a nuvem, grava o resultado NOS DOIS e lembra o que a nuvem tem (base).
+const chaveBase = id => `p:${id}:wk-carteira-base`;
+const lerBase = id => json(localStorage.getItem(chaveBase(id)), null);
+const porBase = (id, c) => { if (c) localStorage.setItem(chaveBase(id), JSON.stringify(c)); };
 export async function sincronizarAoEntrar(perfil) {
   const codigo = codigoLocal(perfil);
   if (!codigo) return 'sem-codigo';
-  const nuvem = await FB.carregarCodigo(codigo);
-  if (nuvem === undefined || nuvem === 'negado') return 'offline';
-  const junto = juntar(lerLocal(perfil), deNuvem(nuvem));
+  const doc = await FB.carregarCodigo(codigo);
+  if (doc === undefined || doc === 'negado') return 'offline';
+  // daqui até gravar não há esperas: o jogo não pode mexer na carteira pelo meio
+  const nuvem = deNuvem(doc);
+  const junto = juntar(lerLocal(perfil), nuvem, lerBase(perfil.id));
   gravarLocal(perfil, junto);
+  porBase(perfil.id, nuvem && nuvem.carteira); // se o envio falhar, o que é só daqui continua por enviar
   const ok = await FB.salvarCodigo(codigo, paraNuvem(perfil, junto));
+  if (ok) porBase(perfil.id, junto.carteira);
   return ok ? 'ok' : 'offline';
 }
-// Durante o jogo: só envia (junta com a nuvem para a nuvem ficar com o maior), sem mexer no aparelho.
-export async function enviar(perfil) {
-  const codigo = codigoLocal(perfil);
-  if (!codigo) return 'sem-codigo';
-  const nuvem = await FB.carregarCodigo(codigo);
-  if (nuvem === undefined || nuvem === 'negado') return 'offline';
-  const junto = juntar(lerLocal(perfil), deNuvem(nuvem));
-  const ok = await FB.salvarCodigo(codigo, paraNuvem(perfil, junto));
-  return ok ? 'ok' : 'offline';
-}
+// Durante o jogo faz o mesmo, para os dois aparelhos não se afastarem.
+export const enviar = sincronizarAoEntrar;
 let temporizador = 0;
 export function enviarAgendado(perfil, ms = 4000) {
   clearTimeout(temporizador);
