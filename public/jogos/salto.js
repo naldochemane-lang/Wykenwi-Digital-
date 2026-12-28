@@ -22,24 +22,34 @@
   let nivel = 1, lista = [], n = 0, pos = 0, certas = 0, errou = false, carX = .5, alvo = .5, carY = 0, carW = 56, carH = 120, inclBase = null, incl = 0, dedo = false, ondas = [], correr = false, antes = 0, espera = 0, proxima = 0;
 
   // o carro escolhido por cada criança
-  let carro = null;
+  let carro = null, rodar = 0;
+  // carros desbloqueados: 2 no início, mais 3 por cada nível concluído
+  const LIBERTOS = [2, 5, 8, 11];
+  let feitos = aberto - 1;
+  try { feitos = Math.max(feitos, Number(localStorage.getItem(CHAVE + '-feitos')) || 0); } catch (e) {}
+  const libertos = () => LIBERTOS[Math.min(feitos, 3)];
   const CARROS = window.CARROS_SALTO || [];
   let meuCarro = 'compact';
   try { meuCarro = localStorage.getItem(CHAVE + '-carro') || 'compact'; } catch (e) {}
   function usarCarro(id) {
-    const c = CARROS.find(c => c[0] === id) || CARROS[0];
+    const c = CARROS.slice(0, libertos()).find(c => c[0] === id) || CARROS[0];
     if (!c) return;
-    meuCarro = c[0]; const img = $('carro').querySelector('img'); img.src = c[3]; img.alt = c[1];
+    meuCarro = c[0]; const d = $('carro').firstElementChild; d.style.backgroundImage = 'url(' + c[3] + ')'; d.setAttribute('aria-label', c[1]);
     carro = c; medir();
     try { localStorage.setItem(CHAVE + '-carro', meuCarro); } catch (e) {}
   }
   function garagem() {
     const g = document.createElement('div'); g.id = 'garagem';
-    CARROS.forEach(([id, nome, img]) => {
-      const b = document.createElement('button'); b.setAttribute('aria-label', nome);
+    CARROS.forEach(([id, nome, img], i) => {
+      const b = document.createElement('button'), fechado = i >= libertos(), qual = LIBERTOS.findIndex(q => i < q);
+      b.setAttribute('aria-label', nome + (fechado ? ' (conclui o Nível ' + qual + ')' : ''));
       if (id === meuCarro) b.className = 'meu';
+      if (fechado) b.className = 'fechado';
       b.innerHTML = '<img src="' + img + '" alt="">';
-      b.onclick = () => { usarCarro(id); [...g.children].forEach(x => x.classList.toggle('meu', x === b)); falar(nome); };
+      b.onclick = () => {
+        if (fechado) return falar('Conclui o nível ' + qual);
+        usarCarro(id); [...g.children].forEach(x => x.classList.toggle('meu', x === b)); falar(nome);
+      };
       g.appendChild(b);
     });
     $('painel').appendChild(g);
@@ -53,9 +63,8 @@
   function medir() {                                             // tamanho e lugar do carro
     const W = $('pista').clientWidth, H = $('pista').clientHeight;
     if (!carro || !W || !H) return;
-    carH = Math.min(128, H * .34); carW = carH / 2.1; carY = H - carH - 14;
+    carW = Math.min(W / 3 * .88, H * .3 / carro[4]); carH = carW * carro[4]; carY = H - carH - 14;
     const c = $('carro'); c.style.width = carW + 'px'; c.style.height = carH + 'px';
-    c.querySelectorAll('i').forEach((r, i) => { r.style.top = carro[4][i < 2 ? 0 : 1] * 100 + '%'; });
     mover();
   }
   function mover(virar) {                                        // carX e alvo vão de 0 a 1 na estrada
@@ -63,6 +72,7 @@
     alvo = Math.max(min, Math.min(1 - min, alvo)); carX = Math.max(min, Math.min(1 - min, carX));
     $('carro').style.transform = 'translate(' + (carX * W - carW / 2) + 'px,' + carY + 'px) rotate(' + (virar || 0) + 'deg)';
   }
+  function quadro(lado) { $('carro').firstElementChild.style.backgroundPosition = (rodar | 0) * 100 / 3 + '% ' + lado * 50 + '%'; }
   function inclinar(e) {                                         // inclinar o telefone também desvia
     if (e.gamma == null) return;
     if (inclBase === null) inclBase = e.gamma;
@@ -121,14 +131,17 @@
     const antigo = carX;
     if (!dedo && Math.abs(incl) > 3) alvo += Math.max(-1, Math.min(1, incl / 20)) * 1.3 * dt;
     carX += (alvo - carX) * Math.min(1, dt * 14);
-    mover(Math.max(-14, Math.min(14, (carX - antigo) / dt * 14)));
+    const virar = (carX - antigo) / Math.max(dt, .001);
+    rodar = (rodar + dt * 16) % 4;                               // rodas a girar
+    quadro(virar < -.25 ? 0 : virar > .25 ? 2 : 1);
+    mover(Math.max(-4, Math.min(4, virar * 4)));
     proxima -= dt;
     if (proxima <= 0 && !ondas.some(o => !o.vista)) lancarOnda();
     const x = carX * $('pista').clientWidth;
     for (const o of [...ondas]) {
       o.y += vel * dt; desenharOnda(o);
       if (!o.vista && o.y >= carY - 18) {                        // a letra chegou ao carro
-        const e = o.els.find(e => e.l && Math.abs(e.x - x) < carW * .5 + 14);
+        const e = o.els.find(e => e.l && Math.abs(e.x - x) < $('pista').clientWidth * .15);
         if (e) { o.vista = true; proxima = .5; e.el.style.visibility = 'hidden'; apanhar(e.l); }
         else if (o.y > carY + carH) { o.vista = true; proxima = .2; }   // desviou-se
       }
@@ -162,8 +175,12 @@
   }
   function fim() {
     const passou = certas >= PARA_PASSAR;
+    const antes_ = libertos();
+    if (passou && nivel > feitos) { feitos = nivel; try { localStorage.setItem(CHAVE + '-feitos', feitos); } catch (e) {} }
+    const novos = libertos() - antes_;
+    if (novos) falar('Ganhaste ' + novos + ' carros novos!');
     if (passou && nivel === aberto && aberto < NIVEIS.length) { aberto++; try { localStorage.setItem(CHAVE, aberto); } catch (e) {} }
-    menu((passou ? '🏆 Passaste!' : '💪 Quase! Tenta outra vez.') + '<br>' + certas + ' palavras sem erros em ' + lista.length);
+    menu((passou ? '🏆 Passaste!' : '💪 Quase! Tenta outra vez.') + '<br>' + certas + ' palavras sem erros em ' + lista.length + (novos ? '<br>🔓 ' + novos + ' carros novos!' : ''));
   }
   const seguir = e => { const r = $('pista').getBoundingClientRect(); alvo = (e.clientX - r.left) / r.width; };
   $('jogo').onpointerdown = e => { dedo = true; $('jogo').setPointerCapture(e.pointerId); seguir(e); };
@@ -175,6 +192,6 @@
   addEventListener('resize', () => { medir(); ritmo(); ondas.forEach(o => { o.els.forEach((e, i) => { e.x = faixaX(i); }); desenharOnda(o); }); });
   $('ouvir').onclick = () => { if (correr) falar(lista[n][0]); };
   $('voltar').onclick = () => { if (correr) menu(); else if (APP) enviar('wk-sair'); else location.href = './'; };
-  usarCarro(meuCarro);
+  usarCarro(meuCarro); quadro(1);
   menu();
 })();
