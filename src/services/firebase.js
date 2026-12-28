@@ -88,7 +88,7 @@ const firebase = window.firebase;
       try {
         const snap = await _db.collection('codigos').doc(codigo).get();
         return snap.exists ? snap.data() : null;
-      } catch(e) { console.warn('[FB] carregarCodigo:', e); return undefined; }
+      } catch(e) { console.warn('[FB] carregarCodigo:', e); return e && e.code === 'permission-denied' ? 'negado' : undefined; }
     },
 
     async salvarCodigo(codigo, doc) {

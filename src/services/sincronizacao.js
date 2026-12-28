@@ -56,7 +56,7 @@ async function garantirCodigo(perfil) {
   let c = `${base}-${sufixo()}`;
   for (let i = 0; i < 5; i += 1) {
     const existe = await FB.carregarCodigo(c);
-    if (existe === undefined || existe === null) break; // sem rede ou livre
+    if (typeof existe !== 'object' || existe === null) break; // sem rede ou livre
     c = `${base}-${sufixo()}`;
   }
   return c;
@@ -68,7 +68,7 @@ export async function sincronizarAoEntrar(perfil) {
   const codigo = codigoLocal(perfil);
   if (!codigo) return 'sem-codigo';
   const nuvem = await FB.carregarCodigo(codigo);
-  if (nuvem === undefined) return 'offline';
+  if (nuvem === undefined || nuvem === 'negado') return 'offline';
   const junto = juntar(lerLocal(perfil), deNuvem(nuvem));
   gravarLocal(perfil, junto);
   const ok = await FB.salvarCodigo(codigo, paraNuvem(perfil, junto));
@@ -79,7 +79,7 @@ export async function enviar(perfil) {
   const codigo = codigoLocal(perfil);
   if (!codigo) return 'sem-codigo';
   const nuvem = await FB.carregarCodigo(codigo);
-  if (nuvem === undefined) return 'offline';
+  if (nuvem === undefined || nuvem === 'negado') return 'offline';
   const junto = juntar(lerLocal(perfil), deNuvem(nuvem));
   const ok = await FB.salvarCodigo(codigo, paraNuvem(perfil, junto));
   return ok ? 'ok' : 'offline';
@@ -107,6 +107,7 @@ export async function entrarComCodigo(bruto) {
   if (codigo.length < 3) return { ok: false, erro: 'Escreve o código completo.' };
   const nuvem = await comTempo(FB.carregarCodigo(codigo), 6000);
   if (nuvem === undefined) return { ok: false, erro: 'Sem internet. Tenta outra vez quando tiveres rede.' };
+  if (nuvem === 'negado') return { ok: false, erro: 'A nuvem recusou o acesso. Os pais têm de publicar as regras no Firebase.' };
   if (nuvem === null) return { ok: false, erro: 'Não encontrei esse código. Confirma com os pais.' };
   const lista = loadProfiles(DEFAULT_PROFILES);
   let perfil = lista.find(p => p.codigo === codigo || CODIGOS_PADRAO[p.id] === codigo)
