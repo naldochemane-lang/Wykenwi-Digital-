@@ -18,7 +18,6 @@ import JogoMemoria_Young from '../games/young/MemoryGame.jsx';
 import ContaComigo from '../ContaComigo.jsx';
 import JogoNovo from '../games/JogoNovo.jsx';
 import JogoLacuna_Older from '../games/older/ReadingGame.jsx';
-import JogoSoletrar_Older from '../games/older/SpellingGame.jsx';
 import JogoMat_Older from '../games/older/MathsGame.jsx';
 import JogoCalendario_Older from '../games/older/CalendarGame.jsx';
 import JogoDiferente_Older from '../games/older/OddOneOutGame.jsx';
@@ -292,7 +291,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
     };
     const JOGOS_OLDER = {
         leitura: () => React.createElement(JogoLacuna_Older, Object.assign({}, props)),
-        soletrar: () => React.createElement(JogoSoletrar_Older, Object.assign({}, props)),
+        soletrar: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'salto' })), // Salto das Letras
         matematica: () => React.createElement(JogoMat_Older, Object.assign({}, props)),
         calendario: () => React.createElement(JogoCalendario_Older, Object.assign({}, props)),
         diferente: () => React.createElement(JogoDiferente_Older, Object.assign({}, props)),
