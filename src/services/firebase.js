@@ -81,6 +81,22 @@ const firebase = window.firebase;
       } catch(e) { console.warn('[FB] carregarPerfis:', e); return null; }
     },
 
+    // ── Códigos de perfil (levar o progresso para outros aparelhos) ──
+    // carregarCodigo: documento | null (não existe) | undefined (sem rede)
+    async carregarCodigo(codigo) {
+      if (!_db) return undefined;
+      try {
+        const snap = await _db.collection('codigos').doc(codigo).get();
+        return snap.exists ? snap.data() : null;
+      } catch(e) { console.warn('[FB] carregarCodigo:', e); return undefined; }
+    },
+
+    async salvarCodigo(codigo, doc) {
+      if (!_db) return false;
+      try { await _db.collection('codigos').doc(codigo).set(doc); return true; }
+      catch(e) { console.warn('[FB] salvarCodigo:', e); return false; }
+    },
+
     async pronto() {
       return _fbReady && !!_db;
     },
