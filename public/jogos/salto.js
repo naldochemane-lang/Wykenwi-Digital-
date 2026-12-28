@@ -23,7 +23,6 @@
 
   // o carro escolhido por cada criança
   let carro = null, rodar = 0, desvio = 0, sentido = 0;
-  $('carro').insertAdjacentHTML('beforeend', ['roda', 'pisca', 'fumo'].map(c => '<i class="' + c + ' e"></i><i class="' + c + ' d"></i>').join(''));
   // carros desbloqueados: 2 no início, mais 3 por cada nível concluído
   const LIBERTOS = [2, 5, 8, 11];
   let feitos = aberto - 1;
@@ -64,18 +63,15 @@
   function medir() {                                             // tamanho e lugar do carro
     const W = $('pista').clientWidth, H = $('pista').clientHeight;
     if (!carro || !W || !H) return;
-    carW = Math.min(W / 3 * .88, H * .3 / carro[4]); carH = carW * carro[4]; carY = H - carH - 14;
+    carW = Math.min(W / 3 * .88 * (carro[5] || 1), H * .3 / carro[4]); carH = carW * carro[4]; carY = H - carH - 14;
     const c = $('carro'); c.style.width = carW + 'px'; c.style.height = carH + 'px';
     mover();
     ESTRADA.desenhar(0);
   }
   function mover(virar) {                                        // carX e alvo vão de 0 a 1 na estrada
-    const W = $('pista').clientWidth, min = (carW * .6 + 6) / W;
+    const W = $('pista').clientWidth, min = (carW / (carro && carro[5] || 1) * .6 + 6) / W;
     alvo = Math.max(min, Math.min(1 - min, alvo)); carX = Math.max(min, Math.min(1 - min, carX));
-    // inclina o carro para o ponto de fuga, a acompanhar a faixa
-    const H = $('pista').clientHeight, fuga = H * .08 - H * .92 * .28 / .72;
-    const inc = -Math.atan((.5 - carX) * W / (carY + carH - fuga)) * 180 / Math.PI;
-    $('carro').style.transform = 'translate(' + (carX * W - carW / 2) + 'px,' + carY + 'px) rotate(' + (virar || 0) + 'deg) skewX(' + inc + 'deg)';
+    $('carro').style.transform = 'translate(' + (carX * W - carW / 2) + 'px,' + carY + 'px) rotate(' + (virar || 0) + 'deg)';
   }
   function quadro(lado) { $('carro').firstElementChild.style.backgroundPosition = (rodar | 0) * 100 / 3 + '% ' + lado * 50 + '%'; }
   function inclinar(e) {                                         // inclinar o telefone também desvia
@@ -142,8 +138,7 @@
     else desvio -= dt;
     const lado = desvio > 0 ? sentido : 0;
     quadro(lado + 1);
-    $('carro').classList.toggle('vira-e', lado < 0); $('carro').classList.toggle('vira-d', lado > 0);
-    mover(lado * 7);
+    mover();
     ESTRADA.desenhar(vel * dt);
     proxima -= dt;
     if (proxima <= 0 && !ondas.some(o => !o.vista)) lancarOnda();

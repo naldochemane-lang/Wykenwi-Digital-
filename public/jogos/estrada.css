@@ -23,20 +23,6 @@ body.anda .berma::before, body.anda .berma::after, body.anda #pista .risco { ani
 
 /* o carro assenta no asfalto: sombra de contacto em vez de brilho */
 #carro { transform-origin: 50% 100%; }
-#carro::before { content: ""; position: absolute; left: -2%; right: -2%; bottom: -5px; height: 24%; border-radius: 50%; background: radial-gradient(closest-side, #000 55%, #000c 75%, transparent); }
+#carro::before { content: ""; position: absolute; left: 18%; right: 18%; bottom: -4px; height: 22%; border-radius: 50%; background: radial-gradient(closest-side, #000 55%, #000c 75%, transparent); }
 #carro > div { position: relative; }
 #pista #carro > div { filter: none; }
-
-/* rodas a rolar, e sinais de desvio: pisca e fumo */
-#carro .roda { position: absolute; bottom: 0; width: 13%; height: 13%; border-radius: 0 0 35% 35%; background: repeating-linear-gradient(#111 0 3px, #777 3px 5px, #111 5px 8px); display: none; }
-#carro .roda.e { left: 7%; } #carro .roda.d { right: 7%; }
-body.anda #carro .roda { display: block; animation: rolar .12s linear infinite; }
-@keyframes rolar { to { background-position: 0 8px; } }
-#carro .pisca { position: absolute; top: 58%; width: 12%; aspect-ratio: 1; border-radius: 50%; background: #FF9500; box-shadow: 0 0 10px 5px #FF9500cc; display: none; }
-#carro .pisca.e { left: 5%; } #carro .pisca.d { right: 5%; }
-#carro .fumo { position: absolute; bottom: -12px; width: 26%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, #fffd, #fff0); opacity: 0; }
-#carro .fumo.e { left: -2%; } #carro .fumo.d { right: -2%; }
-#carro.vira-e .pisca.e, #carro.vira-d .pisca.d { display: block; animation: piscar .25s steps(1) infinite; }
-@keyframes piscar { 50% { opacity: 0; } }
-#carro.vira-e .fumo, #carro.vira-d .fumo { animation: fumar .35s linear infinite; }
-@keyframes fumar { 0% { opacity: .9; transform: scale(.5); } 100% { opacity: 0; transform: translateY(22px) scale(1.8); } }
