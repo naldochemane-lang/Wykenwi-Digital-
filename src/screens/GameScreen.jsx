@@ -9,8 +9,16 @@ import { MUNDOS_YOUNG, MUNDOS_OLDER } from '../data/worlds.js';
 import MenuMundo from '../components/WorldMenu.jsx';
 import ParentsScreen from './ParentsScreen.jsx';
 import { enviarAgendado } from '../services/sincronizacao.js';
+import JogoABC_Young from '../games/young/ABCGame.jsx';
+import JogoVogais_Young from '../games/young/VowelsGame.jsx';
+import JogoNumeros_Young from '../games/young/NumbersGame.jsx';
+import JogoCores_Young from '../games/young/ColorsGame.jsx';
+import JogoFormas_Young from '../games/young/ShapesGame.jsx';
+import JogoMemoria_Young from '../games/young/MemoryGame.jsx';
+import ContaComigo from '../ContaComigo.jsx';
 import JogoNovo from '../games/JogoNovo.jsx';
 import JogoLacuna_Older from '../games/older/ReadingGame.jsx';
+import JogoSoletrar_Older from '../games/older/SpellingGame.jsx';
 import JogoMat_Older from '../games/older/MathsGame.jsx';
 import JogoCalendario_Older from '../games/older/CalendarGame.jsx';
 import JogoDiferente_Older from '../games/older/OddOneOutGame.jsx';
@@ -42,10 +50,8 @@ function useMovel() {
     return movel;
 }
 
-// Estrelas da Loja: os jogos com níveis próprios (jogo-*.html) já gravam as suas estrelas.
-// Todos os outros dão 1 estrela da Loja a cada ACERTOS_POR_ESTRELA acertos.
-const ESTRELAS_PROPRIAS = ['baloes', 'animais', 'frutos', 'sombras', 'mesa', 'musica', 'pontos', 'ze', 'corrida', 'letras', 'voo'];
-const ACERTOS_POR_ESTRELA = 5;
+// Estrelas da Loja: cada acerto dá uma estrela, em todos os jogos.
+const ACERTOS_POR_ESTRELA = 1;
 function creditarAcerto(idPerfil) {
     try {
         const k = n => `p:${idPerfil}:${n}`;
@@ -108,7 +114,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         const syncHash = () => {
             if (faixa !== 'young') return;
             setTela(window.location.hash === '#jogo' ? 'jogo' : 'hub');
-            if (window.location.hash === '#jogo') { setMundoAtual(MUNDOS_YOUNG[0]); setJogoAtual(MUNDOS_YOUNG[0].id); }
+            if (window.location.hash === '#jogo') { setMundoAtual(MUNDOS_YOUNG[0]); setJogoAtual('abc'); }
         };
         syncHash();
         window.addEventListener('hashchange', syncHash);
@@ -206,7 +212,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         }
     }, [xp]);
     const ganharXp = useCallback((val) => {
-        if (jogoAtual && !ESTRELAS_PROPRIAS.includes(jogoAtual) && creditarAcerto(perfilSelecionado.id)) {
+        if (jogoAtual && creditarAcerto(perfilSelecionado.id)) {
             setEstrelaLoja(true);
             setTimeout(() => setEstrelaLoja(false), 1700);
         }
@@ -261,13 +267,19 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
     };
     const iniciarABC = () => {
         setMundoAtual(MUNDOS_YOUNG[0]);
-        setJogoAtual(MUNDOS_YOUNG[0].id);
+        setJogoAtual('abc');
         setTela('jogo');
         window.location.hash = 'jogo';
     };
     const props = { onFim: terminarJogo, onXp: ganharXp, faixa, soundEnabled, animationsEnabled };
     const JOGOS_YOUNG = {
-        pescaria: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'pescaria' })),
+        abc: () => React.createElement(JogoABC_Young, Object.assign({}, props)),
+        vogais: () => React.createElement(JogoVogais_Young, Object.assign({}, props)),
+        numeros: () => React.createElement(JogoNumeros_Young, Object.assign({}, props)),
+        cores: () => React.createElement(JogoCores_Young, Object.assign({}, props)),
+        formas: () => React.createElement(JogoFormas_Young, Object.assign({}, props)),
+        memoria: () => React.createElement(JogoMemoria_Young, Object.assign({}, props)),
+        contar: () => React.createElement(ContaComigo, Object.assign({}, props)),
         baloes: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'baloes' })),
         animais: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'animais' })),
         frutos: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'frutos' })),
@@ -278,7 +290,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
     };
     const JOGOS_OLDER = {
         leitura: () => React.createElement(JogoLacuna_Older, Object.assign({}, props)),
-        soletrar: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'salto' })), // Salto das Letras
+        soletrar: () => React.createElement(JogoSoletrar_Older, Object.assign({}, props)),
         matematica: () => React.createElement(JogoMat_Older, Object.assign({}, props)),
         calendario: () => React.createElement(JogoCalendario_Older, Object.assign({}, props)),
         diferente: () => React.createElement(JogoDiferente_Older, Object.assign({}, props)),
