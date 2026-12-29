@@ -137,8 +137,8 @@
     if (Math.abs(virar) > .25) { sentido = Math.sign(virar); desvio = .35; }   // o desvio fica visível um instante
     else desvio -= dt;
     const lado = desvio > 0 ? sentido : 0;
-    quadro(lado + 1);
-    mover();
+    quadro(1);
+    mover(lado * 5);
     ESTRADA.desenhar(vel * dt);
     proxima -= dt;
     if (proxima <= 0 && !ondas.some(o => !o.vista)) lancarOnda();
