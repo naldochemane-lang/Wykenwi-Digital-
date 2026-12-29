@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve, relative, sep } from 'node:path';
+import comprimirPesados from './comprimir-pesados.js';
 
 export default function swPrecache() {
   let dist;
@@ -10,6 +11,7 @@ export default function swPrecache() {
     apply: 'build',
     configResolved(c) { dist = resolve(c.root, c.build.outDir); },
     closeBundle() {
+      comprimirPesados(dist);   // antes de listar e calcular a versão
       const andar = d => readdirSync(d, { withFileTypes: true })
         .flatMap(e => e.isDirectory() ? andar(join(d, e.name)) : [join(d, e.name)]);
       const ficheiros = andar(dist)
