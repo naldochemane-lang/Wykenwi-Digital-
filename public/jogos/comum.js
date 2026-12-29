@@ -93,8 +93,29 @@ function cara(feliz){
   i.onload=()=>{const a=$(".cara");if(a)a.remove();document.body.appendChild(i);setTimeout(()=>i.remove(),1100)};
   i.src="fotos/"+(feliz?"feliz":"triste")+"-"+(kid()?"4-6":"7-9")+".jpg";
 }
-function win(after,m,v){cara(true);res.push(!falhou);barra();send("wk-acerto",cur&&cur.n==="Relógio"?12:10);m=m||pick(["Muito bem! 🎉","Boa! ⭐","Fantástico! 🌟"]);msg(m);if(kid())say(v||clean(m));burst();after?after():go()}
-function wrong(b,t,v){cara(false);falhou=true;if($("#carro"))anda(onde,Math.max(.01,passo(pos)-.18));b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),400);msg(t||"Tenta outra vez 💪");if(kid())say(v||"Tenta outra vez")}
+/* JUICE: vibração, texto que sobe e tremor. Noutro jogo basta chamar Juice.acerto() ou Juice.erro(). */
+window.Juice=(()=>{
+  let seguidos=0;
+  const calmo=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const vibrar=p=>{try{if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+  const texto=(t,cor="#F59E0B")=>{const s=document.createElement("div");s.textContent=t;
+    s.style.cssText="position:fixed;left:0;right:0;top:40%;text-align:center;z-index:9998;pointer-events:none;font:900 34px system-ui;-webkit-text-stroke:6px #fff;paint-order:stroke fill;color:"+cor;
+    document.body.appendChild(s);
+    if(s.animate&&!calmo())s.animate([{transform:"translateY(20px) scale(.6)",opacity:0},{transform:"none",opacity:1,offset:.25},{transform:"translateY(-70px)",opacity:0}],{duration:900,fill:"forwards"});
+    setTimeout(()=>s.remove(),900)};
+  const tremer=(f=6,el=document.querySelector("#main")||document.body)=>{if(el.animate&&!calmo())el.animate([0,-f,f,-f/2,f/2,0].map(x=>({translate:x+"px 0"})),{duration:280})};
+  return {vibrar,texto,tremer,
+    acerto(){seguidos++;vibrar(seguidos>2?[30,40,60]:35);texto(seguidos>2?"+1 ⭐ COMBO x"+seguidos+"! 🔥":"+1 ⭐");if(seguidos>2)tremer(4)},
+    erro(){seguidos=0;vibrar(120);tremer(7)},
+    zerar(){seguidos=0}};
+})();
+/* Na aplicação é o GameScreen que dá a estrela; aberto sozinho, o jogo dá-a aqui. */
+function darEstrela(){
+  if(!APP)try{localStorage.setItem("wykenwi_estrelas",(Number(localStorage.getItem("wykenwi_estrelas"))||0)+1);localStorage.setItem("wk-carteira-ts",Date.now())}catch(e){}
+  setTimeout(()=>{if($("#stars"))total()},100);
+}
+function win(after,m,v){Juice.acerto();cara(true);res.push(!falhou);barra();send("wk-acerto",cur&&cur.n==="Relógio"?12:10);darEstrela();m=m||pick(["Muito bem! 🎉","Boa! ⭐","Fantástico! 🌟"]);msg(m);if(kid())say(v||clean(m));burst();after?after():go()}
+function wrong(b,t,v){Juice.erro();cara(false);falhou=true;if($("#carro"))anda(onde,Math.max(.01,passo(pos)-.18));b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),400);msg(t||"Tenta outra vez 💪");if(kid())say(v||"Tenta outra vez")}
 function near(n,st){const c=sh([n+st,n-st,n+2*st,n-2*st].filter(x=>x>=0&&x!==n));return sh([n,c[0],c[1]])}
 /* emojis com foto em animais/; sem o ficheiro, fica o emoji */
 const FOTOS={"🐘":"elefante","🦒":"girafa","🐢":"tartaruga","🐟":"peixe","🦆":"pato"};
@@ -120,7 +141,7 @@ function seguinte(){if(res.length>=TOTAL)return fim();falhou=false;$("#stage").c
 function calar(){if(typeof pararMotor==="function")pararMotor();if(typeof som!=="undefined")som.pause()}
 function parar(){calar();clearTimeout(tm);try{speechSynthesis.cancel()}catch(e){}lock=false;msg("")}
 function jogar(n){
-  jogadas();parar();nivel=n;res=[];pos=0;
+  jogadas();parar();Juice.zerar();nivel=n;res=[];pos=0;
   $("#main").innerHTML='<div class="prog" id="prog"></div><div class="card" id="stage"></div><div id="msg"></div>';
   if(typeof ze==="function"&&cur.run===ze)abasZe("comprar");
   barra();seguinte();
