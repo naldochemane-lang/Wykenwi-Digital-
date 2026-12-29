@@ -13,6 +13,7 @@ export function MenuMundo({ mundo, onJogo, onVoltar, estrelas, faixa }) {
         numeros: { nome: 'Números 1–10', emoji: '🔢', desc: 'Conta os objectos e escolhe o número', dica: 'Conta com cuidado!' },
         contar: { nome: 'Conta comigo', emoji: '🐣', desc: 'Conta objectos até 20 e os números até 100', dica: 'Toca em cada um para contar!' },
         cores: { nome: 'Cores', emoji: '🎨', desc: 'Aprende os nomes das cores', dica: 'Que cor é esta?' },
+        pescaria: { nome: 'Pescaria', emoji: '🎣', desc: 'Pesca letras, números e formas', dica: 'Ouve bem e pesca o peixe certo!' },
         formas: { nome: 'Formas', emoji: '🔺', desc: 'Identifica as formas geométricas', dica: 'Círculo, quadrado ou triângulo?' },
         memoria: { nome: 'Jogo da Memória', emoji: '🧠', desc: 'Encontra os pares de emojis iguais', dica: 'Treina a tua memória!' },
         baloes: { nome: 'Balões', emoji: '🎈', desc: 'Cores, figuras, letras e números', dica: 'Ouve a missão e olha bem!' },
