@@ -14,7 +14,7 @@ button{font:inherit;border:0;border-radius:18px;padding:12px 16px;background:#ff
 #areia{position:absolute;bottom:0;left:0;right:0;height:26px;background:#FDE68A;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none}
 .p{position:absolute;left:0;top:0;width:156px;height:110px;padding:0;background:none;box-shadow:none;touch-action:manipulation}
 .p canvas{width:100%;height:100%;pointer-events:none}.p span{position:absolute;left:50%;top:50%;translate:-30% -35%;width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:#111}
-.abana{animation:a .4s}@keyframes a{25%{rotate:14deg}75%{rotate:-14deg}}
+.p.m{width:122px;height:86px}.p.m span{width:40px;height:40px}.abana{animation:a .4s}@keyframes a{25%{rotate:14deg}75%{rotate:-14deg}}
 #barco{position:absolute;top:2%;left:50%;translate:-50% 0;font-size:3.2rem;animation:barco 2.4s ease-in-out infinite alternate}@keyframes barco{from{rotate:-7deg}to{rotate:7deg}}
 #aviso{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;overflow:auto;align-items:center;justify-content:center;background:#082F49e6;color:#fff;z-index:9}
 #mar{background:#075985 url(fundos/mar1.jpg) center/100% 100%}.onda,.alga,#areia{display:none}.luz{opacity:.4}
@@ -69,14 +69,16 @@ function guia(){$("alvo").innerHTML=(r.dica?r.dica+" ":"")+(r.livre?r.seq[0].ver
 let volta=Math.random()*FOLHAS.length|0;
 function nova(){limpa();mar.style.backgroundImage="url(fundos/mar"+(modo==="cores"?1:nivel%3+1)+".jpg)";volta+=3;r=niveis[nivel][ronda];i=0;guia();$("conta").textContent=(ronda+1)+"/"+niveis[nivel].length;
  const de=r.todos||niveis.flat().flatMap(x=>x.seq).filter((x,k,l)=>l.findIndex(y=>y.id===x.id)===k);
- const outros=baralha(de.filter(x=>!r.seq.some(y=>y.id===x.id)));
- const lista=baralha([...(r.livre?[r.seq[0],r.seq[0]]:r.seq),...outros.slice(0,r.livre?3:1)]);
+ let outros=baralha(de.filter(x=>!r.seq.some(y=>y.id===x.id)));
+ if(!outros.length)outros=baralha(LETRAS.filter(x=>!r.seq.some(y=>y.id===x.id)));
+ const extra=Array.from({length:3+nivel*2},(_,k)=>outros[k%outros.length]);
+ const lista=baralha([...(r.livre?[r.seq[0],r.seq[0]]:r.seq),...extra]);
  lista.forEach((x,k)=>junta(x,k,lista.length));joga=true;pedir()}
 function junta(item,k,n){const el=document.createElement("button");el.className="p";el.setAttribute("aria-label","peixe com "+item.nome);
  el.innerHTML='<canvas width="312" height="220"></canvas><span>'+item.ver+'</span>';
  if(item.ver.length>1&&item.ver[0]!="<")el.lastChild.style.fontSize=item.ver.length>2?"1.4rem":"1.7rem";
- const h=mar.clientHeight,tela=el.firstChild.getContext("2d"),p={el,tela,tipo:(k+volta)%FOLHAS.length,item,d:k%2?1:-1,x:R(0,mar.clientWidth-156),y:h*.17+k*(h*.81-105)/Math.max(1,n-1),v:R(18,26)+nivel*9,f:R(0,6)};
- if(item.cor){el.lastChild.style.display="none";el.firstChild.style.filter="drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff)";el.setAttribute("aria-label",item.nome)}el.onpointerdown=()=>toca(p);mar.appendChild(el);peixes.push(p)}
+ const h=mar.clientHeight,tela=el.firstChild.getContext("2d"),p={el,tela,tipo:(k+volta)%FOLHAS.length,item,d:k%2?1:-1,x:R(0,mar.clientWidth-156),y:h*.17+k*(h*.81-105)/Math.max(1,n-1),v:R(60,95)+nivel*28,f:R(0,6)};
+ if(item.cor){el.lastChild.style.display="none";el.firstChild.style.filter="drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff)";el.setAttribute("aria-label",item.nome)}if(n>7)el.classList.add("m");el.onpointerdown=()=>toca(p);mar.appendChild(el);peixes.push(p)}
 function toca(p){if(!joga)return;
  if(p.item.id!==r.seq[i].id){p.el.classList.remove("abana");void p.el.offsetWidth;p.el.classList.add("abana");toque(BOLHA);fala("Esse é "+p.item.nome+". Pesca "+r.seq[i].nome);return}
  toque(AGUA);i++;guia();
@@ -100,7 +102,7 @@ function nada(p,t){const preto=p.item.id==="preto",f=preto?PRETO:PEIXES[p.tipo];
  const a=document.createElement("div");a.id="areia";mar.insertBefore(a,$("barco"))})();
 function anda(t){const dt=Math.min((t-antes)/1000,.05);antes=t;const W=mar.clientWidth;
  for(const p of peixes){p.x+=p.d*p.v*dt;if(p.d>0&&p.x>W)p.x=-128;if(p.d<0&&p.x<-128)p.x=W;
-  p.el.style.transform="translate("+p.x+"px,"+(p.y+Math.sin(t/500+p.f)*8)+"px)";p.el.firstChild.style.transform=(p.d>0?"scaleX(-1) ":"")+"rotate("+Math.sin(t/420+p.f)*4+"deg)";nada(p,t)}
+  p.el.style.transform="translate("+p.x+"px,"+(p.y+Math.sin(t/(320-nivel*50)+p.f)*(16+nivel*5))+"px)";p.el.firstChild.style.transform=(p.d>0?"scaleX(-1) ":"")+"rotate("+Math.sin(t/420+p.f)*4+"deg)";nada(p,t)}
  requestAnimationFrame(anda)}
 $("pede").onclick=()=>{if(alvo&&joga)pedir()};$("menuB").onclick=menu;
 const menuBase=menu;menu=function(){menuBase();const b=document.createElement("button");b.textContent="← Sair";b.onclick=sair;$("aviso").appendChild(b);$("aviso").insertAdjacentHTML("beforeend",'<small style="font-size:11px;opacity:.7">Peixes: "Fish (130)" de MATICS 0456 (Sketchfab), CC BY 4.0</small>')};$("menuB").onclick=()=>menu();menu();requestAnimationFrame(anda);
