@@ -278,6 +278,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         numeros: () => React.createElement(JogoNumeros_Young, Object.assign({}, props)),
         cores: () => React.createElement(JogoCores_Young, Object.assign({}, props)),
         formas: () => React.createElement(JogoFormas_Young, Object.assign({}, props)),
+        pescaria: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'pescaria' })),
         memoria: () => React.createElement(JogoMemoria_Young, Object.assign({}, props)),
         contar: () => React.createElement(ContaComigo, Object.assign({}, props)),
         baloes: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'baloes' })),
