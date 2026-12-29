@@ -9,13 +9,6 @@ import { MUNDOS_YOUNG, MUNDOS_OLDER } from '../data/worlds.js';
 import MenuMundo from '../components/WorldMenu.jsx';
 import ParentsScreen from './ParentsScreen.jsx';
 import { enviarAgendado } from '../services/sincronizacao.js';
-import JogoABC_Young from '../games/young/ABCGame.jsx';
-import JogoVogais_Young from '../games/young/VowelsGame.jsx';
-import JogoNumeros_Young from '../games/young/NumbersGame.jsx';
-import JogoCores_Young from '../games/young/ColorsGame.jsx';
-import JogoFormas_Young from '../games/young/ShapesGame.jsx';
-import JogoMemoria_Young from '../games/young/MemoryGame.jsx';
-import ContaComigo from '../ContaComigo.jsx';
 import JogoNovo from '../games/JogoNovo.jsx';
 import JogoLacuna_Older from '../games/older/ReadingGame.jsx';
 import JogoMat_Older from '../games/older/MathsGame.jsx';
@@ -115,7 +108,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         const syncHash = () => {
             if (faixa !== 'young') return;
             setTela(window.location.hash === '#jogo' ? 'jogo' : 'hub');
-            if (window.location.hash === '#jogo') { setMundoAtual(MUNDOS_YOUNG[0]); setJogoAtual('abc'); }
+            if (window.location.hash === '#jogo') { setMundoAtual(MUNDOS_YOUNG[0]); setJogoAtual(MUNDOS_YOUNG[0].id); }
         };
         syncHash();
         window.addEventListener('hashchange', syncHash);
@@ -268,20 +261,13 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
     };
     const iniciarABC = () => {
         setMundoAtual(MUNDOS_YOUNG[0]);
-        setJogoAtual('abc');
+        setJogoAtual(MUNDOS_YOUNG[0].id);
         setTela('jogo');
         window.location.hash = 'jogo';
     };
     const props = { onFim: terminarJogo, onXp: ganharXp, faixa, soundEnabled, animationsEnabled };
     const JOGOS_YOUNG = {
-        abc: () => React.createElement(JogoABC_Young, Object.assign({}, props)),
-        vogais: () => React.createElement(JogoVogais_Young, Object.assign({}, props)),
-        numeros: () => React.createElement(JogoNumeros_Young, Object.assign({}, props)),
-        cores: () => React.createElement(JogoCores_Young, Object.assign({}, props)),
-        formas: () => React.createElement(JogoFormas_Young, Object.assign({}, props)),
         pescaria: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'pescaria' })),
-        memoria: () => React.createElement(JogoMemoria_Young, Object.assign({}, props)),
-        contar: () => React.createElement(ContaComigo, Object.assign({}, props)),
         baloes: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'baloes' })),
         animais: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'animais' })),
         frutos: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'frutos' })),
