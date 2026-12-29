@@ -16,7 +16,7 @@ button{font:inherit;border:0;border-radius:18px;padding:12px 16px;background:#ff
 .p canvas{width:100%;height:100%;pointer-events:none}.p span{position:absolute;left:50%;top:50%;translate:-30% -35%;width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:#111}
 .p.m{width:122px;height:86px}.p.m span{width:40px;height:40px}.abana{animation:a .4s}@keyframes a{25%{rotate:14deg}75%{rotate:-14deg}}
 #barco{position:absolute;top:2%;left:50%;translate:-50% 0;font-size:3.2rem;animation:barco 2.4s ease-in-out infinite alternate}@keyframes barco{from{rotate:-7deg}to{rotate:7deg}}
-#aviso{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;overflow:auto;align-items:center;justify-content:center;background:#082F49e6;color:#fff;z-index:9}
+#aviso{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;overflow:auto;align-items:center;justify-content:safe center;background:#082F49e6;color:#fff;z-index:9}
 #mar{background:#075985 url(fundos/mar1.jpg) center/100% 100%}.onda,.alga,#areia{display:none}.luz{opacity:.4}
 </style></head><body><div id="j"><div id="topo"><button id="menuB" aria-label="Menu">🏠</button><button id="pede" aria-label="Ouvir outra vez">🔊 <b id="alvo"></b></button><span id="conta">🐟</span></div>
 <div id="mar"><div id="barco">⛵</div><div id="aviso"></div></div></div><script src="peixes.js"></script>
@@ -36,6 +36,11 @@ const LETRAS=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(l=>it(l,"a letra "+l)),VOG=[.
 const sil=s=>it(s,s.toLowerCase()),palavra=(e,p)=>({seq:p.split("-").map(sil),dica:e,palavra:p.replace(/-/g,"").toLowerCase()});
 const fam=c=>partes([..."AEIOU"].map(v=>sil(c+v)),5).map(x=>ordem(x));
 const CORES=[["vermelho","#DC2626"],["azul","#2563EB"],["amarelo","#FACC15"],["verde","#16A34A"],["laranja","#F97316"],["roxo","#7E22CE"],["cor-de-rosa","#F472B6"],["castanho","#78350F"],["preto","#111827"],["branco","#FFFFFF"]].map(([n,c])=>({id:n,cor:c,nome:"o peixe "+n,ver:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="'+c+'" stroke="#0C4A6E" stroke-width="3"/></svg>'}));
+/* vindos do Conta comigo e do Jacaré Guloso: a resposta não aparece nem é dita */
+const escondido=(v,todos,frase,dica)=>({seq:[it(String(v))],todos,frase,dica}),ate=n=>nums(1,1,n),sorteia=(de,a)=>de+Math.floor(Math.random()*(a-de+1));
+const contar=(de,a)=>Array.from({length:5},()=>{const n=sorteia(de,a),e=baralha(["🍎","🐟","⭐","🥭","⚽"])[0];return escondido(n,ate(a+2),"Conta e pesca o número",e.repeat(n))});
+const maior=(a)=>Array.from({length:5},()=>{const n=sorteia(3,a);return escondido(n,ate(n-1),"Pesca o número maior","🐊")});
+const LIVRES=["contar","maior"];
 const MODOS={
  numeros:["🔢 Números",()=>[partes(nums(1,1,10),5),partes(nums(11,1,10),5),partes(nums(10,10,10),5)].map(n=>n.map(x=>ordem(x)))],
  abc:["🔤 Abecedário",()=>[partes(LETRAS.slice(0,10),5),partes(LETRAS.slice(10,20),5),partes(LETRAS.slice(20),6)].map(n=>n.map(x=>ordem(x)))],
@@ -45,14 +50,16 @@ const MODOS={
   baralha([["⚽","BO-LA"],["🐱","GA-TO"],["🦆","PA-TO"],["🏠","CA-SA"],["🐸","SA-PO"],["🌙","LU-A"],["🐭","RA-TO"]]).slice(0,5).map(x=>palavra(...x)),
   baralha([["🍌","BA-NA-NA"],["🐒","MA-CA-CO"],["👟","SA-PA-TO"],["🪆","BO-NE-CA"],["🍅","TO-MA-TE"],["🐎","CA-VA-LO"]]).slice(0,5).map(x=>palavra(...x))]],
  formas:["🔺 Formas",()=>[1,2,3].map(()=>baralha(FORMAS).slice(0,5).map(f=>livre(f,FORMAS)))],
- cores:["🎨 Cores",()=>[CORES.slice(0,4),CORES.slice(0,7),CORES].map(l=>baralha(l).slice(0,4).map(c=>livre(c,l)))]};
+ cores:["🎨 Cores",()=>[CORES.slice(0,4),CORES.slice(0,7),CORES].map(l=>baralha(l).slice(0,4).map(c=>livre(c,l)))],
+ contar:["🐣 Contar",()=>[contar(1,3),contar(3,6),contar(5,10)]],
+ maior:["🐊 Qual é maior?",()=>[maior(5),maior(10),maior(20)]]};
 let modo,nivel,niveis,ronda,r,i,peixes=[],joga=false,antes=0,ac;
 function som(a,b){try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+.25);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.01,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)}catch(e){}}
 // três sons de cada tipo, um de cada vez
 const lista=n=>[1,2,3].map(k=>{const a=new Audio("sons/agua/"+n+k+".mp3");a.preload="auto";return a}),AGUA=lista("agua"),BOLHA=lista("bolha");
 function toque(l){if(!SOM)return;const a=l.shift();l.push(a);a.currentTime=0;a.play().catch(()=>{})}
 function fala(x){if(!SOM)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang="pt-PT";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
-const pedir=()=>fala((r.palavra&&!i?r.palavra+". ":"")+"Pesca "+r.seq[i].nome);
+const pedir=()=>fala(r.frase||(r.palavra&&!i?r.palavra+". ":"")+"Pesca "+r.seq[i].nome);
 function ecra(html,botoes){joga=false;const a=$("aviso");a.style.display="flex";a.innerHTML=html;botoes.forEach(([t,f])=>{const b=document.createElement("button");b.innerHTML=t;b.onclick=f;a.appendChild(b)})}
 function limpa(){peixes.forEach(p=>p.el.remove());peixes=[]}
 /* cada modo abre quando o anterior é terminado até ao último nível; guardado por criança */
@@ -61,11 +68,11 @@ let memoria=0;
 const feitos=()=>{try{return Math.max(memoria,Number(localStorage.getItem(chave()))||0)}catch(e){return memoria}};
 function concluiu(m){memoria=Math.max(feitos(),Object.keys(MODOS).indexOf(m)+1);try{localStorage.setItem(chave(),memoria)}catch(e){}}
 function menu(){limpa();r=null;$("alvo").textContent="";$("conta").textContent="";const l=Object.entries(MODOS),f=feitos(),nome=t=>t.slice(t.indexOf(" ")+1);
- ecra('<div style="font-size:3rem">🎣</div><div>Pescaria</div>',l.map(([k,m],n)=>n<=f?[m[0]+(n<f?" ✅":""),()=>comeca(k,0)]:["🔒 "+nome(m[0]),()=>fala("Primeiro termina "+nome(l[n-1][1][0]))]));
- [...$("aviso").querySelectorAll("button")].forEach((b,n)=>{if(n>f&&n<l.length)b.style.opacity=".55"})}
+ ecra('<div style="font-size:3rem">🎣</div><div>Pescaria</div>',l.map(([k,m],n)=>n<=f||LIVRES.includes(k)?[m[0]+(n<f?" ✅":""),()=>comeca(k,0)]:["🔒 "+nome(m[0]),()=>fala("Primeiro termina "+nome(l[n-1][1][0]))]));
+ [...$("aviso").querySelectorAll("button")].forEach((b,n)=>{if(n>f&&n<l.length&&!LIVRES.includes(l[n][0]))b.style.opacity=".55"})}
 function sair(){if(APP)envia("wk-sair");else location.href="./"}
 function comeca(m,n){modo=m;niveis=MODOS[m][1]();nivel=n;ronda=0;$("aviso").style.display="none";nova()}
-function guia(){$("alvo").innerHTML=(r.dica?r.dica+" ":"")+(r.livre?r.seq[0].ver+" "+"✔".repeat(i):r.seq.map((x,k)=>'<span style="opacity:'+(k<i?1:k==i?.55:.2)+'">'+x.ver+'</span>').join(" "))}
+function guia(){$("alvo").innerHTML=r.frase?r.dica+(i?" ✔":" ❓"):(r.dica?r.dica+" ":"")+(r.livre?r.seq[0].ver+" "+"✔".repeat(i):r.seq.map((x,k)=>'<span style="opacity:'+(k<i?1:k==i?.55:.2)+'">'+x.ver+'</span>').join(" "))}
 let volta=Math.random()*FOLHAS.length|0;
 function nova(){limpa();mar.style.backgroundImage="url(fundos/mar"+(modo==="cores"?1:nivel%3+1)+".jpg)";volta+=3;r=niveis[nivel][ronda];i=0;guia();$("conta").textContent=(ronda+1)+"/"+niveis[nivel].length;
  const de=r.todos||niveis.flat().flatMap(x=>x.seq).filter((x,k,l)=>l.findIndex(y=>y.id===x.id)===k);
@@ -80,14 +87,14 @@ function junta(item,k,n){const el=document.createElement("button");el.className=
  const h=mar.clientHeight,tela=el.firstChild.getContext("2d"),p={el,tela,tipo:(k+volta)%FOLHAS.length,item,d:k%2?1:-1,x:R(0,mar.clientWidth-156),y:h*.17+k*(h*.81-105)/Math.max(1,n-1),v:R(60,95)+nivel*28,f:R(0,6)};
  if(item.cor){el.lastChild.style.display="none";el.firstChild.style.filter="drop-shadow(0 0 2px #fff) drop-shadow(0 0 3px #fff)";el.setAttribute("aria-label",item.nome)}if(n>7)el.classList.add("m");el.onpointerdown=()=>toca(p);mar.appendChild(el);peixes.push(p)}
 function toca(p){if(!joga)return;
- if(p.item.id!==r.seq[i].id){p.el.classList.remove("abana");void p.el.offsetWidth;p.el.classList.add("abana");toque(BOLHA);fala("Esse é "+p.item.nome+". Pesca "+r.seq[i].nome);return}
+ if(p.item.id!==r.seq[i].id){p.el.classList.remove("abana");void p.el.offsetWidth;p.el.classList.add("abana");toque(BOLHA);fala("Esse é "+p.item.nome+". "+(r.frase||"Pesca "+r.seq[i].nome));return}
  toque(AGUA);i++;guia();
  if(r.livre)p.x=p.d>0?-140:mar.clientWidth+12;else{p.el.remove();peixes.splice(peixes.indexOf(p),1)}
  if(i<r.seq.length){fala(p.item.nome);return}
  joga=false;envia("wk-acerto",10);fala(r.palavra?r.palavra+"! Muito bem!":p.item.nome+". Muito bem!");
  setTimeout(()=>{if(!r)return;if(++ronda<niveis[nivel].length)return nova();
   const mais=nivel+1<niveis.length;
-  if(!mais)concluiu(modo);
+  if(!mais&&!LIVRES.includes(modo))concluiu(modo);
   ecra('<div style="font-size:4rem">🏆</div><div>Muito bem!</div>'+"⭐".repeat(nivel+1),[mais?["➡️ Nível "+(nivel+2),()=>comeca(modo,nivel+1)]:["↻ Jogar outra vez",()=>comeca(modo,0)],["🏠 Menu",menu]])},2000)}
 const PEIXES=FOLHAS.map(u=>{const i=new Image();i.src=u;return i});
 /* o preto é um peixe preto do modelo, sem pintura por cima */
