@@ -95,8 +95,10 @@
 
   // Som realista de estouro de balão ("POP") e efeito de erro
   let ctx = null; // um só: o navegador limita quantos se podem criar
+  const BOLHAS = [1, 2, 3].map(k => { const a = new Audio("sons/agua/bolha" + k + ".mp3"); a.preload = "auto"; return a; });
   function tocarSom(tipo) {
     if (!SOM) return;
+    if (tipo === "pop") { const a = BOLHAS.shift(); BOLHAS.push(a); a.currentTime = 0; a.play().catch(() => {}); return; }
     try {
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
       ctx.resume();
