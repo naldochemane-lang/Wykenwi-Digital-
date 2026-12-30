@@ -144,3 +144,28 @@ window.WykenwiEconomia = window.WykenwiEconomia || (function () {
 
   return { TAXA_CONVERSAO, getEstrelas, getSaldoMT, getComprados, trocarEstrelasPorMT, comprarItem, atualizarBadgesNaTela };
 })();
+
+/* Aviso "Já podes comprar!" quando as estrelas e os MT chegam para um brinquedo novo (uma vez por brinquedo). */
+(function () {
+  if (/loja\.html$/.test(location.pathname)) return;
+  const BRINQUEDOS = [["bola", "a Bola", 200], ["carro", "o Carro", 35], ["lousa", "a Lousa", 50]];
+  function ver() {
+    const E = window.WykenwiEconomia;
+    if (!E || !document.body || document.getElementById("wk-aviso")) return;
+    if (window.WkPerfil && !window.WkPerfil.activo) return;
+    const chave = "wk-avisados:" + ((window.WkPerfil && window.WkPerfil.activo && window.WkPerfil.activo.id) || window.name || "");
+    let avisados = [];
+    try { avisados = JSON.parse(localStorage.getItem(chave)) || []; } catch (e) {}
+    const tem = E.getComprados(), total = E.getSaldoMT() + E.getEstrelas() * 5;
+    const novo = BRINQUEDOS.find(([id, , preco]) => total >= preco && !avisados.includes(id) && !tem.includes(id) && !tem.includes("brinq_" + id));
+    if (!novo) return;
+    localStorage.setItem(chave, JSON.stringify(avisados.concat(novo[0])));
+    const a = document.createElement("div");
+    a.id = "wk-aviso";
+    a.textContent = "🎉 Já podes comprar " + novo[1] + " na Loja!" + (E.getSaldoMT() < novo[2] ? " Troca as tuas ⭐ no banco." : "");
+    a.style.cssText = "position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:100001;padding:16px;border-radius:20px;background:linear-gradient(90deg,#FDE047,#FACC15);color:#713F12;font:900 18px system-ui;text-align:center;box-shadow:0 0 24px #FDE047;pointer-events:none";
+    document.body.appendChild(a);
+    setTimeout(() => a.remove(), 4500);
+  }
+  setInterval(ver, 2500);
+})();
