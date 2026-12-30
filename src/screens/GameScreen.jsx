@@ -123,10 +123,18 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
     const [showXp, setShowXp] = useState(false);
     const [xpVal, setXpVal] = useState(0);
     const [estrelaLoja, setEstrelaLoja] = useState(false);
+    // Jogos com "+1 ⭐" próprio (comum.js) avisam com "wk-juice": a app não repete o aviso nesses.
+    const juiceRef = useRef(false);
+    useEffect(() => {
+        const ouvir = e => { if (e.data && e.data.tipo === 'wk-juice') juiceRef.current = true; };
+        window.addEventListener('message', ouvir);
+        return () => window.removeEventListener('message', ouvir);
+    }, []);
     const [combo, setCombo] = useState(0);
     const [showCombo, setShowCombo] = useState(false);
     const [parts, setParts] = useState(false);
     const [syncStatus, setSyncStatus] = useState('idle'); // 'idle' | 'sync' | 'ok' | 'erro'
+    useEffect(() => { juiceRef.current = false; }, [jogoAtual]);
     // Enviar para a nuvem ao voltar ao mapa e quando a app passa para segundo plano.
     useEffect(() => {
         const aoSair = () => { if (document.visibilityState === 'hidden') enviarAgendado(perfilSelecionado, 0); };
@@ -212,7 +220,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         }
     }, [xp]);
     const ganharXp = useCallback((val) => {
-        if (jogoAtual && creditarAcerto(perfilSelecionado.id)) {
+        if (jogoAtual && creditarAcerto(perfilSelecionado.id) && !juiceRef.current) {
             setEstrelaLoja(true);
             setTimeout(() => setEstrelaLoja(false), 1700);
         }
