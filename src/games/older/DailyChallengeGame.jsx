@@ -11,6 +11,15 @@ import { gerarRelogio } from './ClockGame.jsx';
 const GERADORES = [gerarZe, gerarQuiz, gerarCorrida, gerarRelogio];
 const CHAVE = 'wk-dia';
 
+// Baú: 5 MT no 1.º dia, 10 no 2.º … e 100 MT no 7.º. Depois recomeça.
+const premio = n => { const d = (n - 1) % 7 + 1; return d === 7 ? 100 : d * 5; };
+const pagarBau = n => {
+    const p = `p:${sessionStorage.getItem('wk-perfil') || '_'}:`;
+    const mt = Number(localStorage.getItem(p + 'wykenwi_saldo_mt')) || 0;
+    localStorage.setItem(p + 'wykenwi_saldo_mt', String(mt + premio(n)));
+    localStorage.setItem(p + 'wk-carteira-ts', String(Date.now()));
+};
+
 const registarDia = () => {
     let n = 1;
     try {
@@ -18,6 +27,7 @@ const registarDia = () => {
         const o = JSON.parse(localStorage.getItem(CHAVE) || '{}');
         n = o.t === t ? o.n : (o.t === y ? o.n + 1 : 1);
         localStorage.setItem(CHAVE, JSON.stringify({ t, n }));
+        if (o.t !== t) pagarBau(n); // o baú só abre uma vez por dia
     }
     catch (_e) { /* sem armazenamento: série = 1 */ }
     return n;
@@ -69,6 +79,10 @@ function Desafio({ faixa, onXp, onFim, onRepetir }) {
                 <div style={{ fontSize: '5rem', animation: 'popIn .55s cubic-bezier(.34,1.56,.64,1)' }}>🏆</div>
                 <div style={{ fontFamily: "'Baloo 2',cursive", fontWeight: 900, fontSize: '1.6rem', color: '#B45309' }}>Desafio do dia concluído!</div>
                 <div style={{ fontFamily: 'Nunito,sans-serif', fontWeight: 800, fontSize: '1.2rem', color: '#78350F' }}>+3 ⭐ de bónus</div>
+                <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#15803D' }}>🎁 Baú do dia {(serie - 1) % 7 + 1}: {premio(serie)} MT{(serie - 1) % 7 === 6 ? ' — SUPER PRÉMIO!' : ''}</div>
+                <div style={{ display: 'flex', gap: 4, fontSize: '.8rem', color: '#78350F' }}>
+                    {[1, 2, 3, 4, 5, 6, 7].map(d => <span key={d} style={{ padding: '6px 4px', borderRadius: 8, background: d <= (serie - 1) % 7 + 1 ? '#FACC15' : '#fff' }}>{d === 7 ? '👑' : '🎁'}<br />D{d}</span>)}
+                </div>
                 <div style={{ fontFamily: "'Baloo 2',cursive", fontWeight: 900, fontSize: '1.3rem', color: '#DC2626' }}>🔥 Série: {serie} {serie === 1 ? 'dia' : 'dias'}</div>
                 <button onClick={onRepetir} style={{ background: `linear-gradient(135deg,${F.cor},${F.sombra})`, border: 'none', borderRadius: 18, padding: '14px 30px', color: '#fff',
                     fontFamily: "'Baloo 2',cursive", fontWeight: 900, fontSize: '1.2rem', boxShadow: `0 6px 0 ${F.sombra}`, cursor: 'pointer' }}>🔁 Jogar outra vez</button>
