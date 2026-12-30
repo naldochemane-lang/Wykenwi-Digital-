@@ -109,6 +109,8 @@ window.Juice=(()=>{
     erro(){seguidos=0;vibrar(120);tremer(7)},
     zerar(){seguidos=0}};
 })();
+/* Avisa a app: este jogo já mostra o "+1 ⭐" (a app não repete o seu aviso). */
+send("wk-juice");
 /* Na aplicação é o GameScreen que dá a estrela; aberto sozinho, o jogo dá-a aqui. */
 function darEstrela(){
   if(!APP)try{localStorage.setItem("wykenwi_estrelas",(Number(localStorage.getItem("wykenwi_estrelas"))||0)+1);localStorage.setItem("wk-carteira-ts",Date.now())}catch(e){}
