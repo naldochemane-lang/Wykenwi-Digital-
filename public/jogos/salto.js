@@ -60,26 +60,12 @@
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-PT'; u.rate = .8; speechSynthesis.speak(u); } catch (e) {}
   }
   const faixaX = i => $('pista').clientWidth * (i + .5) / 3;
-  // carro 3D como o da corrida: as rodas viram já, a carroçaria segue com atraso
-  let volante = 0, corpo = 0, tempo = 0;
-  function desenhar3d() {
-    if (typeof M3D === 'undefined' || !carro || !carW) return;
-    const d = $('carro').firstElementChild, lado = carW * 2, px = Math.round(lado * (devicePixelRatio || 1));
-    let t = d.firstElementChild;
-    if (!t) { t = document.createElement('canvas'); t.style.position = 'absolute'; d.style.position = 'relative'; d.appendChild(t); }
-    if (t.width !== px) t.width = t.height = px;
-    t.style.width = t.style.height = lado + 'px'; t.style.left = (carW - lado) / 2 + 'px'; t.style.top = carH - lado * .75 + 'px';
-    const g = t.getContext('2d'), k = px / lado; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, lado, lado);
-    if (M3D.desenhar(g, carro[0], lado / 2, lado * .75, $('pista').clientWidth / 3 * 1.3, volante, corpo, .6, tempo, corpo * .03)) d.style.backgroundImage = 'none';
-  }
-  if (typeof M3D !== 'undefined' && typeof DADOS3D !== 'undefined') M3D.carregar(DADOS3D, () => desenhar3d());
   function medir() {                                             // tamanho e lugar do carro
     const W = $('pista').clientWidth, H = $('pista').clientHeight;
     if (!carro || !W || !H) return;
     carW = Math.min(W / 3 * .88 * (carro[5] || 1), H * .3 / carro[4]); carH = carW * carro[4]; carY = H - carH - 14;
     const c = $('carro'); c.style.width = carW + 'px'; c.style.height = carH + 'px';
     mover();
-    desenhar3d();
     ESTRADA.desenhar(0);
   }
   function mover(virar) {                                        // carX e alvo vão de 0 a 1 na estrada
@@ -151,12 +137,8 @@
     if (Math.abs(virar) > .25) { sentido = Math.sign(virar); desvio = .35; }   // o desvio fica visível um instante
     else desvio -= dt;
     const lado = desvio > 0 ? sentido : 0;
-    quadro(1);
-    tempo += dt;
-    volante += (Math.max(-1, Math.min(1, (alvo - carX) * 8)) - volante) * Math.min(1, dt * 14);
-    corpo += (volante - corpo) * Math.min(1, dt * 4);
+    quadro(lado + 1);
     mover();
-    desenhar3d();
     ESTRADA.desenhar(vel * dt);
     proxima -= dt;
     if (proxima <= 0 && !ondas.some(o => !o.vista)) lancarOnda();
