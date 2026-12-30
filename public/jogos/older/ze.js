@@ -104,7 +104,7 @@ function trocoLivre(){
       prog["Dar o Troco"]=[((prog["Dar o Troco"]||[])[0]||0)+1];
       try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}
       total();
-      send("wk-acerto",10);
+      send("wk-acerto",10);pagar(1);
       rodada++;setTimeout(()=>{if(area.isConnected)novaRodada()},1600);
     }else if(total()<esperado){elMsg.style.color="#B45309";elMsg.textContent="Ainda falta dinheiro na bandeja!"}
     else{elMsg.style.color="#DC2626";elMsg.textContent="Passou do troco! Toca numa nota na bandeja para tirar."}
