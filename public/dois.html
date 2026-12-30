@@ -19,6 +19,18 @@ iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
 #meio{display:flex;justify-content:center;gap:8px}
 #meio button{padding:6px 12px;font-size:.85rem;background:#334155}
 @media (orientation:landscape){body{flex-direction:row}#meio{flex-direction:column}body.frente #a{transform:none}}
+.mapa{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden}
+.mapa.ilhas{background:linear-gradient(#38BDF8,#BAE6FD 55%,#E0F2FE);color:#1E293B}
+.mapa.planetas{background:radial-gradient(#fff 1px,#0000 2px) 0 0/70px 90px,radial-gradient(at 70% 10%,#5B21B6,#1E1B4B 70%);color:#1E293B}
+.topo{position:sticky;top:0;z-index:2;display:flex;gap:5px;padding:6px;align-items:center}
+.topo span,.topo button{background:#fff;color:#1E293B;border-radius:99px;padding:6px 9px;font-size:.8rem;white-space:nowrap}.topo button:first-of-type{margin-left:auto}
+.trilho{display:flex;flex-direction:column-reverse;align-items:center;padding:4px 0 46px}
+.no{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;padding:6px;color:inherit;position:relative;translate:-62px 0;width:140px}
+.no:nth-child(even){translate:62px 0}
+.no i{font-style:normal;font-size:2.3rem;display:grid;place-items:center;width:78px;height:78px}
+.ilhas .no i{width:96px;height:64px;border-radius:50%;background:radial-gradient(at 50% 30%,#BBF7D0,#22C55E);box-shadow:0 12px 0 -3px #92400E,0 0 0 4px #fff6;margin-bottom:10px}
+.planetas .no i{border-radius:50%;background:radial-gradient(at 30% 25%,#fff8,var(--c) 55%);box-shadow:0 0 0 4px #fff5,0 0 18px var(--c)}
+.no b{background:#fff;color:#1E293B;border-radius:99px;padding:3px 10px;font-size:.78rem}
 </style>
 </head>
 <body class="frente">
@@ -26,7 +38,14 @@ iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
 <div id="meio"><button id="sair">✕ Sair</button><button id="virar">🔃 Virar</button></div>
 <div class="lado" id="b"></div>
 <script>
-const JOGOS=[["animais","🦁 Animais"],["frutos","🍎 Frutos"],["sombras","🦒 Sombras"],["musica46","🎵 Música"],["pontos46","✨ Pontos"],["letras","🔤 Letras"],["frases","💬 Frases"],["relogio","🕒 Relógio"],["quiz","❓ Quiz"],["desafio","🎯 Desafio"],["corrida","🏎️ Contas"],["ze","🛒 Mercado"]];
+/* os mesmos jogos da app, separados por idade: [página, emoji, nome, cor] */
+const JOGOS={
+ ilhas:[["pescaria.html","🎣","Pescaria"],["jogo-baloes.html","🎈","Balões"],["jogo-animais.html","🦁","Sons dos animais"],["jogo-frutos.html","🥭","Mercado dos frutos"],["jogo-sombras.html","🦒","Sombras"],["jogo-mesa.html","🪄","O que falta?"],["jogo-letras.html","🔤","Primeira letra"],["jogo-musica46.html","🎵","Música"],["jogo-pontos46.html","✨","Liga os pontos"]],
+ planetas:[["jogo-salto.html","🚗","Salto das Letras","#0EA5E9"],["jogo-ze.html","🛒","Mercado do Zé","#0284C7"],["jogo-voo.html","✈️","Voo da Natureza","#0891B2"],["jogo-corrida.html","🏎️","Corrida de contas","#F97316"],["jogo-frases.html","💬","Frases","#EC4899"],["jogo-quiz.html","🇲🇿","Quiz","#15803D"],["jogo-relogio.html","🕒","Relógio","#8B5CF6"],["jogo-desafio.html","🔥","Desafio do dia","#DC2626"]]};
+const idade=p=>/4|young/i.test(String(p.faixa||p.idade||p.id))?"ilhas":"planetas";
+const ler=(p,k)=>Number(localStorage.getItem("p:"+p.id+":"+k))||0;
+function saldo(l){if(l.saldo&&l.perfil)l.saldo.textContent="⭐ "+ler(l.perfil,"wykenwi_estrelas")+" · 💵 "+ler(l.perfil,"wykenwi_saldo_mt")+" MT"}
+addEventListener("storage",()=>lados.forEach(saldo));
 let perfis=[];try{perfis=JSON.parse(localStorage.getItem("lerbem_perfis_v2"))||[]}catch(e){}
 const lados=[{el:document.getElementById("a")},{el:document.getElementById("b")}];
 function botao(pai,texto,accao){const b=document.createElement("button");b.textContent=texto;b.onclick=accao;pai.appendChild(b);return b}
@@ -34,15 +53,23 @@ function menu(l,titulo){l.el.innerHTML="";const m=document.createElement("div");
 function quem(l){l.perfil=null;const m=menu(l,perfis.length<2?"São precisos dois perfis na app":"Quem joga deste lado?");
   perfis.forEach(p=>{const b=botao(m,(p.avatar||"🙂")+" "+(p.nome||p.name||"Jogador"),()=>{l.perfil=p;escolher(l);lados.filter(o=>o!==l&&!o.perfil).forEach(quem)});
     b.disabled=lados.some(o=>o!==l&&o.perfil&&o.perfil.id===p.id)})}
-function escolher(l){const m=menu(l,(l.perfil.nome||l.perfil.name||"Jogador")+", escolhe o jogo");JOGOS.forEach(([id,t])=>botao(m,t,()=>abrir(l,id)));const bs=botao(m,l.mudo?"🔇 Sem som":"🔊 Com som",()=>{l.mudo=!l.mudo;bs.textContent=l.mudo?"🔇 Sem som":"🔊 Com som"});botao(m,"👤 Trocar",()=>{quem(l);lados.filter(o=>o!==l&&!o.perfil).forEach(quem)})}
-function abrir(l,jogo){l.el.innerHTML="";const f=document.createElement("iframe");f.name="wk-perfil:"+l.perfil.id;f.allow="autoplay";f.src="jogo-"+jogo+".html?som="+(l.mudo?0:1);l.el.appendChild(f);l.quadro=f;botao(l.el,"Jogos",()=>escolher(l)).className="trocar";ajustar(l)}
+function escolher(l){l.el.innerHTML="";l.quadro=null;const tema=idade(l.perfil),nome=l.perfil.nome||l.perfil.name||"Jogador";
+  const m=document.createElement("div");m.className="mapa "+tema;l.el.appendChild(m);
+  const topo=document.createElement("div");topo.className="topo";m.appendChild(topo);
+  const chip=t=>{const x=document.createElement("span");x.textContent=t;topo.appendChild(x);return x};
+  chip((l.perfil.avatar||"🙂")+" "+nome);l.saldo=chip("");saldo(l);
+  const bs=botao(topo,l.mudo?"🔇":"🔊",()=>{l.mudo=!l.mudo;bs.textContent=l.mudo?"🔇":"🔊"});botao(topo,"👤",()=>{quem(l);lados.filter(o=>o!==l&&!o.perfil).forEach(quem)});
+  const tr=document.createElement("div");tr.className="trilho";m.appendChild(tr);
+  JOGOS[tema].forEach(([pag,emoji,t,cor])=>{const b=botao(tr,"",()=>abrir(l,pag));b.className="no";if(cor)b.style.setProperty("--c",cor);b.innerHTML="<i>"+emoji+"</i><b>"+t+"</b>"});
+  m.scrollTop=m.scrollHeight}
+function abrir(l,jogo){l.el.innerHTML="";const f=document.createElement("iframe");f.name="wk-perfil:"+l.perfil.id;f.allow="autoplay";f.src=jogo+"?som="+(l.mudo?0:1);l.el.appendChild(f);l.quadro=f;botao(l.el,"Jogos",()=>escolher(l)).className="trocar";ajustar(l)}
 /* o jogo julga ter um ecrã de telemóvel inteiro e é encolhido para caber na metade */
 function ajustar(l){if(!l.quadro)return;const w=l.el.clientWidth,h=l.el.clientHeight,k=Math.min(1,w/360,h/600);l.quadro.style.width=w/k+"px";l.quadro.style.height=h/k+"px";l.quadro.style.transform="scale("+k+")"}
 addEventListener("resize",()=>lados.forEach(ajustar));
 addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;const l=lados.find(o=>o.quadro&&o.quadro.contentWindow===e.source);if(!l)return;
   if(e.data.tipo==="wk-sair")return escolher(l);
   /* cada acerto dá uma estrela ao perfil deste lado, como na app */
-  if(e.data.tipo==="wk-acerto")try{const k="p:"+l.perfil.id+":";localStorage.setItem(k+"wykenwi_estrelas",(Number(localStorage.getItem(k+"wykenwi_estrelas"))||0)+1);localStorage.setItem(k+"wk-carteira-ts",Date.now())}catch(x){}});
+  if(e.data.tipo==="wk-acerto")try{const k="p:"+l.perfil.id+":";localStorage.setItem(k+"wykenwi_estrelas",(Number(localStorage.getItem(k+"wykenwi_estrelas"))||0)+1);localStorage.setItem(k+"wk-carteira-ts",Date.now());saldo(l)}catch(x){}});
 document.getElementById("virar").onclick=()=>{document.body.classList.toggle("frente");lados.forEach(ajustar)};
 document.getElementById("sair").onclick=()=>location.href="./";
 lados.forEach(quem);
