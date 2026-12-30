@@ -95,6 +95,7 @@ function cara(feliz){
   i.src="fotos/"+(feliz?"feliz":"triste")+"-"+(kid()?"4-6":"7-9")+".jpg";
 }
 /* JUICE: vibração, texto que sobe e tremor. Noutro jogo basta chamar Juice.acerto() ou Juice.erro(). */
+document.head.appendChild(Object.assign(document.createElement("script"),{src:"jogos/ovo.js"}));
 window.Juice=(()=>{
   let seguidos=0,ctx,musica,espera;
   const calmo=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -147,7 +148,7 @@ function darEstrela(){
   if(!APP)try{localStorage.setItem("wykenwi_estrelas",(Number(localStorage.getItem("wykenwi_estrelas"))||0)+1);localStorage.setItem("wk-carteira-ts",Date.now())}catch(e){}
   setTimeout(()=>{if($("#stars"))total()},100);
 }
-function win(after,m,v){Juice.acerto();cara(true);res.push(!falhou);barra();send("wk-acerto",cur&&cur.n==="Relógio"?12:10);darEstrela();m=m||pick(["Muito bem! 🎉","Boa! ⭐","Fantástico! 🌟"]);msg(m);if(kid())say(v||clean(m));burst();after?after():go()}
+function win(after,m,v){Juice.acerto();try{const k="p:"+(sessionStorage.getItem("wk-perfil")||"_")+":wk-missoes",d=new Date().toDateString();let m=JSON.parse(localStorage.getItem(k)||"null");if(!m||m.d!==d)m={d:d,c:{}};m.c.acertos=(m.c.acertos||0)+1;localStorage.setItem(k,JSON.stringify(m))}catch(e){}cara(true);res.push(!falhou);barra();send("wk-acerto",cur&&cur.n==="Relógio"?12:10);darEstrela();m=m||pick(["Muito bem! 🎉","Boa! ⭐","Fantástico! 🌟"]);msg(m);if(kid())say(v||clean(m));burst();after?after():go()}
 function wrong(b,t,v){Juice.erro();cara(false);falhou=true;if($("#carro"))anda(onde,Math.max(.01,passo(pos)-.18));b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),400);msg(t||"Tenta outra vez 💪");if(kid())say(v||"Tenta outra vez")}
 function near(n,st){const c=sh([n+st,n-st,n+2*st,n-2*st].filter(x=>x>=0&&x!==n));return sh([n,c[0],c[1]])}
 /* emojis com foto em animais/; sem o ficheiro, fica o emoji */
@@ -197,7 +198,7 @@ function pagar(n){
 function fim(){
   $("#stage").className="card";
   const c=res.filter(Boolean).length,passou=c>=MIN,n=passou?5:0,s=[...est(cur)];
-  s[nivel-1]=Math.max(s[nivel-1],n);prog[cur.k||cur.n]=s;try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}total();pagar(n);
+  s[nivel-1]=Math.max(s[nivel-1],n);prog[cur.k||cur.n]=s;try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}total();pagar(n);if(n>0)setTimeout(()=>window.wkOvo&&wkOvo("animal"),1200);
   const t=passou?(nivel<(cur.nl||3)?"Passaste o nível!":"Completaste o último nível!"):"Quase! Tenta outra vez.";
   $("#prog").innerHTML="";$("#msg").textContent="";
   const corre=typeof corrida==="function"&&cur.run===corrida;
