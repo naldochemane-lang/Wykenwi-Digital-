@@ -12,6 +12,7 @@ export const MUNDOS_YOUNG = [
 export const MUNDOS_OLDER = [
     { id: 'leitura', nome: 'Leitura', emoji: '📖', cor: '#0EA5E9', sombra: '#0174A8', desc: 'Palavras e frases', max: 20 },
     { id: 'soletrar', nome: 'Soletrar', emoji: '🔡', cor: '#8B5CF6', sombra: '#5B21B6', desc: 'Apanha as letras', max: 20 },
+    { id: 'salto', nome: 'Salto das Letras', emoji: '🚗', cor: '#0EA5E9', sombra: '#0369A1', desc: 'Conduz e apanha as letras', max: 20 },
     { id: 'matematica', nome: 'Matemática', emoji: '🧮', cor: '#F59E0B', sombra: '#B45309', desc: 'Somar e subtrair', max: 20 },
     { id: 'calendario', nome: 'Calendário', emoji: '📅', cor: '#FB923C', sombra: '#C2410C', desc: 'Dias, meses e horas', max: 20 },
     { id: 'diferente', nome: 'O Intruso', emoji: '🔍', cor: '#EF4444', sombra: '#991B1B', desc: 'Qual é o diferente?', max: 20 },
