@@ -16,7 +16,7 @@ export default function App() {
       <PwaChrome />
       {activeProfile
         ? <GameScreen perfilSelecionado={activeProfile} onLogout={() => setActiveProfile(null)} />
-        : <ProfilesScreen onSelect={p => { entrarPerfil(p.id); setActiveProfile(p); }} />}
+        : <><ProfilesScreen onSelect={p => { entrarPerfil(p.id); setActiveProfile(p); }} /><a href="./dois.html" style={{ display: 'block', margin: '12px auto', padding: '12px 18px', width: 'fit-content', borderRadius: 16, background: '#6366F1', color: '#fff', fontWeight: 800, textDecoration: 'none' }}>👫 Jogar a dois</a></>}
     </>
   );
 }
