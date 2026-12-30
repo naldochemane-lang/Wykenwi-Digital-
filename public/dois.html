@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Jogar a dois · Wykenwi School</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#1E1B4B;font:800 16px system-ui,sans-serif;touch-action:manipulation}
+body{display:flex;flex-direction:column;gap:6px}
+.lado{flex:1;min-height:0;min-width:0;position:relative;overflow:hidden;background:#FFF7ED;color:#1E293B}
+body.frente #a{transform:rotate(180deg)}
+.menu{position:absolute;inset:0;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;align-content:center;justify-content:center;padding:10px;text-align:center}
+.menu h2{width:100%;margin:0;font-size:1.05rem}
+button{font:inherit;border:0;border-radius:14px;padding:10px 12px;background:#6366F1;color:#fff}
+button:disabled{opacity:.35}
+iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
+.trocar{position:absolute;right:4px;bottom:4px;z-index:2;opacity:.85;padding:6px 10px;font-size:.8rem;background:#334155}
+#meio{display:flex;justify-content:center;gap:8px}
+#meio button{padding:6px 12px;font-size:.85rem;background:#334155}
+@media (orientation:landscape){body{flex-direction:row}#meio{flex-direction:column}body.frente #a{transform:none}}
+</style>
+</head>
+<body class="frente">
+<div class="lado" id="a"></div>
+<div id="meio"><button id="sair">✕ Sair</button><button id="virar">🔃 Virar</button></div>
+<div class="lado" id="b"></div>
+<script>
+const JOGOS=[["animais","🦁 Animais"],["frutos","🍎 Frutos"],["sombras","🦒 Sombras"],["musica46","🎵 Música"],["pontos46","✨ Pontos"],["letras","🔤 Letras"],["frases","💬 Frases"],["relogio","🕒 Relógio"],["quiz","❓ Quiz"],["desafio","🎯 Desafio"],["corrida","🏎️ Contas"],["ze","🛒 Mercado"]];
+let perfis=[];try{perfis=JSON.parse(localStorage.getItem("lerbem_perfis_v2"))||[]}catch(e){}
+const lados=[{el:document.getElementById("a")},{el:document.getElementById("b")}];
+function botao(pai,texto,accao){const b=document.createElement("button");b.textContent=texto;b.onclick=accao;pai.appendChild(b);return b}
+function menu(l,titulo){l.el.innerHTML="";const m=document.createElement("div");m.className="menu";const h=document.createElement("h2");h.textContent=titulo;m.appendChild(h);l.el.appendChild(m);l.quadro=null;return m}
+function quem(l){l.perfil=null;const m=menu(l,perfis.length<2?"São precisos dois perfis na app":"Quem joga deste lado?");
+  perfis.forEach(p=>{const b=botao(m,(p.avatar||"🙂")+" "+(p.nome||p.name||"Jogador"),()=>{l.perfil=p;escolher(l);lados.filter(o=>o!==l&&!o.perfil).forEach(quem)});
+    b.disabled=lados.some(o=>o!==l&&o.perfil&&o.perfil.id===p.id)})}
+function escolher(l){const m=menu(l,(l.perfil.nome||l.perfil.name||"Jogador")+", escolhe o jogo");JOGOS.forEach(([id,t])=>botao(m,t,()=>abrir(l,id)));const bs=botao(m,l.mudo?"🔇 Sem som":"🔊 Com som",()=>{l.mudo=!l.mudo;bs.textContent=l.mudo?"🔇 Sem som":"🔊 Com som"});botao(m,"👤 Trocar",()=>{quem(l);lados.filter(o=>o!==l&&!o.perfil).forEach(quem)})}
+function abrir(l,jogo){l.el.innerHTML="";const f=document.createElement("iframe");f.name="wk-perfil:"+l.perfil.id;f.allow="autoplay";f.src="jogo-"+jogo+".html?som="+(l.mudo?0:1);l.el.appendChild(f);l.quadro=f;botao(l.el,"Jogos",()=>escolher(l)).className="trocar";ajustar(l)}
+/* o jogo julga ter um ecrã de telemóvel inteiro e é encolhido para caber na metade */
+function ajustar(l){if(!l.quadro)return;const w=l.el.clientWidth,h=l.el.clientHeight,k=Math.min(1,w/360,h/600);l.quadro.style.width=w/k+"px";l.quadro.style.height=h/k+"px";l.quadro.style.transform="scale("+k+")"}
+addEventListener("resize",()=>lados.forEach(ajustar));
+addEventListener("message",e=>{if(e.origin!==location.origin||!e.data)return;const l=lados.find(o=>o.quadro&&o.quadro.contentWindow===e.source);if(!l)return;
+  if(e.data.tipo==="wk-sair")return escolher(l);
+  /* cada acerto dá uma estrela ao perfil deste lado, como na app */
+  if(e.data.tipo==="wk-acerto")try{const k="p:"+l.perfil.id+":";localStorage.setItem(k+"wykenwi_estrelas",(Number(localStorage.getItem(k+"wykenwi_estrelas"))||0)+1);localStorage.setItem(k+"wk-carteira-ts",Date.now())}catch(x){}});
+document.getElementById("virar").onclick=()=>{document.body.classList.toggle("frente");lados.forEach(ajustar)};
+document.getElementById("sair").onclick=()=>location.href="./";
+lados.forEach(quem);
+</script>
+</body>
+</html>

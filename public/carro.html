@@ -30,6 +30,27 @@
 <script src="carro/dados3d.js"></script>
 <script src="carro/motor3d.js"></script>
 <script src="carro/media.js"></script>
+<script>
+/* cada criança tem o seu recorde, voltas e carros neste aparelho */
+(function () {
+  var id = null;
+  try { id = sessionStorage.getItem("wk-perfil"); } catch (e) {}
+  if (window.name.indexOf("wk-perfil:") === 0) id = window.name.slice(10);
+  if (!id) return;
+  var P = Storage.prototype, ler = P.getItem, por = P.setItem, tirar = P.removeItem, dele = /^(rc-|direccao$)/;
+  function chave(s, k) { return s === window.localStorage && dele.test(k) ? "p:" + id + ":" + k : k; }
+  try {
+    /* o que já existia, misturado, fica com o primeiro perfil que abrir o carro */
+    Object.keys(localStorage).filter(function (k) { return dele.test(k); }).forEach(function (k) {
+      if (ler.call(localStorage, "p:" + id + ":" + k) === null) por.call(localStorage, "p:" + id + ":" + k, ler.call(localStorage, k));
+      tirar.call(localStorage, k);
+    });
+  } catch (e) {}
+  P.getItem = function (k) { return ler.call(this, chave(this, k)); };
+  P.setItem = function (k, v) { por.call(this, chave(this, k), v); };
+  P.removeItem = function (k) { tirar.call(this, chave(this, k)); };
+})();
+</script>
 <script src="carro/jogo.js"></script>
 <div style="position:fixed;bottom:0;left:0;right:0;font:9px/11px sans-serif;text-align:center;color:#475569;pointer-events:none">Carros 3D: Comrade1280 · CC BY 4.0 · sketchfab.com/comrade1280</div>
 </body>
