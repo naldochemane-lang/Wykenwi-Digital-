@@ -118,10 +118,18 @@ function newQ(){
   mode==="seq"?newSeq():newTab();
 }
 
+/* Vitória num nível: dinheiro real na carteira (5 MT por cada estrela do nível). */
+function pagar(n){
+  if(!(n>0))return;const mt=n*5;
+  try{localStorage.setItem("wykenwi_saldo_mt",(Number(localStorage.getItem("wykenwi_saldo_mt"))||0)+mt);localStorage.setItem("wk-carteira-ts",Date.now())}catch(e){return}
+  const d=document.createElement("div");d.textContent="💵 Ganhaste "+mt+" MT!";
+  d.style.cssText="position:fixed;left:16px;right:16px;bottom:24px;z-index:100000;padding:16px;border-radius:20px;background:#DCFCE7;border:3px solid #22C55E;color:#15803D;font:900 22px system-ui;text-align:center";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3000);
+}
 function choose(v,btn){
   if(locked)return;
   if(v===ans){
-    locked=true;stars++;streak++;right++;head();acerto();
+    locked=true;stars++;streak++;right++;head();acerto();if(right%5===0)pagar(2);
     btn.classList.add("ok");
     $("msg").textContent="Muito bem! 🎉";say("Muito bem!");
     if(mode==="seq"){const g=document.querySelector(".box.gap");g.textContent=ans;g.style.background="var(--g)"}

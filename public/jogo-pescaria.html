@@ -22,6 +22,24 @@ button{font:inherit;border:0;border-radius:18px;padding:12px 16px;background:#ff
 <div id="mar"><div id="barco">⛵</div><div id="aviso"></div></div></div><script src="peixes.js"></script>
 <script src="peixes-mais.js"></script>
 <script>
+/* Festa a cada acerto; 10 MT a cada 5 acertos seguidos. Um erro não apaga o dinheiro já ganho. */
+let certos=0;
+function festa(){
+  certos++;envia("wk-juice");
+  const paga=certos%5===0;
+  if(paga)try{const p="p:"+(sessionStorage.getItem("wk-perfil")||"_")+":";
+    localStorage.setItem(p+"wykenwi_saldo_mt",(Number(localStorage.getItem(p+"wykenwi_saldo_mt"))||0)+10);
+    localStorage.setItem(p+"wk-carteira-ts",Date.now())}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+  const voa=(txt,x,y,css)=>{const d=document.createElement("div");d.textContent=txt;
+    d.style.cssText="position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:9999;pointer-events:none;white-space:nowrap;"+css;
+    document.body.appendChild(d);
+    if(d.animate)d.animate([{opacity:1},{opacity:0,transform:"translate(calc(-50% + "+x+"px),calc(-50% + "+y+"px))"}],{duration:1100,easing:"ease-out",fill:"forwards"});
+    setTimeout(()=>d.remove(),1100)};
+  for(let i=0;i<18;i++)voa(["✨","⭐","🫧","🎊"][i%4],(Math.random()-.5)*innerWidth,(Math.random()-.5)*innerHeight*.6,"font-size:26px");
+  voa(paga?"💵 +10 MT!":"+1 ⭐",0,-80,"font:900 34px system-ui;color:#F59E0B;-webkit-text-stroke:6px #fff;paint-order:stroke fill");
+}
+
 const APP=window.parent!==window,SOM=new URLSearchParams(location.search).get("som")!=="0",envia=(tipo,valor)=>{if(APP)parent.postMessage({tipo,valor},location.origin)};
 
 const $=i=>document.getElementById(i),mar=$("mar"),R=(a,b)=>a+Math.random()*(b-a),baralha=a=>[...a].sort(()=>Math.random()-.5);
@@ -67,11 +85,32 @@ const chave=()=>{let id="_";try{id=sessionStorage.getItem("wk-perfil")||"_"}catc
 let memoria=0;
 const feitos=()=>{try{return Math.max(memoria,Number(localStorage.getItem(chave()))||0)}catch(e){return memoria}};
 function concluiu(m){memoria=Math.max(feitos(),Object.keys(MODOS).indexOf(m)+1);try{localStorage.setItem(chave(),memoria)}catch(e){}}
-function menu(){limpa();r=null;$("alvo").textContent="";$("conta").textContent="";const l=Object.entries(MODOS),f=feitos(),nome=t=>t.slice(t.indexOf(" ")+1);
- ecra('<div style="font-size:3rem">🎣</div><div>Pescaria</div>',l.map(([k,m],n)=>n<=f||LIVRES.includes(k)?[m[0]+(n<f?" ✅":""),()=>comeca(k,0)]:["🔒 "+nome(m[0]),()=>fala("Primeiro termina "+nome(l[n-1][1][0]))]));
+/* Contra o tempo: 10 peixes em 60 s. Nunca se perde, só se tenta bater o recorde. */
+let corrida=false,apanhados=0,relogio=null,barra=null;
+const recorde=()=>chave()+"-recorde";
+function pararCorrida(){clearInterval(relogio);relogio=null;if(barra)barra.remove();barra=null}
+function iniciarCorrida(){
+  pararCorrida();apanhados=0;const fim=Date.now()+60000;
+  barra=document.createElement("div");
+  barra.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:50;height:30px;border-radius:15px;background:#fff;overflow:hidden;pointer-events:none;border:2px solid #0891B2;font:900 16px system-ui;text-align:center;line-height:30px;color:#083344";
+  document.body.appendChild(barra);
+  const ver=()=>{const s=Math.max(0,Math.ceil((fim-Date.now())/1000));
+    barra.style.background="linear-gradient(90deg,#FACC15 "+s/60*100+"%,#fff "+s/60*100+"%)";
+    barra.textContent="⏱️ "+s+" s · 🐟 "+apanhados+"/10";if(!s)acabar(s)};
+  ver();relogio=setInterval(ver,250);
+}
+function contaPeixe(){if(!corrida||!relogio)return;if(++apanhados>=10)acabar()}
+function acabar(){
+  pararCorrida();joga=false;r=null;limpa();
+  let antes=0;try{antes=Number(localStorage.getItem(recorde()))||0;if(apanhados>antes)localStorage.setItem(recorde(),apanhados)}catch(e){}
+  ecra('<div style="font-size:4rem">'+(apanhados>=10?"🏆":"🐟")+'</div><div>Apanhaste '+apanhados+' peixes!</div><div>'+(apanhados>antes?"Novo recorde! 🎉":"Recorde: "+antes)+'</div>',
+    [["↻ Jogar de novo",()=>comeca(modo,0)],["🏠 Menu",menu]]);
+}
+function menu(){pararCorrida();limpa();r=null;$("alvo").textContent="";$("conta").textContent="";const l=Object.entries(MODOS),f=feitos(),nome=t=>t.slice(t.indexOf(" ")+1);
+ ecra('<div style="font-size:3rem">🎣</div><div>Pescaria</div>',l.map(([k,m],n)=>n<=f||LIVRES.includes(k)?[m[0]+(n<f?" ✅":""),()=>comeca(k,0)]:["🔒 "+nome(m[0]),()=>fala("Primeiro termina "+nome(l[n-1][1][0]))]).concat([[corrida?"⏱️ Contra o tempo: SIM":"⏱️ Contra o tempo: NÃO",()=>{corrida=!corrida;menu()}]]));
  [...$("aviso").querySelectorAll("button")].forEach((b,n)=>{if(n>f&&n<l.length&&!LIVRES.includes(l[n][0]))b.style.opacity=".55"})}
 function sair(){if(APP)envia("wk-sair");else location.href="./"}
-function comeca(m,n){modo=m;niveis=MODOS[m][1]();nivel=n;ronda=0;$("aviso").style.display="none";nova()}
+function comeca(m,n){modo=m;niveis=MODOS[m][1]();nivel=n;ronda=0;$("aviso").style.display="none";if(corrida)iniciarCorrida();nova()}
 function guia(){$("alvo").innerHTML=r.frase?r.dica+(i?" ✔":" ❓"):(r.dica?r.dica+" ":"")+(r.livre?r.seq[0].ver+" "+"✔".repeat(i):r.seq.map((x,k)=>'<span style="opacity:'+(k<i?1:k==i?.55:.2)+'">'+x.ver+'</span>').join(" "))}
 let volta=Math.random()*FOLHAS.length|0;
 function nova(){limpa();mar.style.backgroundImage="url(fundos/mar"+(modo==="cores"?1:nivel%3+1)+".jpg)";volta+=3;r=niveis[nivel][ronda];i=0;guia();$("conta").textContent=(ronda+1)+"/"+niveis[nivel].length;
@@ -90,9 +129,11 @@ function toca(p){if(!joga)return;
  if(p.item.id!==r.seq[i].id){p.el.classList.remove("abana");void p.el.offsetWidth;p.el.classList.add("abana");toque(BOLHA);fala("Esse é "+p.item.nome+". "+(r.frase||"Pesca "+r.seq[i].nome));return}
  toque(AGUA);i++;guia();
  if(r.livre)p.x=p.d>0?-140:mar.clientWidth+12;else{p.el.remove();peixes.splice(peixes.indexOf(p),1)}
+ contaPeixe();if(!r)return;
  if(i<r.seq.length){fala(p.item.nome);return}
- joga=false;envia("wk-acerto",10);fala(r.palavra?r.palavra+"! Muito bem!":p.item.nome+". Muito bem!");
+ joga=false;envia("wk-acerto",10);festa();fala(r.palavra?r.palavra+"! Muito bem!":p.item.nome+". Muito bem!");
  setTimeout(()=>{if(!r)return;if(++ronda<niveis[nivel].length)return nova();
+  if(corrida){ronda=0;return nova()}
   const mais=nivel+1<niveis.length;
   if(!mais&&!LIVRES.includes(modo))concluiu(modo);
   ecra('<div style="font-size:4rem">🏆</div><div>Muito bem!</div>'+"⭐".repeat(nivel+1),[mais?["➡️ Nível "+(nivel+2),()=>comeca(modo,nivel+1)]:["↻ Jogar outra vez",()=>comeca(modo,0)],["🏠 Menu",menu]])},2000)}

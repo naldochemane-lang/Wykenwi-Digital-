@@ -102,10 +102,18 @@ function pergunta(){
   });
 }
 /* à primeira: 6 = 3 estrelas, 5 = 2, 3 ou 4 = 1; menos de 3 não passa */
+/* Vitória num nível: dinheiro real na carteira (5 MT por cada estrela do nível). */
+function pagar(n){
+  if(!(n>0))return;const mt=n*5;
+  try{localStorage.setItem("wykenwi_saldo_mt",(Number(localStorage.getItem("wykenwi_saldo_mt"))||0)+mt);localStorage.setItem("wk-carteira-ts",Date.now())}catch(e){return}
+  const d=document.createElement("div");d.textContent="💵 Ganhaste "+mt+" MT!";
+  d.style.cssText="position:fixed;left:16px;right:16px;bottom:24px;z-index:100000;padding:16px;border-radius:20px;background:#DCFCE7;border:3px solid #22C55E;color:#15803D;font:900 22px system-ui;text-align:center";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3000);
+}
 function fim(){
   motor(0);
   const n=primeiras>=3?5:0,s=[...est()];
-  s[nivel]=Math.max(s[nivel],n);prog[CHAVE]=s;try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}total();
+  s[nivel]=Math.max(s[nivel],n);prog[CHAVE]=s;try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}total();pagar(n/5*3);
   botoes("#niveis",["1 · Corpo","2 · Funções","3 · Plantas"],nivel,i=>{nivel=i;comecar()});
   $("#q").textContent=(n?"🏆 Chegaste às nuvens! ":"Quase! Tenta outra vez. ")+primeiras+" certas à primeira em "+META+". "+"⭐".repeat(n)+"☆".repeat(5-n);
   const seguir=n&&nivel<2;
