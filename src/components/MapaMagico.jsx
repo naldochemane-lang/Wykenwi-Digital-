@@ -3,6 +3,7 @@ import { AdultGateDialog } from './PrototypeDialogs.jsx';
 import { ligarTelaInteira } from '../services/telaInteira.js';
 import BotaoInstalar from './BotaoInstalar.jsx';
 import './mapa-magico.css';
+import Colecao, { chapeu, estiloMoldura, lerAdorno } from './Colecao.jsx';
 
 // Menu inicial das duas faixas: ilhas (4–6 anos) e planetas (7–9 anos).
 // Os mundos vêm de worlds.js (props mundosYoung / mundosOlder).
@@ -60,6 +61,7 @@ export default function MapaMagico({
   soundEnabled = true, animationsEnabled = true,
 }) {
   const older = faixa === 'older';
+  const [adorno, setAdorno] = useState(lerAdorno);
   const tipo = older ? 'older' : 'young';
   const lista = (older ? mundosOlder : mundosYoung) || [];
   const nome = perfil || 'Amigo';
@@ -218,7 +220,9 @@ export default function MapaMagico({
       <header className="mp-hud">
         <div className="mp-esq">
           <div className="mp-who">
-            <b aria-hidden="true">{avatar || MASCOTE[tipo]}</b>
+            <b aria-hidden="true" style={{ position: 'relative', ...estiloMoldura(adorno) }}>{avatar || MASCOTE[tipo]}
+              {chapeu(adorno) && <span style={{ position: 'absolute', left: 0, right: 0, top: adorno === 'oculos' ? '15%' : '-45%', fontSize: '.65em', textAlign: 'center' }}>{chapeu(adorno)}</span>}
+            </b>
             <span className="mp-pill mp-nome">{nome}</span>
           </div>
           <div className="mp-atalhos">
@@ -308,6 +312,7 @@ export default function MapaMagico({
       )}
 
       <AdultGateDialog open={Boolean(gate)} label={gate} onClose={() => setGate(null)} onSuccess={confirmar} />
+      <Colecao onAdorno={setAdorno} />
     </main>
   );
 }
