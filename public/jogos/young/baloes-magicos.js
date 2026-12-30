@@ -265,7 +265,7 @@
           acertosNaRodada++;
           renderizarProgresso();
           mostrarTextoFlutuante(cx, cy, "POP! ✨");
-          enviar("wk-acerto", 10);
+          enviar("wk-acerto", 10);try{const k="p:"+(sessionStorage.getItem("wk-perfil")||"_")+":wk-missoes",d=new Date().toDateString();let m=JSON.parse(localStorage.getItem(k)||"null");if(!m||m.d!==d)m={d:d,c:{}};m.c.baloes=(m.c.baloes||0)+1;localStorage.setItem(k,JSON.stringify(m))}catch(e){}
 
           if (acertosNaRodada >= META_POR_RODADA) {
             fechada = true;
