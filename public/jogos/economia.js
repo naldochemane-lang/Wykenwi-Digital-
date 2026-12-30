@@ -7,6 +7,7 @@ window.WkPerfil = window.WkPerfil || (function () {
   if (!perfis.length) perfis = [{ id: "kenny_4_6", nome: "Kenny", avatar: "🐣" }, { id: "wyston_7_8", nome: "Wyston", avatar: "🦅" }];
   let id = null;
   try { id = sessionStorage.getItem("wk-perfil"); } catch (e) {}
+  if (window.name.indexOf("wk-perfil:") === 0) id = window.name.slice(10); /* ecrã dividido (dois.html) */
   const activo = perfis.find(p => p.id === id);
   const chave = (store, k) => store === localStorage && CHAVES.includes(k) ? "p:" + (activo ? activo.id : "_") + ":" + k : k;
   P.getItem = function (k) { return ler.call(this, chave(this, k)); };

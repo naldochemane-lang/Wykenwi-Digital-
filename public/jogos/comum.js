@@ -7,6 +7,7 @@ window.WkPerfil = window.WkPerfil || (function () {
   if (!perfis.length) perfis = [{ id: "kenny_4_6", nome: "Kenny", avatar: "🐣" }, { id: "wyston_7_8", nome: "Wyston", avatar: "🦅" }];
   let id = null;
   try { id = sessionStorage.getItem("wk-perfil"); } catch (e) {}
+  if (window.name.indexOf("wk-perfil:") === 0) id = window.name.slice(10); /* ecrã dividido (dois.html) */
   /* um perfil escolhido na app vale mesmo que não esteja na lista guardada */
   const activo = perfis.find(p => p.id === id) || (id ? { id, nome: "Jogador" } : null);
   const chave = (store, k) => store === localStorage && CHAVES.includes(k) ? "p:" + (activo ? activo.id : "_") + ":" + k : k;
@@ -71,7 +72,7 @@ const jogadas=()=>{TOTAL=5;MIN=3};
 let nivel=1,res=[],falhou=false,prog={},filas={};
 try{prog=JSON.parse(localStorage.getItem("wk-niveis"))||{}}catch(e){}
 const est=g=>{const s=prog[g.k||g.n]||[];return Array.from({length:g.nl||3},(_,i)=>s[i]||0)};
-const estrelas=n=>"⭐".repeat(n)+"☆".repeat(3-n);
+const estrelas=n=>"⭐".repeat(Math.min(5,n))+"☆".repeat(Math.max(0,5-n));
 /* O ⭐ do topo é o saldo da carteira (o mesmo da Loja e do mapa), não o total já ganho. */
 const total=()=>{$("#stars").textContent="⭐ "+(Number(localStorage.getItem("wykenwi_estrelas"))||0)};
 /* tira da lista sem repetir até saírem todos */
@@ -157,7 +158,7 @@ function niveis(){
 }
 function fim(){
   $("#stage").className="card";
-  const c=res.filter(Boolean).length,passou=c>=MIN,n=passou?(TOTAL===10?Math.max(1,c-7):c-MIN+1):0,s=[...est(cur)];
+  const c=res.filter(Boolean).length,passou=c>=MIN,n=passou?5:0,s=[...est(cur)];
   s[nivel-1]=Math.max(s[nivel-1],n);prog[cur.k||cur.n]=s;try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}total();
   const t=passou?(nivel<(cur.nl||3)?"Passaste o nível!":"Completaste o último nível!"):"Quase! Tenta outra vez.";
   $("#prog").innerHTML="";$("#msg").textContent="";
