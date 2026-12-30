@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+
+const PEIXES = Array.from({ length: 12 }, (_, i) => `f${i}`);
 
 const ANIMAIS = ['cao','crocodilo','elefante','galo','gato','girafa','leao','macaco','ovelha','pato','peixe','sapo','tartaruga','vaca'];
 const ADORNOS = [
@@ -22,7 +24,15 @@ export default function Colecao({ onAdorno }) {
   const [aberto, setAberto] = useState(false);
   const [novo, setNovo] = useState(null);
   const [, redesenhar] = useState(0);
-  const tidos = ler('wk-album', []);
+  const todos = ler('wk-album', []);
+  const tidos = todos.filter(a => ANIMAIS.includes(a));
+  // As imagens dos peixes são as da Pescaria (public/peixes.js).
+  useEffect(() => {
+    if (!aberto || document.getElementById('wk-peixes')) return;
+    const s = Object.assign(document.createElement('script'), { id: 'wk-peixes', src: 'peixes.js', onload: () => redesenhar(n => n + 1) });
+    document.head.appendChild(s);
+  }, [aberto]);
+  const folhas = typeof FOLHAS !== 'undefined' ? FOLHAS : []; // eslint-disable-line no-undef
   const comprados = ler('wk-adornos', []);
   const mt = Number(localStorage.getItem(chave('wykenwi_saldo_mt'))) || 0;
   // Um ovo por cada 3 estrelas ganhas a completar níveis.
@@ -33,7 +43,7 @@ export default function Colecao({ onAdorno }) {
     const faltam = ANIMAIS.filter(a => !tidos.includes(a));
     if (!ovos || !faltam.length) return;
     const a = faltam[Math.floor(Math.random() * faltam.length)];
-    gravar('wk-album', [...tidos, a]);
+    gravar('wk-album', [...todos, a]);
     setNovo(a);
   };
   const usar = (id, preco) => {
@@ -66,8 +76,22 @@ export default function Colecao({ onAdorno }) {
       <div style={grelha}>
         {ANIMAIS.map(a => tidos.includes(a)
           ? <img key={a} src={`animais/${a}.webp`} alt={a} style={{ width: '100%', aspectRatio: '1', objectFit: 'contain' }} />
-          : <div key={a} style={{ aspectRatio: '1', display: 'grid', placeItems: 'center', fontSize: '2rem', background: '#E2E8F0', borderRadius: 12 }}>❓</div>)}
+          : <div key={a} style={{ position: 'relative', aspectRatio: '1', background: '#E2E8F0', borderRadius: 12 }}>
+              <img src={`animais/${a}.webp`} alt="por descobrir" style={{ width: '100%', height: '100%', objectFit: 'contain', filter: 'brightness(0)', opacity: .8 }} />
+              <b style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: '2rem', color: '#fff' }}>?</b>
+            </div>)}
       </div>
+      {tidos.length < ANIMAIS.length && <p><b>Passa níveis nos jogos para descobrir!</b></p>}
+      <h2>🐟 Os meus peixes ({PEIXES.filter(p => todos.includes(p)).length}/{PEIXES.length})</h2>
+      <div style={grelha}>
+        {PEIXES.map((p, i) => (
+          <div key={p} style={{ position: 'relative', aspectRatio: '4/3', background: '#E0F2FE', borderRadius: 12 }}>
+            {folhas[i] && <div style={{ width: '100%', height: '100%', background: `url(${folhas[i]}) 0 0/800% 100%`, filter: todos.includes(p) ? 'none' : 'brightness(0)' }} />}
+            {!todos.includes(p) && <b style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', fontSize: '1.8rem', color: '#fff', textShadow: '0 0 4px #000' }}>?</b>}
+          </div>
+        ))}
+      </div>
+      <p><b>🎣 Joga a Pescaria para descobrir! Um ovo por cada 10 peixes.</b></p>
       <h2>🎨 O meu avatar · {mt} MT</h2>
       <div style={grelha}>
         {ADORNOS.map(([id, nome, preco]) => (

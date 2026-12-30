@@ -3,6 +3,7 @@ import { AdultGateDialog } from './PrototypeDialogs.jsx';
 import { ligarTelaInteira } from '../services/telaInteira.js';
 import BotaoInstalar from './BotaoInstalar.jsx';
 import './mapa-magico.css';
+import Missoes from './Missoes.jsx';
 import Colecao, { chapeu, estiloMoldura, lerAdorno } from './Colecao.jsx';
 
 // Menu inicial das duas faixas: ilhas (4–6 anos) e planetas (7–9 anos).
@@ -313,6 +314,7 @@ export default function MapaMagico({
 
       <AdultGateDialog open={Boolean(gate)} label={gate} onClose={() => setGate(null)} onSuccess={confirmar} />
       <Colecao onAdorno={setAdorno} />
+      <Missoes faixa={faixa} />
     </main>
   );
 }
