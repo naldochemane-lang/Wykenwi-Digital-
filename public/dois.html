@@ -62,7 +62,12 @@ function escolher(l){l.el.innerHTML="";l.quadro=null;const tema=idade(l.perfil),
   const tr=document.createElement("div");tr.className="trilho";m.appendChild(tr);
   JOGOS[tema].forEach(([pag,emoji,t,cor])=>{const b=botao(tr,"",()=>abrir(l,pag));b.className="no";if(cor)b.style.setProperty("--c",cor);b.innerHTML="<i>"+emoji+"</i><b>"+t+"</b>"});
   m.scrollTop=m.scrollHeight}
-function abrir(l,jogo){l.el.innerHTML="";const f=document.createElement("iframe");f.name="wk-perfil:"+l.perfil.id;f.allow="autoplay";f.src=jogo+"?som="+(l.mudo?0:1);l.el.appendChild(f);l.quadro=f;botao(l.el,"Jogos",()=>escolher(l)).className="trocar";ajustar(l)}
+function abrir(l,jogo){l.el.innerHTML="";const f=document.createElement("iframe");f.name="wk-perfil:"+l.perfil.id;f.allow="autoplay";f.src=jogo+"?som="+(l.mudo?0:1);l.el.appendChild(f);l.quadro=f;f.onload=()=>vigiar(l,f);botao(l.el,"Jogos",()=>escolher(l)).className="trocar";ajustar(l)}
+/* Um jogo nunca pode abrir a app dentro da sua metade: o "voltar" (href="./") leva à lista de jogos deste lado */
+function vigiar(l,f){if(l.quadro!==f)return;try{const d=f.contentDocument,cam=f.contentWindow.location.pathname;
+  const app=d.getElementById("root")||/\/(index\.html|dois\.html)?$/.test(cam);if(app)return escolher(l);
+  d.addEventListener("click",e=>{const x=e.target.closest&&e.target.closest("a[href]");if(!x)return;const u=new URL(x.href);
+    if(/\/(index\.html|dois\.html)?$/.test(u.pathname)){e.preventDefault();e.stopImmediatePropagation();escolher(l)}},true)}catch(x){escolher(l)}}
 /* o jogo julga ter um ecrã de telemóvel inteiro e é encolhido para caber na metade */
 function ajustar(l){if(!l.quadro)return;const w=l.el.clientWidth,h=l.el.clientHeight,k=Math.min(1,w/360,h/600);l.quadro.style.width=w/k+"px";l.quadro.style.height=h/k+"px";l.quadro.style.transform="scale("+k+")"}
 addEventListener("resize",()=>lados.forEach(ajustar));
