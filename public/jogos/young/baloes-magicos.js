@@ -270,7 +270,7 @@
           if (acertosNaRodada >= META_POR_RODADA) {
             fechada = true;
             tocarSom("vitoria");
-            atualizarEstrelas(1);
+            atualizarEstrelas(1);if(window.pagar)pagar(2);
             mostrarTextoFlutuante(cx, cy - 25, "🎉 Missão Completa! +1 ⭐");
             rodada++;
             // Limpa balões restantes suavemente e lança nova missão
