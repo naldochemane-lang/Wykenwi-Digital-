@@ -40,8 +40,8 @@ iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
 <script>
 /* os mesmos jogos da app, separados por idade: [página, emoji, nome, cor] */
 const JOGOS={
- ilhas:[["pescaria.html","🎣","Pescaria"],["jogo-baloes.html","🎈","Balões"],["jogo-animais.html","🦁","Sons dos animais"],["jogo-frutos.html","🥭","Mercado dos frutos"],["jogo-sombras.html","🦒","Sombras"],["jogo-mesa.html","🪄","O que falta?"],["jogo-letras.html","🔤","Primeira letra"],["jogo-musica46.html","🎵","Música"],["jogo-pontos46.html","✨","Liga os pontos"]],
- planetas:[["jogo-salto.html","🚗","Salto das Letras","#0EA5E9"],["jogo-ze.html","🛒","Mercado do Zé","#0284C7"],["jogo-voo.html","✈️","Voo da Natureza","#0891B2"],["jogo-corrida.html","🏎️","Corrida de contas","#F97316"],["jogo-frases.html","💬","Frases","#EC4899"],["jogo-quiz.html","🇲🇿","Quiz","#15803D"],["jogo-relogio.html","🕒","Relógio","#8B5CF6"],["jogo-desafio.html","🔥","Desafio do dia","#DC2626"]]};
+ ilhas:[["jogo-pescaria.html","🎣","Pescaria"],["jogo-baloes.html","🎈","Balões"],["jogo-animais.html","🦁","Sons dos animais"],["jogo-frutos.html","🥭","Mercado dos frutos"],["jogo-sombras.html","🦒","Sombras"],["jogo-mesa.html","🪄","O que falta?"],["jogo-letras.html","🔤","Primeira letra"],["jogo-musica46.html","🎵","Música"],["jogo-pontos46.html","✨","Liga os pontos"]],
+ planetas:[["jogo-salto.html","🚗","Salto das Letras","#0EA5E9"],["jogo-ze.html","🛒","Mercado do Zé","#0284C7"],["jogo-voo.html","✈️","Voo da Natureza","#0891B2"],["jogo-corrida.html","🏎️","Corrida de contas","#F97316"],["jogo-frases.html","💬","Frases","#EC4899"],["jogo-quiz.html","🇲🇿","Quiz","#15803D"],["jogo-relogio.html","🕒","Relógio","#8B5CF6"],["jogo-desafio.html","🔥","Desafio do dia","#DC2626"],["jogo-musica.html","🎵","Música","#7C3AED"],["jogo-pontos.html","✨","Liga os pontos","#1D4ED8"]]};
 const idade=p=>/4|young/i.test(String(p.faixa||p.idade||p.id))?"ilhas":"planetas";
 const ler=(p,k)=>Number(localStorage.getItem("p:"+p.id+":"+k))||0;
 function saldo(l){if(l.saldo&&l.perfil)l.saldo.textContent="⭐ "+ler(l.perfil,"wykenwi_estrelas")+" · 💵 "+ler(l.perfil,"wykenwi_saldo_mt")+" MT"}
