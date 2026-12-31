@@ -49,6 +49,7 @@ display:flex;flex-direction:column;align-items:center;gap:10px;min-height:170px;
 <div id="opts"></div>
 <div id="msg"></div>
 <button id="next">Seguinte ▶</button>
+<script src="jogos/juice.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const SOM=new URLSearchParams(location.search).get('som')!=='0';
@@ -129,14 +130,14 @@ function pagar(n){
 function choose(v,btn){
   if(locked)return;
   if(v===ans){
-    locked=true;stars++;streak++;right++;head();acerto();if(right%5===0)pagar(2);try{const k="p:"+(sessionStorage.getItem("wk-perfil")||"_")+":wk-missoes",d=new Date().toDateString();let m=JSON.parse(localStorage.getItem(k)||"null");if(!m||m.d!==d)m={d:d,c:{}};m.c.tabuada=(m.c.tabuada||0)+1;localStorage.setItem(k,JSON.stringify(m))}catch(e){}
+    locked=true;stars++;streak++;right++;head();window.Juice&&Juice.acerto({leve:true});acerto();if(right%5===0)pagar(2);try{const k="p:"+(sessionStorage.getItem("wk-perfil")||"_")+":wk-missoes",d=new Date().toDateString();let m=JSON.parse(localStorage.getItem(k)||"null");if(!m||m.d!==d)m={d:d,c:{}};m.c.tabuada=(m.c.tabuada||0)+1;localStorage.setItem(k,JSON.stringify(m))}catch(e){}
     btn.classList.add("ok");
     $("msg").textContent="Muito bem! 🎉";say("Muito bem!");
     if(mode==="seq"){const g=document.querySelector(".box.gap");g.textContent=ans;g.style.background="var(--g)"}
     else $("q").textContent=_tab.a+" × "+_tab.b+" = "+ans;
     timer=setTimeout(newQ,1400);
   }else{
-    streak=0;head();btn.classList.add("bad");locked=true;
+    streak=0;head();window.Juice&&Juice.erro({leve:true,texto:"🙈 Ups!"});btn.classList.add("bad");locked=true;
     document.querySelectorAll(".opt").forEach(o=>{if(+o.textContent===ans)o.classList.add("ok")});
     if(mode==="tab"){
       $("hint").textContent=Array(_tab.b).fill(_tab.a).join(" + ")+" = "+ans;

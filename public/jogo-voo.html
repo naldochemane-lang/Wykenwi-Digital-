@@ -94,8 +94,8 @@ function pergunta(){
   botoes("#opc",sh([c,...m]),-1,()=>{});
   document.querySelectorAll("#opc button").forEach(b=>b.onclick=()=>{
     if(preso)return;
-    if(b.textContent!==c){falhou=true;b.className="ma";b.disabled=true;return}
-    preso=true;b.className="boa";certas++;if(!falhou)primeiras++;enviar("wk-acerto",10);
+    if(b.textContent!==c){falhou=true;window.Juice&&Juice.erro({leve:true});b.className="ma";b.disabled=true;return}
+    preso=true;b.className="boa";certas++;if(!falhou)primeiras++;window.Juice&&Juice.acerto({leve:true});enviar("wk-acerto",10);
     motor(70+certas*9);
     if(certas===1){$("#ceu").classList.add("anda","motor");$("#aviao").style.transform="translate(120px,184px)";depois(voar,1500)}else voar();
     depois(()=>certas<META?pergunta():fim(),certas===1?3200:1800);

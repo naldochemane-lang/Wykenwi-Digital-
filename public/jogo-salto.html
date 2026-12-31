@@ -33,6 +33,12 @@
   #garagem button.fechado::after { content: "🔒"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; }
   #garagem img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 2px #fff); }
   #painel small { font-size: 10px; opacity: .7; }
+  /* rodas da frente: viram antes da carroçaria (ficam atrás da imagem do carro) */
+  #carro .roda { position: absolute; z-index: -1; top: 44%; width: 8%; height: 25%; border-radius: 40% / 18%; opacity: 0;
+    background: repeating-linear-gradient(#111 0 3px, #3f3f46 3px 5px); box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #71717a; }
+  .marca { position: absolute; left: 0; top: 0; width: 7px; height: 22px; margin: -11px 0 0 -3px; background: #0b0b0c; border-radius: 3px; z-index: 0; pointer-events: none; }
+  .fumo { position: absolute; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: #e5e7eb; z-index: 1; pointer-events: none; animation: fumo .7s ease-out forwards; }
+  @keyframes fumo { from { opacity: .55; transform: scale(.5); } to { opacity: 0; transform: translateY(46px) scale(2.4); } }
   @keyframes abanar { 25%, 75% { margin-left: -8px; } 50% { margin-left: 8px; } }
   #painel { position: absolute; inset: 0; background: #BAE6FDf5; display: flex; flex-direction: column; justify-content: safe center; align-items: center; gap: 10px; padding: 20px; text-align: center; z-index: 5; overflow: auto; }
   #painel[hidden] { display: none; }
@@ -46,12 +52,13 @@
 <div id="topo"><div id="figura"></div><div id="palavra"></div></div>
 <div id="jogo">
 <div class="berma"></div>
-<div id="pista"><i class="risco" style="left:33.33%"></i><i class="risco" style="left:66.67%"></i><div id="carro"><div role="img" aria-label="carro"></div></div></div>
+<div id="pista"><i class="risco" style="left:33.33%"></i><i class="risco" style="left:66.67%"></i><div id="carro"><div role="img" aria-label="carro"></div><i class="roda"></i><i class="roda"></i></div></div>
 <div class="berma d"></div>
 </div>
 <div id="painel"></div>
 <script src="jogos/carros-salto.js"></script>
 <script src="jogos/perspectiva.js"></script>
+<script src="jogos/juice.js"></script>
 <script src="jogos/salto.js"></script>
 </body>
 </html>
