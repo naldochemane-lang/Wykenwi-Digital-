@@ -2,6 +2,7 @@
 const VERSAO = 'dev';
 const BUILD = [];          // essenciais: descarregados na instalação
 const PEDIDO = {};         // ficheiro -> marca do conteúdo: guardados quando são abertos
+const JUNTOS = {};         // jogo -> ficheiros que ele usa
 const JOGOS = 'wykenwi-jogos';   // sobrevive às actualizações
 const CACHE = 'wykenwi-' + VERSAO;
 const CDN = ['cdn.jsdelivr.net', 'www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
@@ -47,10 +48,36 @@ self.addEventListener('message', event => {
   if (event.data === 'completar') event.waitUntil(completar());
 });
 
+const chaveDe = nome => new URL(nome, self.registration.scope).href + '?v=' + PEDIDO[nome];
+
+// Ao abrir um jogo, guarda também o que ele usa (só o que falta ou mudou).
+async function guardarJunto(nome) {
+  const cache = await caches.open(JOGOS);
+  for (const f of JUNTOS[nome] || []) {
+    if (await cache.match(chaveDe(f))) continue;
+    try {
+      const base = new URL(f, self.registration.scope).href;
+      const r = await fetch(base, { cache: 'no-cache' });
+      if (r.status !== 200) continue;
+      await cache.delete(base, { ignoreSearch: true });
+      await cache.put(chaveDe(f), r);
+    } catch { /* sem rede ou sem espaço: fica para a próxima vez */ }
+  }
+}
+
+// Jogo nunca aberto e sem internet: explica, em vez de abrir a aplicação dentro do jogo.
+const semJogo = () => new Response(
+  '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+  '<body style="margin:0;height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;box-sizing:border-box;font:700 18px system-ui;background:#FFF7ED;color:#7C2D12">' +
+  '<div style="font-size:56px">📶</div><div>Liga a internet para abrir este jogo pela primeira vez.</div>' +
+  '<button style="font:inherit;padding:12px 24px;border:0;border-radius:14px;background:#F97316;color:#fff" ' +
+  'onclick="parent!==window?parent.postMessage({tipo:\'wk-sair\'},location.origin):location.href=\'./\'">Voltar</button>',
+  { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+
 // Ficheiro de um jogo. Páginas: rede primeiro (3 s). Resto: o guardado, se o conteúdo não mudou.
 function aPedido(event, req, nome) {
   const base = new URL(nome, self.registration.scope).href;
-  const chave = base + '?v=' + PEDIDO[nome];
+  const chave = chaveDe(nome);
   const abrir = caches.open(JOGOS);
   const actual = abrir.then(c => c.match(chave));
   const antigo = () => abrir.then(c => c.match(base, { ignoreSearch: true }));
@@ -70,8 +97,8 @@ function aPedido(event, req, nome) {
   const copia = async () => (await actual) || (await antigo());
   const limite = new Promise(ok => setTimeout(ok, 3000)).then(copia);
   event.respondWith(Promise.race([rede, limite.then(r => r || rede)])
-    .catch(async () => (await copia()) || (await caches.match('./index.html')) || Response.error()));
-  event.waitUntil(rede.catch(() => {}));
+    .catch(async () => (await copia()) || semJogo()));
+  event.waitUntil(rede.then(() => guardarJunto(nome)).catch(() => {}));
 }
 
 self.addEventListener('fetch', event => {
