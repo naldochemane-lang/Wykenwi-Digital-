@@ -10,6 +10,7 @@ import MenuMundo from '../components/WorldMenu.jsx';
 import ParentsScreen from './ParentsScreen.jsx';
 import { enviarAgendado } from '../services/sincronizacao.js';
 import { loadProfiles, saveProfiles } from '../services/storage.js';
+import AvisoMissao from '../components/AvisoMissao.jsx';
 import { DEFAULT_PROFILES } from '../data/profiles.js';
 import JogoABC_Young from '../games/young/ABCGame.jsx';
 import JogoVogais_Young from '../games/young/VowelsGame.jsx';
@@ -361,6 +362,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         React.createElement(XpBurst, { val: xpVal, show: showXp }),
         estrelaLoja && React.createElement("div", { role: 'status', style: { position: 'fixed', top: 64, left: '50%', transform: 'translateX(-50%)', zIndex: 60,
             background: '#FBBF24', color: '#713F12', borderRadius: 999, padding: '6px 16px', fontWeight: 900, fontSize: 15, boxShadow: '0 3px 0 rgba(0,0,0,.2)', pointerEvents: 'none' } }, "\u2B50 +1 para a Loja!"),
+        React.createElement(AvisoMissao, { faixa: faixa, activo: tela === 'jogo' }),
         showCombo && React.createElement(ComboBadge, { count: combo, faixa: faixa }),
         React.createElement("div", { style: movel
                 ? { flex: 1, minHeight: 0, width: '100%', display: 'flex', flexDirection: 'column', background: '#0F172A' }
