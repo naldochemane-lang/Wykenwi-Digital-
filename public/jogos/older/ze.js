@@ -14,7 +14,10 @@ const ZQ=[[0,1,-1,0,20],[1,1,-1,0,10],[6,1,-1,0,10],[2,1,-1,0,20],[7,1,-1,0,50],
  [0,1,1,1,20],[1,1,6,1,20],[0,1,2,1,50],[0,2,1,2,50],[6,2,0,1,50]];
 /* nível 1: 1 unidade; nível 2: 2 a 4; nível 3: dois produtos */
 function proximaZ(){
-  return vez("ze"+nivel,ZQ.filter(z=>(z[2]>=0?3:z[1]>1?2:1)===nivel));
+  const g=window.Adapta?Adapta.grau(cur.k||cur.n):0;
+  const total=z=>PR[z[0]][1]*z[1]+(z[2]>=0?PR[z[2]][1]*z[3]:0);
+  const l=ZQ.filter(z=>(z[2]>=0?3:z[1]>1?2:1)===nivel).sort((a,b)=>total(a)-total(b)),m=Math.ceil(l.length*.6);
+  return vez("ze"+nivel+"-"+g,g===0?l.slice(0,m):g===2?l.slice(-m):l);
 }
 /* as respostas mostram só notas e moedas; o número fica escondido (para o leitor de ecrã e para o código) */
 function emMoedas(){
@@ -52,7 +55,6 @@ const nota=v=>(window.DIN&&DIN[v])||"dinheiro/"+v+".webp";
 /* NOVO MODO: DAR O TROCO (integrado no Mercado do Zé) */
 const PRODUTOS_TROCO=["banana","manga","pao","leite","ovo","sumo","caderno","arroz"];
 const NOTAS_MOEDAS=[1,2,5,10,20,50,100,200,500];
-let rodada=1;
 function trocoLivre(){
   parar();
   $("#main").innerHTML=`<div id="area-modo-troco">
@@ -73,7 +75,7 @@ function trocoLivre(){
 </div>`;
   abasZe("troco");
   const area=$("#area-modo-troco"),elMsg=$("#troco-msg");
-  let esperado=0,bandeja=[],travado=false;
+  let esperado=0,bandeja=[],travado=false,errouTroco,acertouTroco;
   const total=()=>bandeja.reduce((a,n)=>a+n,0);
   const img=v=>`<img src="${nota(v)}" alt="${v} MT">`;
   function atualizarBandeja(){
@@ -85,8 +87,12 @@ function trocoLivre(){
   function novaRodada(){
     travado=false;bandeja=[];atualizarBandeja();elMsg.textContent="";
     let pago,preco;
-    if(rodada<=2){pago=pick([10,20]);preco=pick(pago===10?[5,7,8]:[10,12,15])}
-    else if(rodada<=5){pago=pick([50,100]);const min=pago===50?15:35;preco=R(0,(pago-5-min)/5)*5+min}
+    const g=window.Adapta?Adapta.grau("troco"):0;
+    let falhouTroco=false;
+    errouTroco=()=>{if(!falhouTroco){falhouTroco=true;Adapta.resultado("troco",false)}};
+    acertouTroco=()=>{if(!falhouTroco)Adapta.resultado("troco",true)};
+    if(g===0){pago=pick([10,20]);preco=pick(pago===10?[5,7,8]:[10,12,15])}
+    else if(g===1){pago=pick([50,100]);const min=pago===50?15:35;preco=R(0,(pago-5-min)/5)*5+min}
     else{pago=pick([50,100,200]);preco=R(8,pago-5)}
     esperado=pago-preco;
     $("#troco-prod-img").src="produtos/"+pick(PRODUTOS_TROCO)+".webp";
@@ -99,15 +105,15 @@ function trocoLivre(){
   $("#troco-confirmar").onclick=()=>{
     if(travado)return;
     if(total()===esperado){
-      travado=true;elMsg.style.color="#15803D";elMsg.textContent=`Certo! Troco de ${esperado} MT entregue! ⭐ +1`;
+      travado=true;acertouTroco();elMsg.style.color="#15803D";elMsg.textContent=`Certo! Troco de ${esperado} MT entregue! ⭐ +1`;
       /* a estrela entra no total dos jogos e a app recebe o XP */
       prog["Dar o Troco"]=[((prog["Dar o Troco"]||[])[0]||0)+1];
       try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}
       total();
       send("wk-acerto",10);pagar(1);try{const k="p:"+(sessionStorage.getItem("wk-perfil")||"_")+":wk-missoes",d=new Date().toDateString();let m=JSON.parse(localStorage.getItem(k)||"null");if(!m||m.d!==d)m={d:d,c:{}};m.c.trocos=(m.c.trocos||0)+1;localStorage.setItem(k,JSON.stringify(m))}catch(e){}try{const k="p:"+(sessionStorage.getItem("wk-perfil")||"_")+":wk-missoes",d=new Date().toDateString();let m=JSON.parse(localStorage.getItem(k)||"null");if(!m||m.d!==d)m={d:d,c:{}};m.c.acertos=(m.c.acertos||0)+1;localStorage.setItem(k,JSON.stringify(m))}catch(e){}
-      rodada++;setTimeout(()=>{if(area.isConnected)novaRodada()},1600);
+      setTimeout(()=>{if(area.isConnected)novaRodada()},1600);
     }else if(total()<esperado){elMsg.style.color="#B45309";elMsg.textContent="Ainda falta dinheiro na bandeja!"}
-    else{elMsg.style.color="#DC2626";elMsg.textContent="Passou do troco! Toca numa nota na bandeja para tirar."}
+    else{errouTroco();elMsg.style.color="#DC2626";elMsg.textContent="Passou do troco! Toca numa nota na bandeja para tirar."}
   };
   say("Dá o troco certo");
   novaRodada();
