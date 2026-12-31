@@ -34,7 +34,7 @@
   function usarCarro(id) {
     const c = CARROS.slice(0, libertos()).find(c => c[0] === id) || CARROS[0];
     if (!c) return;
-    meuCarro = c[0]; const d = $('carro').firstElementChild; d.style.backgroundImage = 'url(' + c[3] + ')'; d.setAttribute('aria-label', c[1]);
+    meuCarro = c[0]; const d = $('carro').firstElementChild; d.style.backgroundImage = tela.parentNode ? 'none' : 'url(' + c[3] + ')'; d.setAttribute('aria-label', c[1]);
     carro = c; medir();
     try { localStorage.setItem(CHAVE + '-carro', meuCarro); } catch (e) {}
   }
@@ -66,7 +66,7 @@
     carW = Math.min(W / 3 * .88 * (carro[5] || 1), H * .3 / carro[4]); carH = carW * carro[4]; carY = H - carH - 14;
     const c = $('carro'); c.style.width = carW + 'px'; c.style.height = carH + 'px';
     mover();
-    ESTRADA.desenhar(0);
+    ESTRADA.desenhar(0); desenhar3d(0);
   }
   function mover(virar) {                                        // carX e alvo vão de 0 a 1 na estrada
     const W = $('pista').clientWidth, min = (carW / (carro && carro[5] || 1) * .6 + 6) / W;
@@ -81,13 +81,21 @@
     corpo += (rodas - corpo) * Math.min(1, dt * 9);              // carroçaria: cerca de um décimo de segundo depois
     vx = corpo * 1.8; carX += vx * dt;
   }
-  function mostrarRodas() {
-    const f = carro && carro[5] || 1, recto = Math.abs(corpo) < .22;
-    $('carro').querySelectorAll('.roda').forEach((r, i) => {
-      r.style.left = 50 + (i ? 1 : -1) * 50 / f - 4 + rodas * 4 + '%';
-      r.style.transform = 'rotate(' + rodas * 32 + 'deg)';
-      r.style.opacity = recto ? Math.min(1, Math.abs(rodas) * 5) : 0;
-    });
+  /* carro em 3D (rodas verdadeiras); enquanto carrega, ou sem WebGL, fica a imagem */
+  let tem3d = false;
+  const tela = document.createElement('canvas'), g3d = tela.getContext('2d');
+  function desenhar3d(vel) {
+    if (!tem3d || !carro) return;
+    const L = Math.round(carW * 2), A = Math.round(carH * 1.8), r = Math.min(2, window.devicePixelRatio || 1);
+    if (tela.width !== Math.round(L * r) || tela.height !== Math.round(A * r)) {
+      tela.width = Math.round(L * r); tela.height = Math.round(A * r);
+      Object.assign(tela.style, { width: L + 'px', height: A + 'px', left: (carW - L) / 2 + 'px', top: carH - A * .85 + 'px' });
+    }
+    g3d.setTransform(r, 0, 0, r, 0, 0); g3d.clearRect(0, 0, L, A);
+    const d = $('carro').firstElementChild;
+    if (M3D.desenhar(g3d, carro[0], L / 2, A * .85, carW, rodas, corpo, vel, performance.now() / 1000, 0) && !tela.parentNode) {
+      d.style.backgroundImage = 'none'; d.appendChild(tela);
+    }
   }
   function efeitos(dt, vel) {                                    // fumo do escape, marcas de pneu e chiar
     const pista = $('pista'), x = carX * pista.clientWidth, meio = carW / (carro && carro[5] || 1) * .36, y = carY + carH * .86;
@@ -136,7 +144,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) desligar(); else if (correr) ligar(); });
     return { ligar, desligar, rotacao, chiar };
   })();
-  const travar = () => { rodas = corpo = vx = 0; marcas.forEach(m => m.el.remove()); marcas = []; mostrarRodas(); };
+  const travar = () => { rodas = corpo = vx = 0; marcas.forEach(m => m.el.remove()); marcas = []; desenhar3d(0); };
   function quadro(lado) { $('carro').firstElementChild.style.backgroundPosition = (rodar | 0) * 100 / 3 + '% ' + lado * 50 + '%'; }
   function inclinar(e) {                                         // inclinar o telefone também desvia
     if (e.gamma == null) return;
@@ -199,7 +207,7 @@
     rodar = (rodar + dt * 16) % 4;                               // rodas a girar
     quadro(Math.abs(corpo) < .22 ? 1 : corpo > 0 ? 2 : 0);
     mover(corpo * 9);
-    mostrarRodas(); efeitos(dt, vel);
+    desenhar3d(.6 + nivel * .1); efeitos(dt, vel);
     ESTRADA.desenhar(vel * dt);
     proxima -= dt;
     if (proxima <= 0 && !ondas.some(o => !o.vista)) lancarOnda();
@@ -264,4 +272,5 @@
   $('voltar').onclick = () => { if (correr) menu(); else if (APP) enviar('wk-sair'); else location.href = './'; };
   usarCarro(meuCarro); quadro(1);
   menu();
+  if (typeof DADOS3D !== 'undefined') M3D.carregar(DADOS3D, () => { tem3d = true; desenhar3d(0); });
 })();
