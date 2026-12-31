@@ -128,7 +128,26 @@ function certo(){voarResposta();adapta(true);J.certos++;J.combo++;premio();J.tur
   if(APP)envia("wk-acerto",10);else localStorage.setItem("wykenwi_estrelas",window.WykenwiEconomia.getEstrelas()+1)}
 /* o erro pára o jogo: explica a resposta certa, e a pergunta volta mais à frente */
 const completa=d=>/_/.test(d.p)?d.p.replace("_",d.c).replace(/ /g,""):d.p.replace("?",d.c);
-function fecharErro(){$("erro")?.remove()}
+/* voz do próprio telemóvel (português) para ler a explicação */
+let temporizadorVoz;
+function calar(){clearTimeout(temporizadorVoz);try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function frasesDe(d){
+  const c=completa(d).toLowerCase();
+  if(/_/.test(d.p))return"A resposta certa é "+c+". A letra que falta é: "+d.c+". "+[...completa(d)].join(", ")+". "+c+".";
+  const[,a,o,b]=d.p.match(/^(\d+) (.) (\d+)/),nome={"+":"mais","−":"menos"}[o]||"vezes";
+  const porque=o==="+"?"Juntas "+a+" com "+b+", e ficam "+d.c:o==="−"?"De "+a+" tiras "+b+", e ficam "+d.c:a+" grupos de "+b+", são "+d.c;
+  return a+" "+nome+" "+b+" é igual a "+d.c+". "+porque+".";
+}
+function falar(d){
+  calar();if(!SOM||mudo()||!window.speechSynthesis)return;
+  try{const u=new SpeechSynthesisUtterance(frasesDe(d)),vozes=speechSynthesis.getVoices();
+    const v=vozes.find(v=>/^pt[-_]PT/i.test(v.lang))||vozes.find(v=>/^pt/i.test(v.lang));
+    if(v)u.voice=v;u.lang=v?v.lang:"pt-PT";u.rate=.85;
+    u.onstart=()=>{if(J&&J.ensina>0)J.ensina=25}; /* o jogo espera que a voz acabe */
+    u.onend=()=>{if(J&&J.ensina>0)J.ensina=2};
+    speechSynthesis.speak(u)}catch(e){}
+}
+function fecharErro(){calar();$("erro")?.remove()}
 /* só a resposta certa, explicada com palavras simples e desenhos */
 function explica(d){
   const grande=t=>'<div style="font-size:38px;font-weight:900;color:#15803d">'+t+'</div>',frase=t=>'<div style="font-size:19px;margin-top:8px">'+t+'</div>';
@@ -144,10 +163,12 @@ function mostrarErro(){
   e.setAttribute("role","alert");
   e.style.cssText="position:fixed;left:50%;top:40%;translate:-50% 0;width:min(88vw,360px);max-height:56vh;overflow:auto;z-index:6;background:#fff;color:#0f172a;border:7px solid #15803d;border-radius:24px;padding:14px;text-align:center;box-shadow:0 0 0 100vmax #0f172a77";
   e.innerHTML='<div style="font-size:22px;font-weight:900">✅ A resposta certa</div>'+explica(d)
-    +'<button style="margin-top:12px;border:0;border-radius:99px;padding:13px 30px;font:900 20px system-ui;color:#fff;background:#2563eb">Já percebi 👍</button>';
+    +'<button style="margin-top:12px;border:0;border-radius:99px;padding:13px 30px;font:900 20px system-ui;color:#fff;background:#2563eb">Já percebi 👍</button> <button id="ouvir" aria-label="Ouvir outra vez" style="margin-top:12px;border:2px solid #2563eb;border-radius:99px;padding:11px 16px;font-size:20px;background:#fff">🔊</button>';
   document.body.appendChild(e);
+  e.querySelector("#ouvir").onclick=()=>falar(d);
+  temporizadorVoz=setTimeout(()=>falar(d),900);
   e.animate([{transform:"scale(.7)"},{transform:"translateX(-10px)"},{transform:"translateX(10px)"},{transform:"none"}],{duration:450});
-  e.querySelector("button").onclick=()=>{if(J&&J.ensina>.01)J.ensina=.01};
+  e.querySelector("button:not(#ouvir)").onclick=()=>{if(J&&J.ensina>.01)J.ensina=.01};
 }
 function errado(){voarResposta(true);J.ensina=8;mostrarErro();J.rever.push({d:J.d,em:2});J.falhas.add(completa(J.d));adapta(false);J.combo=0;J.abana=.45;Juice.erro({leve:true,texto:""})}
 function hud(){$("combo").textContent=J.combo;$("certos").textContent=J.certos;$("tempo").textContent=Math.ceil(J.resta)}
@@ -269,7 +290,7 @@ function passo(t){
 function comecar(){
   cancelAnimationFrame(quadro);$("tela").style.display="none";
   J={f:1,x:px+fw*1.5,resta:120,certos:0,combo:0,turbo:0,abana:0,linha:0,apanhadas:0,ensina:0,pulo:0,rever:[],falhas:new Set()};fecharErro();$("festa")?.remove();
-  J.transito=[{f:0,d:500,v:170,n:R(0,TRAS.length-1)},{f:2,d:1600,v:230,n:R(0,TRAS.length-1)}];J.transito.forEach(c=>c.x=px+fw*(c.f+.5));onda();antes=performance.now();ligarSom();quadro=requestAnimationFrame(passo)
+  J.transito=[{f:0,d:500,v:170,n:R(0,TRAS.length-1)},{f:2,d:1600,v:230,n:R(0,TRAS.length-1)}];J.transito.forEach(c=>c.x=px+fw*(c.f+.5));onda();antes=performance.now();ligarSom();try{speechSynthesis.getVoices()}catch(e){}quadro=requestAnimationFrame(passo)
 }
 /* chegada: o 4x4 no pódio, fanfarra e fogos */
 function festa(carro,estrelas){
