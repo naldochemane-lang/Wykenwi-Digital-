@@ -9,6 +9,8 @@ import { MUNDOS_YOUNG, MUNDOS_OLDER } from '../data/worlds.js';
 import MenuMundo from '../components/WorldMenu.jsx';
 import ParentsScreen from './ParentsScreen.jsx';
 import { enviarAgendado } from '../services/sincronizacao.js';
+import { loadProfiles, saveProfiles } from '../services/storage.js';
+import { DEFAULT_PROFILES } from '../data/profiles.js';
 import JogoABC_Young from '../games/young/ABCGame.jsx';
 import JogoVogais_Young from '../games/young/VowelsGame.jsx';
 import JogoNumeros_Young from '../games/young/NumbersGame.jsx';
@@ -84,6 +86,15 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
     const [animationsEnabled, setAnimationsEnabled] = useState(!prefersReducedMotion);
     const [perfil, setPerfil] = useState(dadosInicio.perfil || '');
     const [avatar, setAvatar] = useState(dadosInicio.avatar || '🦉');
+    const [avatarOriginal] = useState(() => {
+        const v = loadProfiles(DEFAULT_PROFILES).find(p => p.id === perfilSelecionado.id)?.avatarEmoji || perfilSelecionado.avatar;
+        return v && !v.startsWith('img:') ? v : (faixaInicial === 'young' ? '🐣' : '🦅');
+    });
+    // Animal da coleção como foto: fica no progresso e na lista de perfis.
+    const escolherAvatar = v => {
+        setAvatar(v);
+        saveProfiles(loadProfiles(DEFAULT_PROFILES).map(p => p.id === perfilSelecionado.id ? { ...p, avatar: v, avatarEmoji: avatarOriginal } : p));
+    };
     const [faixa, setFaixa] = useState(dadosInicio.faixa || 'young');
     const [xp, setXp] = useState(dadosInicio.xp || 0);
     const [streak, setStreak] = useState(dadosInicio.streak || 0);
@@ -364,7 +375,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
                 React.createElement("div", { key: tela + jogoAtual, style: { flex: 1, display: 'flex', flexDirection: 'column',
                         overflow: 'hidden', animation: 'slideIn .22s ease both' } },
                     parental && (React.createElement(ParentsScreen, { perfil: perfilSelecionado, faixa: faixa, xp: xp, streak: streak, mundosData: mundosData, daily: daily, onVoltar: () => setParental(false) })),
-                    !parental && tela === 'hub' && (React.createElement(HubScreen, { xp: xp, streak: streak, perfil: perfil, avatar: avatar, faixa: faixa, mundosData: mundosData, daily: daily, onStartAbc: iniciarABC, onOpenSettings: () => setSettingsOpen(true), soundEnabled: soundEnabled, animationsEnabled: animationsEnabled, onMundo: (m) => { setMundoAtual(m); setTela('mundo'); }, onLogout: onLogout, onParent: () => setParental(true), onSync: sincronizar, syncStatus: syncStatus, faixas: FAIXAS, mundosYoung: MUNDOS_YOUNG, mundosOlder: MUNDOS_OLDER, ProgressBarComponent: ProgressBar })),
+                    !parental && tela === 'hub' && (React.createElement(HubScreen, { xp: xp, streak: streak, perfil: perfil, avatar: avatar, avatarOriginal: avatarOriginal, onAvatar: escolherAvatar, faixa: faixa, mundosData: mundosData, daily: daily, onStartAbc: iniciarABC, onOpenSettings: () => setSettingsOpen(true), soundEnabled: soundEnabled, animationsEnabled: animationsEnabled, onMundo: (m) => { setMundoAtual(m); setTela('mundo'); }, onLogout: onLogout, onParent: () => setParental(true), onSync: sincronizar, syncStatus: syncStatus, faixas: FAIXAS, mundosYoung: MUNDOS_YOUNG, mundosOlder: MUNDOS_OLDER, ProgressBarComponent: ProgressBar })),
                     tela === 'mundo' && mundoAtual && (React.createElement(MenuMundo, { mundo: mundoAtual, faixa: faixa, estrelas: mundosData[mundoAtual.id] || 0, onJogo: (id) => { setJogoAtual(id); setCombo(0); setTela('jogo'); }, onVoltar: () => setTela('hub') })),
                     tela === 'jogo' && jogoRender)),
             !movel && React.createElement("div", { style: { background: '#111', borderRadius: '0 0 36px 36px', height: 22, display: 'flex',
