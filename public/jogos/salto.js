@@ -22,7 +22,7 @@
   let nivel = 1, lista = [], n = 0, pos = 0, certas = 0, errou = false, carX = .5, alvo = .5, carY = 0, carW = 56, carH = 120, inclBase = null, incl = 0, dedo = false, ondas = [], correr = false, antes = 0, espera = 0, proxima = 0;
 
   // o carro escolhido por cada criança
-  let carro = null, rodar = 0, desvio = 0, sentido = 0;
+  let carro = null, rodar = 0;
   // carros desbloqueados: 2 no início, mais 3 por cada nível concluído
   const LIBERTOS = [2, 5, 8, 11];
   let feitos = aberto - 1;
@@ -73,6 +73,70 @@
     alvo = Math.max(min, Math.min(1 - min, alvo)); carX = Math.max(min, Math.min(1 - min, carX));
     $('carro').style.transform = 'translate(' + (carX * W - carW / 2) + 'px,' + carY + 'px) rotate(' + (virar || 0) + 'deg)';
   }
+  /* direção: o dedo vira as rodas; a carroçaria segue com atraso e só depois o carro muda de lugar */
+  let rodas = 0, corpo = 0, vx = 0, marcas = [], tFumo = 0, tChiar = 0;
+  function conduzir(dt) {
+    const quer = Math.max(-1, Math.min(1, ((alvo - carX) * 11 - vx * .9) / 1.8));
+    rodas += (quer - rodas) * Math.min(1, dt * 22);              // volante: quase imediato
+    corpo += (rodas - corpo) * Math.min(1, dt * 9);              // carroçaria: cerca de um décimo de segundo depois
+    vx = corpo * 1.8; carX += vx * dt;
+  }
+  function mostrarRodas() {
+    const f = carro && carro[5] || 1, recto = Math.abs(corpo) < .22;
+    $('carro').querySelectorAll('.roda').forEach((r, i) => {
+      r.style.left = 50 + (i ? 1 : -1) * 50 / f - 4 + rodas * 4 + '%';
+      r.style.transform = 'rotate(' + rodas * 32 + 'deg)';
+      r.style.opacity = recto ? Math.min(1, Math.abs(rodas) * 5) : 0;
+    });
+  }
+  function efeitos(dt, vel) {                                    // fumo do escape, marcas de pneu e chiar
+    const pista = $('pista'), x = carX * pista.clientWidth, meio = carW / (carro && carro[5] || 1) * .36, y = carY + carH * .86;
+    tFumo -= dt;
+    if (tFumo <= 0) {
+      tFumo = .14; const f = document.createElement('div'); f.className = 'fumo';
+      f.style.left = x + meio * .45 + 'px'; f.style.top = y + 'px'; pista.appendChild(f); setTimeout(() => f.remove(), 700);
+    }
+    if (Math.abs(corpo) > .5) [-1, 1].forEach(l => {
+      const el = document.createElement('i'); el.className = 'marca'; pista.appendChild(el);
+      marcas.push({ el, x: x + l * meio, y, a: -corpo * 18, v: .5 });
+    });
+    for (const m of [...marcas]) {
+      m.y += vel * dt * 1.25; m.v -= dt * .7;
+      if (m.v <= 0 || m.y > pista.clientHeight + 20) { m.el.remove(); marcas.splice(marcas.indexOf(m), 1); continue; }
+      m.el.style.opacity = m.v; m.el.style.transform = 'translate(' + m.x + 'px,' + m.y + 'px) rotate(' + m.a + 'deg)';
+    }
+    tChiar -= dt;
+    if (Math.abs(rodas) > .85 && tChiar <= 0) { tChiar = .6; MOTOR.chiar(); }
+    MOTOR.rotacao(58 + nivel * 7 + Math.abs(rodas) * 22);
+  }
+  const MOTOR = (() => {                                         // som do motor feito no próprio telefone (sem ficheiros)
+    let ac, ganho, osc = [];
+    const ligar = () => {
+      if (P.get('som') === '0') return;
+      try {
+        if (!ac) {
+          ac = new (window.AudioContext || window.webkitAudioContext)();
+          const filtro = ac.createBiquadFilter(); filtro.type = 'lowpass'; filtro.frequency.value = 420;
+          ganho = ac.createGain(); ganho.gain.value = 0; filtro.connect(ganho); ganho.connect(ac.destination);
+          osc = [['sawtooth', 1], ['square', .5]].map(([t, m]) => { const o = ac.createOscillator(); o.type = t; o.frequency.value = 60 * m; o.connect(filtro); o.start(); return [o, m]; });
+        }
+        ac.resume(); ganho.gain.setTargetAtTime(.055, ac.currentTime, .2);
+      } catch (e) {}
+    };
+    const desligar = () => { if (ac) ganho.gain.setTargetAtTime(0, ac.currentTime, .08); };
+    const rotacao = hz => { if (ac) osc.forEach(([o, m]) => o.frequency.setTargetAtTime(hz * m, ac.currentTime, .12)); };
+    function chiar() {
+      if (!ac || P.get('som') === '0') return;
+      const n = ac.sampleRate * .22 | 0, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      s.buffer = b; f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 9; g.gain.value = .12;
+      s.connect(f); f.connect(g); g.connect(ac.destination); s.start();
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) desligar(); else if (correr) ligar(); });
+    return { ligar, desligar, rotacao, chiar };
+  })();
+  const travar = () => { rodas = corpo = vx = 0; marcas.forEach(m => m.el.remove()); marcas = []; mostrarRodas(); };
   function quadro(lado) { $('carro').firstElementChild.style.backgroundPosition = (rodar | 0) * 100 / 3 + '% ' + lado * 50 + '%'; }
   function inclinar(e) {                                         // inclinar o telefone também desvia
     if (e.gamma == null) return;
@@ -108,14 +172,15 @@
     const t = lista[n][0];
     if (letra !== t[pos]) {
       errou = true;
-      const c = $('carro'); c.classList.remove('erro', 'boa'); void c.offsetWidth; c.classList.add('erro');
+      const c = $('carro'); c.classList.remove('erro', 'boa'); void c.offsetWidth; c.classList.add('erro'); window.Juice && Juice.erro({ leve: true, texto: '🙈 Ups!' });
       try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
       return;
     }
     pos++; mostrarPalavra();
-    const c = $('carro'); c.classList.remove('boa', 'erro'); void c.offsetWidth; c.classList.add('boa');
+    const c = $('carro'); c.classList.remove('boa', 'erro'); void c.offsetWidth; c.classList.add('boa'); window.Juice && Juice.acerto({ leve: true, estrela: false });
     if (pos < t.length) return;
     if (!errou) certas++;
+    window.Juice && Juice.texto('+1 ⭐');
     enviar('wk-acerto', 15);                                     // conta no Progresso (Soletrar)
     falar('Muito bem! ' + t); limpar(); espera = 1.8;
   }
@@ -129,16 +194,12 @@
       return;
     }
     const H = $('pista').clientHeight, vel = H * (.3 + nivel * .05);
-    const antigo = carX;
     if (!dedo && Math.abs(incl) > 3) alvo += Math.max(-1, Math.min(1, incl / 20)) * 1.3 * dt;
-    carX += (alvo - carX) * Math.min(1, dt * 14);
-    const virar = (carX - antigo) / Math.max(dt, .001);
+    conduzir(dt);
     rodar = (rodar + dt * 16) % 4;                               // rodas a girar
-    if (Math.abs(virar) > .25) { sentido = Math.sign(virar); desvio = .35; }   // o desvio fica visível um instante
-    else desvio -= dt;
-    const lado = desvio > 0 ? sentido : 0;
-    quadro(lado + 1);
-    mover();
+    quadro(Math.abs(corpo) < .22 ? 1 : corpo > 0 ? 2 : 0);
+    mover(corpo * 9);
+    mostrarRodas(); efeitos(dt, vel);
     ESTRADA.desenhar(vel * dt);
     proxima -= dt;
     if (proxima <= 0 && !ondas.some(o => !o.vista)) lancarOnda();
@@ -164,7 +225,7 @@
   }
   function comecar(k) {
     nivel = k; n = 0; certas = 0; lista = baralhar(NIVEIS[k - 1]).slice(0, PALAVRAS);
-    $('painel').hidden = true; carX = alvo = .5; inclBase = null; incl = 0; novaPalavra(); medir(); ritmo();
+    $('painel').hidden = true; carX = alvo = .5; travar(); quadro(1); MOTOR.ligar(); inclBase = null; incl = 0; novaPalavra(); medir(); ritmo();
     try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(() => {}); } catch (e) {}
     correr = true; document.body.classList.add('anda'); antes = performance.now(); requestAnimationFrame(ciclo);
   }
@@ -172,7 +233,7 @@
     const b = document.createElement('button'); b.textContent = texto; b.onclick = fazer; b.disabled = !!fechado; $('painel').appendChild(b);
   }
   function menu(titulo) {
-    correr = false; document.body.classList.remove('anda'); limpar();
+    correr = false; document.body.classList.remove('anda'); limpar(); MOTOR.desligar(); travar(); quadro(1); mover();
     $('painel').hidden = false; $('estado').textContent = '🏎️ Salto das Letras';
     $('painel').innerHTML = '<div style="font-size:56px">🏎️</div><div>' + (titulo || 'Desvia o carro com o dedo ou inclinando o telefone e apanha as letras por ordem!') + '</div>';
     $('painel').insertAdjacentHTML('beforeend', '<div>Escolhe o teu carro:</div>');
