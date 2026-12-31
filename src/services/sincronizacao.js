@@ -3,7 +3,7 @@
 import { FB } from './firebase.js';
 import { loadProfiles, saveProfiles } from './storage.js';
 import { DEFAULT_PROFILES } from '../data/profiles.js';
-import { juntar } from './sincronizacaoJuntar.js';
+import { juntar, escolherBase } from './sincronizacaoJuntar.js';
 
 export const CODIGOS_PADRAO = { kenny_4_6: 'KENNY', wyston_7_8: 'WYSTON' };
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -67,6 +67,13 @@ async function garantirCodigo(perfil) {
 const chaveBase = id => `p:${id}:wk-carteira-base`;
 const lerBase = id => json(localStorage.getItem(chaveBase(id)), null);
 const porBase = (id, c) => { if (c) localStorage.setItem(chaveBase(id), JSON.stringify(c)); };
+const lerPendentes = id => json(localStorage.getItem(`p:${id}:wk-carteira-pendentes`), []);
+const porPendentes = (id, l) => localStorage.setItem(`p:${id}:wk-carteira-pendentes`, JSON.stringify(l.slice(-20)));
+const idAparelho = () => {
+  let d = localStorage.getItem('wk-aparelho');
+  if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem('wk-aparelho', d); }
+  return d;
+};
 export async function sincronizarAoEntrar(perfil) {
   const codigo = codigoLocal(perfil);
   if (!codigo) return 'sem-codigo';
@@ -74,11 +81,19 @@ export async function sincronizarAoEntrar(perfil) {
   if (doc === undefined || doc === 'negado') return 'offline';
   // daqui até gravar não há esperas: o jogo não pode mexer na carteira pelo meio
   const nuvem = deNuvem(doc);
-  const junto = juntar(lerLocal(perfil), nuvem, lerBase(perfil.id));
+  const dev = idAparelho(), vistos = { ...(nuvem && nuvem.carteira && nuvem.carteira.vistos) };
+  // um envio anterior pode ter chegado à nuvem sem a confirmação: então essa é a base, para não somar duas vezes
+  const { base, pendentes } = escolherBase(lerBase(perfil.id), lerPendentes(perfil.id), vistos[dev]);
+  const junto = juntar(lerLocal(perfil), nuvem, base);
+  const rev = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   gravarLocal(perfil, junto);
-  porBase(perfil.id, nuvem && nuvem.carteira); // se o envio falhar, o que é só daqui continua por enviar
+  porBase(perfil.id, (nuvem && nuvem.carteira) || base); // se o envio falhar, o que é só daqui continua por enviar
+  porPendentes(perfil.id, [...pendentes, { rev, carteira: junto.carteira }]);
+  junto.carteira = { ...junto.carteira, vistos: { ...vistos, [dev]: rev } };
   const ok = await FB.salvarCodigo(codigo, paraNuvem(perfil, junto));
-  if (ok) porBase(perfil.id, junto.carteira);
+  // só limpa se nenhum outro envio deste aparelho começou entretanto
+  const ultimo = lerPendentes(perfil.id).slice(-1)[0];
+  if (ok && ultimo && ultimo.rev === rev) { porBase(perfil.id, junto.carteira); porPendentes(perfil.id, []); }
   return ok ? 'ok' : 'offline';
 }
 // Durante o jogo faz o mesmo, para os dois aparelhos não se afastarem.

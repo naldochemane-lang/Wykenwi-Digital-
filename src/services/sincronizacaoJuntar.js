@@ -47,3 +47,9 @@ export function juntar(local, nuvem, base) {
     carteira: juntarCarteira(local.carteira, nuvem.carteira, base),
   };
 }
+
+/* Se a nuvem mostra um envio nosso que ficou por confirmar, ele passa a ser a base (uma só vez). */
+export function escolherBase(base, pendentes, revNaNuvem) {
+  const l = pendentes || [], i = l.findIndex(p => p.rev === revNaNuvem);
+  return i < 0 ? { base, pendentes: l } : { base: l[i].carteira, pendentes: l.slice(i + 1) };
+}
