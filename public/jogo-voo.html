@@ -113,7 +113,7 @@ function pagar(n){
 function fim(){
   motor(0);
   const n=primeiras>=3?5:0,s=[...est()];
-  s[nivel]=Math.max(s[nivel],n);prog[CHAVE]=s;try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}total();pagar(n/5*3);
+  const repetido=s[nivel]>0;s[nivel]=Math.max(s[nivel],n);prog[CHAVE]=s;try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}total();pagar(n?(repetido?1:5):0);
   botoes("#niveis",["1 · Corpo","2 · Funções","3 · Plantas"],nivel,i=>{nivel=i;comecar()});
   $("#q").textContent=(n?"🏆 Chegaste às nuvens! ":"Quase! Tenta outra vez. ")+primeiras+" certas à primeira em "+META+". "+"⭐".repeat(n)+"☆".repeat(5-n);
   const seguir=n&&nivel<2;

@@ -41,6 +41,7 @@ function festa(){
   for(let i=0;i<18;i++)voa(["✨","⭐","🫧","🎊"][i%4],(Math.random()-.5)*innerWidth,(Math.random()-.5)*innerHeight*.6,"font-size:26px");
 }
 
+const SURPRESA=new URLSearchParams(location.search).has("surpresa");
 const APP=window.parent!==window,SOM=new URLSearchParams(location.search).get("som")!=="0",envia=(tipo,valor)=>{if(APP)parent.postMessage({tipo,valor},location.origin)};
 
 const $=i=>document.getElementById(i),mar=$("mar"),R=(a,b)=>a+Math.random()*(b-a),baralha=a=>[...a].sort(()=>Math.random()-.5);
@@ -133,7 +134,7 @@ function toca(p){if(!joga)return;
  contaPeixe();if(!r)return;
  if(i<r.seq.length){fala(p.item.nome);return}
  joga=false;envia("wk-acerto",10);festa();fala(r.palavra?r.palavra+"! Muito bem!":p.item.nome+". Muito bem!");
- setTimeout(()=>{if(!r)return;if(++ronda<niveis[nivel].length)return nova();
+ setTimeout(()=>{if(!r)return;if(SURPRESA&&ronda>=2)return envia("wk-surpresa");if(++ronda<niveis[nivel].length)return nova();
   if(corrida){ronda=0;return nova()}
   const mais=nivel+1<niveis.length;
   if(!mais&&!LIVRES.includes(modo))concluiu(modo);
@@ -155,4 +156,5 @@ function anda(t){const dt=Math.min((t-antes)/1000,.05);antes=t;const W=mar.clien
  requestAnimationFrame(anda)}
 $("pede").onclick=()=>{if(alvo&&joga)pedir()};$("menuB").onclick=menu;
 const menuBase=menu;menu=function(){menuBase();const b=document.createElement("button");b.textContent="← Sair";b.onclick=sair;$("aviso").appendChild(b);$("aviso").insertAdjacentHTML("beforeend",'<small style="font-size:11px;opacity:.7">Peixes: "Fish (130)" de MATICS 0456 (Sketchfab), CC BY 4.0</small>')};$("menuB").onclick=()=>menu();menu();requestAnimationFrame(anda);
+if(SURPRESA){$("menuB").hidden=true;comeca(new URLSearchParams(location.search).get("modo")||"contar",0)}
 </script></body></html>

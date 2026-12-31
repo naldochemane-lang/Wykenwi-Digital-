@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Surpresa · Wykenwi School</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;background:#FFF7ED;color:#1C1917;font:800 18px Nunito,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px}
+button{font:inherit;border:0;border-radius:18px;padding:10px 16px;background:#fff;box-shadow:0 4px 0 #0002;color:inherit}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:16px}
+main b{font-size:64px}
+.ir{background:#F97316;color:#fff;font-size:24px;padding:16px 40px}
+iframe{flex:1;width:100%;border:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><button id="voltar">← Voltar</button><span id="passo">🎲 Surpresa</span></header>
+<main id="meio"></main>
+<iframe id="jogo" title="Minijogo" allow="autoplay" hidden></iframe>
+<script>
+const $=id=>document.getElementById(id);
+const P=new URLSearchParams(location.search),SOM=P.get('som')!=='0',OLDER=P.get('faixa')==='older';
+const baralhar=a=>[...a].sort(()=>Math.random()-.5);
+const pag=(n,t)=>['jogo-'+n+'.html',t];
+const COMUNS=[['jogos-novos.html?jogo=baloes','🎈 Balões'],pag('animais','🦁 Animais')];
+const JOGOS=COMUNS.concat(OLDER
+  ?[['numeros-tabuada.html','✖️ Tabuada'],pag('corrida','🏎️ Corrida de contas'),pag('frases','🔤 Frases'),pag('quiz','🇲🇿 Quiz'),pag('relogio','🕒 Relógio'),pag('ze','🛒 Mercado do Zé')]
+  :[pag('frutos','🥭 Frutos'),pag('sombras','🦒 Sombras'),pag('letras','🔠 Letras'),['jogo-pescaria.html?modo=contar','🎣 Pescaria']]);
+let lista=[],i=0,ac,relogio,batida=0;
+function musica(bpm){                       // melodia curta, mais rápida a cada jogo
+  clearInterval(relogio);
+  if(!SOM||!bpm)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+    relogio=setInterval(()=>{
+      const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+      o.type='triangle';o.frequency.value=[523,659,784,659,587,698,880,698][batida++%8];
+      g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);
+      o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.2);
+    },30000/bpm);
+  }catch(e){}
+}
+function ecra(html,texto,fazer){
+  $('jogo').hidden=true;$('jogo').src='about:blank';$('meio').hidden=false;$('meio').innerHTML=html;
+  const b=document.createElement('button');b.className='ir';b.textContent=texto;b.onclick=fazer;$('meio').appendChild(b);
+}
+function comecar(){
+  const antes=lista.map(j=>j[0]);             // não repete os jogos da surpresa anterior
+  lista=baralhar(JOGOS.filter(j=>!antes.includes(j[0]))).slice(0,3);i=0;abrir();
+}
+function abrir(){
+  $('passo').textContent=lista[i][1]+' · '+(i+1)+'/3';
+  $('meio').hidden=true;$('jogo').hidden=false;
+  $('jogo').src=lista[i][0]+(lista[i][0].includes('?')?'&':'?')+'surpresa=1'+(SOM?'':'&som=0');
+  musica(130+i*30);
+}
+function fim(){
+  musica(0);$('passo').textContent='🎲 Surpresa';
+  try{
+    const k=n=>'p:'+(sessionStorage.getItem('wk-perfil')||'_')+':'+n;
+    localStorage.setItem(k('wykenwi_estrelas'),(Number(localStorage.getItem(k('wykenwi_estrelas')))||0)+6);
+    localStorage.setItem(k('wk-carteira-ts'),Date.now());
+  }catch(e){}
+  ecra('<b>🏆</b><div>Conseguiste os 3!<br>Prémio a dobrar: 3 ⭐ × 2 = 6 ⭐</div>','Outra surpresa 🎲',comecar);
+}
+addEventListener('message',e=>{
+  if(e.source!==$('jogo').contentWindow||!e.data||e.data.tipo!=='wk-surpresa')return;
+  if(++i<3)abrir();else fim();
+});
+$('voltar').onclick=()=>{musica(0);if(parent!==window)parent.postMessage({tipo:'wk-sair'},'*');else location.href='./'};
+ecra('<b>🎲</b><div>3 jogos seguidos.<br>No fim, o prémio é a dobrar!</div>','Começar ▶',comecar);
+</script>
+</body>
+</html>

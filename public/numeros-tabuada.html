@@ -52,6 +52,7 @@ display:flex;flex-direction:column;align-items:center;gap:10px;min-height:170px;
 <script src="jogos/juice.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+const SURPRESA=new URLSearchParams(location.search).has("surpresa");
 const SOM=new URLSearchParams(location.search).get('som')!=='0';
 const U=["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","catorze","quinze","dezasseis","dezassete","dezoito","dezanove"];
 const T=["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"];
@@ -137,7 +138,7 @@ function choose(v,btn){
     $("msg").textContent="Muito bem! 🎉";say("Muito bem!");
     if(mode==="seq"){const g=document.querySelector(".box.gap");g.textContent=ans;g.style.background="var(--g)"}
     else $("q").textContent=_tab.a+" × "+_tab.b+" = "+ans;
-    timer=setTimeout(newQ,1400);
+    timer=setTimeout(SURPRESA?()=>parent.postMessage({tipo:"wk-surpresa"},"*"):newQ,1400);
   }else{
     streak=0;head();window.Juice&&Juice.erro({leve:true,texto:"🙈 Ups!"});btn.classList.add("bad");locked=true;
     document.querySelectorAll(".opt").forEach(o=>{if(+o.textContent===ans)o.classList.add("ok")});
@@ -166,6 +167,7 @@ document.querySelectorAll("#modes .chip").forEach(c=>c.onclick=()=>{
   $("tabs").appendChild(b);
 });
 newQ();
+if(SURPRESA){mode="tab";$("modes").style.display=$("tabs").style.display="none";newQ()}
 </script>
 </body>
 </html>
