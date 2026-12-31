@@ -34,7 +34,7 @@ export function MenuMundo({ mundo, onJogo, onVoltar, estrelas, faixa }) {
         tabuada: { nome: 'Números e Tabuada', emoji: '✖️', desc: 'Completa sequências e treina a tabuada', dica: 'Conta de 2 em 2, de 5 em 5…' },
         ze: { nome: 'Mercado do Zé', emoji: '🛒', desc: 'Calcula o troco das compras em meticais', dica: 'Troco = o que pagaste − o que custou!' },
         voo: { nome: 'O Voo da Natureza', emoji: '✈️', desc: 'Responde certo e faz o avião subir', dica: 'Pensa no corpo e nas plantas!' },
-        corrida: { nome: 'Corrida de contas', emoji: '🏎️', desc: 'Acerta as contas e leva o carro até à meta', dica: 'Cada resposta certa avança o carro!' },
+        corrida: { nome: 'Corrida do Saber', emoji: '🏎️', desc: 'Conduz, faz contas e completa palavras!', dica: 'Toca à esquerda ou à direita para mudar de faixa!' },
         frases: { nome: 'Frases desordenadas', emoji: '🔤', desc: 'Toca nas palavras pela ordem certa', dica: 'Quem faz? O que faz? Onde?' },
         quiz: { nome: 'Quiz de Moçambique', emoji: '🇲🇿', desc: 'Capital, províncias, rios e história', dica: 'Pensa no teu país!' },
         relogio: { nome: 'Relógio', emoji: '🕒', desc: 'Lê as horas no relógio', dica: 'O ponteiro curto marca as horas!' },

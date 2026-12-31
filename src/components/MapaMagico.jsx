@@ -13,6 +13,9 @@ import Avatar from './Avatar.jsx';
 // Faixa 7–9: todos os mundos estão activos.
 const DISPONIVEIS_YOUNG = ['baloes', 'animais', 'frutos', 'sombras', 'musica', 'pontos', 'mesa', 'pescaria'];
 
+// Jogos de contas (7–9 anos): saem do mapa e ficam juntos em "Treino Rápido".
+const TREINO = ['matematica', 'tabuada'];
+
 const PASSO = 170;
 const TOPO = 150;
 const MASCOTE = { young: '🦉', older: '🚀' };
@@ -75,6 +78,9 @@ export default function MapaMagico({
   const [adorno, setAdorno] = useState(lerAdorno);
   const tipo = older ? 'older' : 'young';
   const lista = (older ? mundosOlder : mundosYoung) || [];
+  const noMapa = older ? lista.filter(m => !TREINO.includes(m.id)) : lista;
+  const treino = older ? lista.filter(m => TREINO.includes(m.id)) : [];
+  const [verTreino, setVerTreino] = useState(false);
   const nome = perfil || 'Amigo';
 
   const [sel, setSel] = useState(0);
@@ -120,10 +126,10 @@ export default function MapaMagico({
     if (mundoRef.current) mundoRef.current.scrollTop = 1e5;
   }, [faixa]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const nos = useMemo(() => lista.map((m, i) => ({
+  const nos = useMemo(() => noMapa.map((m, i) => ({
     ...m,
     x: i % 2 ? 0.68 : 0.32,
-    y: TOPO + (lista.length - 1 - i) * PASSO,
+    y: TOPO + (noMapa.length - 1 - i) * PASSO,
     on: older || DISPONIVEIS_YOUNG.includes(m.id),
   })), [lista, older]);
   const altura = TOPO + Math.max(0, nos.length - 1) * PASSO + 300;
@@ -144,6 +150,7 @@ export default function MapaMagico({
     const n = nos[i];
     setSel(i);
     setMenu(false);
+    setVerTreino(false);
     setPulo(p => p + 1);
     setFala(n.on ? (FALA[n.id] || n.desc || n.nome) : 'Em breve! 🔒');
     if (soundEnabled) beep(380 + i * 90);
@@ -241,6 +248,10 @@ export default function MapaMagico({
               aria-label={carteira.podeComprar ? 'Loja: já podes comprar um brinquedo' : 'Loja'} onClick={() => setPagina('loja')}>🛍️{carteira.mt > 0 ? ` ${carteira.mt} MT` : ''}</button>
             <button type="button" className="mp-atalho mp-brincar" aria-label="Hora de brincar" onClick={() => setPagina('brincar')}>⚽</button>
             <button type="button" className="mp-atalho mp-surpresa" aria-label="Jogar surpresa" onClick={() => setPagina('surpresa')}>🎲</button>
+            {treino.length > 0 && (
+              <button type="button" className="mp-atalho" style={{ background: '#FDE68A' }} aria-label="Treino Rápido" aria-expanded={verTreino}
+                onClick={() => { setFolha(false); setVerTreino(v => !v); }}>⚡</button>
+            )}
           </div>
         </div>
         <div className="mp-who">
@@ -308,6 +319,19 @@ export default function MapaMagico({
           </>
         )}
       </section>
+
+      {verTreino && treino.length > 0 && (
+        <section className="mp-sheet mp-on" aria-label="Treino Rápido" style={{ zIndex: 60 }}>
+          <div className="mp-sh-top">
+            <div className="mp-sh-tx"><h3>⚡ Treino Rápido</h3></div>
+            <button type="button" className="mp-x" aria-label="Fechar" onClick={() => setVerTreino(false)}>✕</button>
+          </div>
+          {treino.map(m => (
+            <button key={m.id} type="button" className="mp-play" style={{ '--c': m.cor }}
+              onClick={() => onMundo && onMundo(m)}>{m.emoji} {m.nome}</button>
+          ))}
+        </section>
+      )}
 
       {conf.map(c => (
         <span key={c.id} className="mp-cf" aria-hidden="true"
