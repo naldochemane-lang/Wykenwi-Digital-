@@ -68,7 +68,7 @@ const send=(tipo,valor)=>{if(APP)window.parent.postMessage({tipo,valor},location
 let cur=null,lock=false,tm=0,F="Todos",pos=0;
 /* Níveis: 5 perguntas; passa com 3 certas à primeira. 3, 4, 5 certas = 1, 2, 3 estrelas. */
 let TOTAL=5,MIN=3;
-const jogadas=()=>{TOTAL=5;MIN=3};
+const jogadas=()=>{const s=P.has("surpresa");TOTAL=s?(window.JOGO==="corrida"?3:1):5;MIN=s?1:3};
 let nivel=1,res=[],falhou=false,prog={},filas={};
 try{prog=JSON.parse(localStorage.getItem("wk-niveis"))||{}}catch(e){}
 const est=g=>{const s=prog[g.k||g.n]||[];return Array.from({length:g.nl||3},(_,i)=>s[i]||0)};
@@ -146,16 +146,17 @@ function niveis(){
 }
 /* Vitória num nível: dinheiro real na carteira (5 MT por cada estrela do nível). */
 function pagar(n){
-  if(!(n>0))return;const mt=n*5*Juice.mult();
+  if(!(n>0))return;const mt=n*5;
   try{localStorage.setItem("wykenwi_saldo_mt",(Number(localStorage.getItem("wykenwi_saldo_mt"))||0)+mt);localStorage.setItem("wk-carteira-ts",Date.now())}catch(e){return}
-  const d=document.createElement("div");d.textContent="💵 Ganhaste "+mt+" MT!"+(Juice.mult()>1?" (x"+Juice.mult()+")":"");
+  const d=document.createElement("div");d.textContent="💵 Ganhaste "+mt+" MT!";
   d.style.cssText="position:fixed;left:16px;right:16px;bottom:24px;z-index:100000;padding:16px;border-radius:20px;background:#DCFCE7;border:3px solid #22C55E;color:#15803D;font:900 22px system-ui;text-align:center";
   document.body.appendChild(d);setTimeout(()=>d.remove(),3000);
 }
 function fim(){
+  if(P.has("surpresa"))return send("wk-surpresa");   // não paga nem abre níveis
   $("#stage").className="card";
   const c=res.filter(Boolean).length,passou=c>=MIN,n=passou?5:0,s=[...est(cur)];
-  s[nivel-1]=Math.max(s[nivel-1],n);prog[cur.k||cur.n]=s;try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}total();pagar(n);if(n>0)setTimeout(()=>window.wkOvo&&wkOvo("animal"),1200);
+  const repetido=s[nivel-1]>0;s[nivel-1]=Math.max(s[nivel-1],n);prog[cur.k||cur.n]=s;try{localStorage.setItem("wk-niveis",JSON.stringify(prog))}catch(e){}total();pagar(n&&repetido?1:n);   /* 25 MT na 1.ª vez, 5 MT a repetir */if(n>0)setTimeout(()=>window.wkOvo&&wkOvo("animal"),1200);
   const t=passou?(nivel<(cur.nl||3)?"Passaste o nível!":"Completaste o último nível!"):"Quase! Tenta outra vez.";
   $("#prog").innerHTML="";$("#msg").textContent="";
   const corre=typeof corrida==="function"&&cur.run===corrida;

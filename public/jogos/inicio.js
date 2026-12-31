@@ -33,4 +33,5 @@ $("#back").onclick=()=>{
   if(direct&&APP){parar();send("wk-sair")}else menu();
 };
 if(direct)open(direct);else menu();
+if(direct&&P.has("surpresa")){$("header").hidden=true;jogar(1);const a=$(".ze-abas");if(a)a.hidden=true}
 
