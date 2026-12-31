@@ -81,7 +81,7 @@ function showOpts(list){
 }
 
 function newSeq(){
-  const lvl=Math.min(2,Math.floor(right/5));
+  const lvl=window.Adapta?Adapta.grau("seq"):0;
   const steps=lvl===0?[2,5,10]:lvl===1?[2,3,4,5,10]:[5,10,25,50,100];
   let step,start,len=6,down;
   do{
@@ -102,9 +102,10 @@ function newSeq(){
 }
 
 function newTab(){
-  const pool=table?[table]:[2,3,4,5,6,7,8,9,10];
+  const g=window.Adapta?Adapta.grau("tab"):0;
+  const pool=table?[table]:[[2,5,10],[2,3,4,5,10],[3,4,6,7,8,9]][g];
   let a,b;
-  do{a=pool[rnd(0,pool.length-1)];b=rnd(1,10)}while(lastKey===a+"x"+b);
+  do{a=pool[rnd(0,pool.length-1)];b=rnd(g===2?3:1,g===0?5:10)}while(lastKey===a+"x"+b);
   lastKey=a+"x"+b;ans=a*b;
   $("q").textContent=a+" × "+b+" = ?";
   $("seq").innerHTML="";$("hint").textContent="";
@@ -129,6 +130,7 @@ function pagar(n){
 }
 function choose(v,btn){
   if(locked)return;
+  window.Adapta&&Adapta.resultado(mode,v===ans);
   if(v===ans){
     locked=true;stars++;streak++;right++;head();window.Juice&&Juice.acerto({leve:true});acerto();if(right%5===0)pagar(2);try{const k="p:"+(sessionStorage.getItem("wk-perfil")||"_")+":wk-missoes",d=new Date().toDateString();let m=JSON.parse(localStorage.getItem(k)||"null");if(!m||m.d!==d)m={d:d,c:{}};m.c.tabuada=(m.c.tabuada||0)+1;localStorage.setItem(k,JSON.stringify(m))}catch(e){}
     btn.classList.add("ok");
