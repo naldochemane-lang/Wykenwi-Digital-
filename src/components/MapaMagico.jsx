@@ -5,6 +5,7 @@ import BotaoInstalar from './BotaoInstalar.jsx';
 import './mapa-magico.css';
 import Missoes from './Missoes.jsx';
 import Colecao, { chapeu, estiloMoldura, lerAdorno } from './Colecao.jsx';
+import Avatar from './Avatar.jsx';
 
 // Menu inicial das duas faixas: ilhas (4–6 anos) e planetas (7–9 anos).
 // Os mundos vêm de worlds.js (props mundosYoung / mundosOlder).
@@ -60,6 +61,7 @@ export default function MapaMagico({
   perfil, avatar, faixa = 'young', mundosData = {}, mundosYoung = [], mundosOlder = [],
   onStartAbc, onMundo, onParent, onLogout, onOpenSettings,
   soundEnabled = true, animationsEnabled = true,
+  avatarOriginal, onAvatar,
 }) {
   const older = faixa === 'older';
   const [adorno, setAdorno] = useState(lerAdorno);
@@ -221,7 +223,7 @@ export default function MapaMagico({
       <header className="mp-hud">
         <div className="mp-esq">
           <div className="mp-who">
-            <b aria-hidden="true" style={{ position: 'relative', ...estiloMoldura(adorno) }}>{avatar || MASCOTE[tipo]}
+            <b aria-hidden="true" style={{ position: 'relative', ...estiloMoldura(adorno) }}><Avatar valor={avatar || MASCOTE[tipo]} />
               {chapeu(adorno) && <span style={{ position: 'absolute', left: 0, right: 0, top: adorno === 'oculos' ? '15%' : '-45%', fontSize: '.65em', textAlign: 'center' }}>{chapeu(adorno)}</span>}
             </b>
             <span className="mp-pill mp-nome">{nome}</span>
@@ -313,7 +315,8 @@ export default function MapaMagico({
       )}
 
       <AdultGateDialog open={Boolean(gate)} label={gate} onClose={() => setGate(null)} onSuccess={confirmar} />
-      <Colecao onAdorno={setAdorno} />
+      <Colecao onAdorno={setAdorno} avatar={avatar} avatarOriginal={avatarOriginal} onAvatar={onAvatar}
+        soundEnabled={soundEnabled} animationsEnabled={animationsEnabled} />
       <Missoes faixa={faixa} />
     </main>
   );
