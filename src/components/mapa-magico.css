@@ -110,3 +110,10 @@
 /* Loja / Hora de brincar em ecrã inteiro, sem barra por cima: a cor de fundo vem do próprio jogo */
 .mp-pagina{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .mp-fechar{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;z-index:2;width:40px;height:40px;border:0;border-radius:50%;background:rgba(15,23,42,.7);color:#fff;font-size:18px}
+
+/* Há prémio por receber ou brinquedo que já se pode comprar: ponto vermelho e brilho */
+.mp-root .mp-loja.mp-alerta{position:relative}
+.mp-root .mp-alerta::after{content:"";position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:50%;background:#EF4444;border:2px solid #fff}
+.mp-root .mp-alerta{animation:mp-brilho 1.2s ease-in-out infinite}
+@keyframes mp-brilho{50%{filter:drop-shadow(0 0 9px #FDE047) brightness(1.08)}}
+.mp-root.mp-noanim .mp-alerta{animation:none}

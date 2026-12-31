@@ -45,13 +45,21 @@ function beep(freq, dur = 0.13) {
   } catch (e) { /* sem som */ }
 }
 
+// Brinquedos da Loja (os mesmos preços de loja.html e jogos/economia.js).
+const BRINQUEDOS = [['bola', 200], ['carro', 35], ['lousa', 50]];
+
 // Estrelas e meticais da carteira da criança: os mesmos valores que a Loja mostra.
 // Ficam guardados por perfil (ver economia.js): p:<id do perfil>:<chave>.
 function lerCarteira() {
   try {
     const id = sessionStorage.getItem('wk-perfil') || '_';
     const n = k => Number(localStorage.getItem(`p:${id}:${k}`)) || 0;
-    return { estrelas: n('wykenwi_estrelas'), mt: n('wykenwi_saldo_mt') };
+    const estrelas = n('wykenwi_estrelas'), mt = n('wykenwi_saldo_mt');
+    let tem = [];
+    try { tem = JSON.parse(localStorage.getItem(`p:${id}:wykenwi_itens_comprados`)) || []; } catch (e) { /* lista vazia */ }
+    // as estrelas contam porque se trocam por MT no banco da Loja (1 ⭐ = 5 MT)
+    const podeComprar = BRINQUEDOS.some(([b, preco]) => mt + estrelas * 5 >= preco && !tem.includes(b) && !tem.includes('brinq_' + b));
+    return { estrelas, mt, podeComprar };
   } catch (e) {
     return { estrelas: 0, mt: 0 };
   }
@@ -229,7 +237,8 @@ export default function MapaMagico({
             <span className="mp-pill mp-nome">{nome}</span>
           </div>
           <div className="mp-atalhos">
-            <button type="button" className="mp-atalho mp-loja" onClick={() => setPagina('loja')}>🛍️ Loja{carteira.mt > 0 ? ` · ${carteira.mt} MT` : ''}</button>
+            <button type="button" className={`mp-atalho mp-loja${carteira.podeComprar ? ' mp-alerta' : ''}`}
+              aria-label={carteira.podeComprar ? 'Loja: já podes comprar um brinquedo' : undefined} onClick={() => setPagina('loja')}>🛍️ Loja{carteira.mt > 0 ? ` · ${carteira.mt} MT` : ''}</button>
             <button type="button" className="mp-atalho mp-brincar" onClick={() => setPagina('brincar')}>⚽ Hora de brincar</button>
           </div>
         </div>
