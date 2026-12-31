@@ -55,3 +55,20 @@ window.Juice=(()=>{
       nota(330,0,.12,.1,"sine");nota(180,.12,.3,.1,"sine");texto("🙈 Ups! Tenta outra vez","#2563EB")},
     zerar(){seguidos=0;parar()}};
 })();
+
+/* Dificuldade automática (invisível): 3 certas à primeira sobem um degrau, 2 falhas seguidas descem. Guardada por criança e por jogo. */
+window.Adapta = (() => {
+  const chave = () => { let q = '_'; try { q = sessionStorage.getItem('wk-perfil') || '_'; } catch (e) {} return 'p:' + q + ':wk-adapta'; };
+  const ler = () => { try { return JSON.parse(localStorage.getItem(chave())) || {}; } catch (e) { return {}; } };
+  return {
+    grau: j => (ler()[j] || [0])[0],                 // 0 fácil, 1 médio, 2 difícil
+    resultado(j, certo) {
+      const d = ler(); let [g, s] = d[j] || [0, 0];
+      s = certo ? Math.max(0, s) + 1 : Math.min(0, s) - 1;
+      if (s >= 3) { g = Math.min(2, g + 1); s = 0; }
+      if (s <= -2) { g = Math.max(0, g - 1); s = 0; }
+      d[j] = [g, s];
+      try { localStorage.setItem(chave(), JSON.stringify(d)); } catch (e) {}
+    }
+  };
+})();

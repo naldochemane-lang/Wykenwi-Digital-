@@ -188,6 +188,7 @@
     const c = $('carro'); c.classList.remove('boa', 'erro'); void c.offsetWidth; c.classList.add('boa'); window.Juice && Juice.acerto({ leve: true, estrela: false });
     if (pos < t.length) return;
     if (!errou) certas++;
+    window.Adapta && Adapta.resultado('salto', !errou); ritmo();
     window.Juice && Juice.texto('+1 ⭐');
     enviar('wk-acerto', 15);                                     // conta no Progresso (Soletrar)
     falar('Muito bem! ' + t); limpar(); espera = 1.8;
@@ -201,7 +202,7 @@
       if (espera <= 0) { if (++n >= lista.length) fim(); else novaPalavra(); }
       return;
     }
-    const H = $('pista').clientHeight, vel = H * (.3 + nivel * .05);
+    const H = $('pista').clientHeight, vel = H * (.3 + nivel * .05 + grau() * .03);
     if (!dedo && Math.abs(incl) > 3) alvo += Math.max(-1, Math.min(1, incl / 20)) * 1.3 * dt;
     conduzir(dt);
     rodar = (rodar + dt * 16) % 4;                               // rodas a girar
@@ -227,8 +228,9 @@
     const p = ESTRADA.ponto(e.x, o.y);
     e.el.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px) scale(' + p.s + ')';
   });
+  const grau = () => window.Adapta ? Adapta.grau('salto') : 0;
   function ritmo() {                                             // a estrada corre à mesma velocidade das letras
-    const vel = $('pista').clientHeight * (.3 + nivel * .05), s = document.body.style;
+    const vel = $('pista').clientHeight * (.3 + nivel * .05 + grau() * .03), s = document.body.style;
     s.setProperty('--t-faixa', 72 / vel + 's'); s.setProperty('--t-berma', 60 / vel + 's'); s.setProperty('--t-arvores', 348 / vel + 's');
   }
   function comecar(k) {
