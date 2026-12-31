@@ -96,6 +96,8 @@
 .mp-root .mp-atalho{border:0;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.15)}
 .mp-loja{background:#DCFCE7;color:#15803D}
 .mp-brincar{background:#FFEDD5;color:#C2410C}
+.mp-surpresa{background:#EDE9FE;color:#6D28D9}
+.mp-root .mp-brincar,.mp-root .mp-surpresa{font-size:22px;min-width:48px;min-height:44px}
 .mp-pagina{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;background:#fff}
 .mp-pagina-top{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#F97316;color:#fff;font-size:16px}
 .mp-pagina-top button{border:0;border-radius:999px;padding:8px 14px;font-weight:800;background:#fff;color:#C2410C}
@@ -117,3 +119,8 @@
 .mp-root .mp-alerta{animation:mp-brilho 1.2s ease-in-out infinite}
 @keyframes mp-brilho{50%{filter:drop-shadow(0 0 9px #FDE047) brightness(1.08)}}
 .mp-root.mp-noanim .mp-alerta{animation:none}
+
+/* Cabeçalho: os botões da direita nunca saem do ecrã; os atalhos da esquerda passam para a linha de baixo. */
+.mp-hud .mp-esq{flex:1 1 0;min-width:0}
+.mp-hud > .mp-who{flex:none}
+.mp-root .mp-hud .mp-ib{flex:none;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:22px;background:#fff;border:2px solid #1E1B4B;border-radius:50%;box-shadow:0 3px 0 rgba(0,0,0,.3)}

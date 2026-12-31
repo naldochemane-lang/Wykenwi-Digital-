@@ -184,7 +184,7 @@ export default function MapaMagico({
   };
 
   // Loja e Hora de brincar abrem por cima do mapa, dentro da app.
-  const PAGINAS = { loja: ['🛍️ Loja', 'loja.html'], brincar: ['⚽ Hora de brincar', 'brincar.html'] };
+  const PAGINAS = { loja: ['🛍️ Loja', 'loja.html'], brincar: ['⚽ Hora de brincar', 'brincar.html'], surpresa: ['🎲 Jogar Surpresa', `surpresa.html?faixa=${faixa}${soundEnabled ? '' : '&som=0'}`] };
   // A página ocupa o ecrã todo, com a cor do próprio jogo. O "← Voltar" do jogo faz o resto:
   // se veio da Loja volta à Loja; se veio do mapa volta ao mapa.
   const aoCarregarPagina = e => {
@@ -238,8 +238,9 @@ export default function MapaMagico({
           </div>
           <div className="mp-atalhos">
             <button type="button" className={`mp-atalho mp-loja${carteira.podeComprar ? ' mp-alerta' : ''}`}
-              aria-label={carteira.podeComprar ? 'Loja: já podes comprar um brinquedo' : undefined} onClick={() => setPagina('loja')}>🛍️ Loja{carteira.mt > 0 ? ` · ${carteira.mt} MT` : ''}</button>
-            <button type="button" className="mp-atalho mp-brincar" onClick={() => setPagina('brincar')}>⚽ Hora de brincar</button>
+              aria-label={carteira.podeComprar ? 'Loja: já podes comprar um brinquedo' : 'Loja'} onClick={() => setPagina('loja')}>🛍️{carteira.mt > 0 ? ` ${carteira.mt} MT` : ''}</button>
+            <button type="button" className="mp-atalho mp-brincar" aria-label="Hora de brincar" onClick={() => setPagina('brincar')}>⚽</button>
+            <button type="button" className="mp-atalho mp-surpresa" aria-label="Jogar surpresa" onClick={() => setPagina('surpresa')}>🎲</button>
           </div>
         </div>
         <div className="mp-who">

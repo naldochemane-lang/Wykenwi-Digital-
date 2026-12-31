@@ -5,7 +5,7 @@ export const MISSOES = {
   young: [['baloes', '🎈 Estoura 15 balões', 15], ['peixes', '🎣 Apanha 5 peixes', 5], ['acertos', '⭐ Acerta 5 respostas', 5]],
   older: [['tabuada', '✖️ Acerta 3 contas na Tabuada', 3], ['trocos', '🛒 Faz 2 trocos no Mercado do Zé', 2], ['acertos', '⭐ Acerta 10 respostas nos jogos', 10]],
 };
-const PREMIO = 100;
+const PREMIO = 30;
 const chave = k => `p:${sessionStorage.getItem('wk-perfil') || '_'}:${k}`;
 const hoje = () => new Date().toDateString();
 export const lerMissoes = () => {
@@ -41,7 +41,7 @@ export default function Missoes({ faixa }) {
   return (
     <>
       <button type="button" className={porReceber ? 'mp-alerta' : undefined} onClick={() => setAberto(true)} style={{ ...botao, position: 'fixed', left: 12, bottom: 90, zIndex: 50, boxShadow: '0 4px 0 #2563EB' }}>
-        {porReceber ? '🎁 Prémio!' : `🎯 Missões ${feitas}/3`}
+        {porReceber ? '🎁' : `🎯 ${feitas}/3`}
       </button>
       {aberto && (
         <div role="dialog" aria-label="Missões de hoje" style={{ position: 'fixed', inset: 0, zIndex: 200, overflowY: 'auto', background: '#EFF6FF', color: '#1E293B', padding: 16, textAlign: 'center' }}>

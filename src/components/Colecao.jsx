@@ -89,7 +89,7 @@ export default function Colecao({ onAdorno, avatar, avatarOriginal, onAvatar, so
 
   if (!aberto) return (
     <button type="button" onClick={() => setAberto(true)} style={{ ...botao, position: 'fixed', right: 12, bottom: 90, zIndex: 50, boxShadow: '0 4px 0 #D97706' }}>
-      {ovos ? `🥚 ${ovos} surpresa${ovos > 1 ? 's' : ''}!` : '📒 Álbum'}
+      {ovos ? `🥚 ${ovos}` : '📒'}
     </button>
   );
   return (
