@@ -20,12 +20,14 @@ button{font:inherit;border:0;border-radius:18px;padding:12px 16px;background:#ff
 #mar{background:#075985 url(fundos/mar1.jpg) center/100% 100%}.onda,.alga,#areia{display:none}.luz{opacity:.4}
 </style></head><body><div id="j"><div id="topo"><button id="menuB" aria-label="Menu">🏠</button><button id="pede" aria-label="Ouvir outra vez">🔊 <b id="alvo"></b></button><span id="conta">🐟</span></div>
 <div id="mar"><div id="barco">⛵</div><div id="aviso"></div></div></div><script src="peixes.js"></script>
-<script src="peixes-mais.js"></script>
+<script src="peixes-mais.js"></script><script src="jogos/ovo.js"></script>
 <script>
 /* Festa a cada acerto; 10 MT a cada 5 acertos seguidos. Um erro não apaga o dinheiro já ganho. */
 let certos=0;
 function festa(){
-  certos++;envia("wk-juice");
+  certos++;envia("wk-juice");try{const k="p:"+(sessionStorage.getItem("wk-perfil")||"_")+":wk-missoes",d=new Date().toDateString();let m=JSON.parse(localStorage.getItem(k)||"null");if(!m||m.d!==d)m={d:d,c:{}};m.c.peixes=(m.c.peixes||0)+1;localStorage.setItem(k,JSON.stringify(m))}catch(e){}
+  try{const k="p:"+(sessionStorage.getItem("wk-perfil")||"_")+":wk-pescados",n=(Number(localStorage.getItem(k))||0)+1;
+    localStorage.setItem(k,n);if(n%10===0)setTimeout(()=>window.wkOvo&&wkOvo("peixe"),2600)}catch(e){}
   const paga=certos%5===0;
   if(paga)try{const p="p:"+(sessionStorage.getItem("wk-perfil")||"_")+":";
     localStorage.setItem(p+"wykenwi_saldo_mt",(Number(localStorage.getItem(p+"wykenwi_saldo_mt"))||0)+10);

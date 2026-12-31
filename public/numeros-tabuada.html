@@ -129,7 +129,7 @@ function pagar(n){
 function choose(v,btn){
   if(locked)return;
   if(v===ans){
-    locked=true;stars++;streak++;right++;head();acerto();if(right%5===0)pagar(2);
+    locked=true;stars++;streak++;right++;head();acerto();if(right%5===0)pagar(2);try{const k="p:"+(sessionStorage.getItem("wk-perfil")||"_")+":wk-missoes",d=new Date().toDateString();let m=JSON.parse(localStorage.getItem(k)||"null");if(!m||m.d!==d)m={d:d,c:{}};m.c.tabuada=(m.c.tabuada||0)+1;localStorage.setItem(k,JSON.stringify(m))}catch(e){}
     btn.classList.add("ok");
     $("msg").textContent="Muito bem! 🎉";say("Muito bem!");
     if(mode==="seq"){const g=document.querySelector(".box.gap");g.textContent=ans;g.style.background="var(--g)"}
