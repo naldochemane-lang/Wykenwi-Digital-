@@ -11,8 +11,8 @@ import { gerarRelogio } from './ClockGame.jsx';
 const GERADORES = [gerarZe, gerarQuiz, gerarCorrida, gerarRelogio];
 const CHAVE = 'wk-dia';
 
-// Baú: 5 MT no 1.º dia, 10 no 2.º … e 100 MT no 7.º. Depois recomeça.
-const premio = n => { const d = (n - 1) % 7 + 1; return d === 7 ? 100 : d * 5; };
+// Baú: 5 MT no 1.º dia, 10 no 2.º … e 50 MT no 7.º. Depois recomeça.
+const premio = n => { const d = (n - 1) % 7 + 1; return d === 7 ? 50 : d * 5; };
 const pagarBau = n => {
     const p = `p:${sessionStorage.getItem('wk-perfil') || '_'}:`;
     const mt = Number(localStorage.getItem(p + 'wykenwi_saldo_mt')) || 0;
