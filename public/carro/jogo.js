@@ -858,8 +858,8 @@
         const d = SP[sp.tipo]; if (!d.item && !d.obst) continue;
         if (Math.abs(px - sp.off) > (0.3 + d.w / LARG) / 2) continue;
         if (sp.tipo === "gasolina") { if (sp.usado === volta) continue; sp.usado = volta; comb = Math.min(100, comb + 35); mostrarComb(); tocar(bomba); aviso("⛽ Abastecido!"); }   // fica no sítio para a volta seguinte
-        else if (d.item) { sp.vivo = false; $("pts").textContent = ++pontos; som(587, 880, 0.25); reposicionar("estrela"); }
-        else if (!(salto > 0.08 && salto < 0.9)) { sp.vivo = false; tocar(choque); explosao = { t: 0, lado: 0 }; vel = 0; turbo = 0; bateu = true; batida = 1; reposicionar(sp.tipo); }
+        else if (d.item) { sp.vivo = false; $("pts").textContent = ++pontos; window.Juice && Juice.acerto({ leve: true }); som(587, 880, 0.25); reposicionar("estrela"); }
+        else if (!(salto > 0.08 && salto < 0.9)) { sp.vivo = false; tocar(choque); explosao = { t: 0, lado: 0 }; vel = 0; turbo = 0; bateu = true; batida = 1; window.Juice && Juice.erro({ leve: true, texto: "💥" }); reposicionar(sp.tipo); }
       }
     }
     ultimaSeg = atual;
