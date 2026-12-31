@@ -294,7 +294,6 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         frutos: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'frutos' })),
         sombras: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'sombras' })),
         mesa: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'mesa' })),
-        salto: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'salto' })),
         musica: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'musica46' })),
         pontos: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'pontos46' })),
     };
@@ -306,6 +305,7 @@ export default function GameScreen({ perfilSelecionado, onLogout }) {
         diferente: () => React.createElement(JogoDiferente_Older, Object.assign({}, props)),
         memoria2: () => React.createElement(JogoMemoria_Older, Object.assign({}, props)),
         tabuada: () => React.createElement(ContaComigo, Object.assign({}, props, { ficheiro: 'numeros-tabuada.html' })),
+        salto: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'salto' })),
         ze: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'ze' })),
         voo: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'voo' })),
         corrida: () => React.createElement(JogoNovo, Object.assign({}, props, { jogo: 'corrida' })),
